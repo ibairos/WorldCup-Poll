@@ -1,0 +1,45 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
+import { signupSchema } from "@/lib/validation/auth";
+import { signIn } from "@/auth";
+
+export async function signupAction(
+  _prevState: { error?: string | null },
+  formData: FormData
+) {
+  const data = {
+    name: formData.get("name"),
+    email: formData.get("email"),
+    password: formData.get("password"),
+  };
+  const parsed = signupSchema.safeParse(data);
+  if (!parsed.success) {
+    return { error: "Invalid sign up details." };
+  }
+  const { name, email, password } = parsed.data;
+  const existingUser = await prisma.user.findUnique({
+    where: { email },
+  });
+  if (existingUser?.password) {
+    return { error: "An account with this email already exists." };
+  }
+  if (existingUser && !existingUser.password) {
+    return { error: "This email is linked to Google. Use Google sign in." };
+  }
+  const hashedPassword = await bcrypt.hash(password, 12);
+  await prisma.user.create({
+    data: {
+      name,
+      email,
+      password: hashedPassword,
+    },
+  });
+  await signIn("credentials", {
+    email,
+    password,
+    redirectTo: "/poll",
+  });
+  return { error: null };
+}
