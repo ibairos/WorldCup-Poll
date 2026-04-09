@@ -1,0 +1,177 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth-utils";
+import {
+  enterMatchResultSchema,
+  lockPredictionsSchema,
+  assignKnockoutTeamSchema,
+} from "@/lib/validation/admin";
+import { revalidatePath } from "next/cache";
+
+export async function enterMatchResultAction(data: {
+  matchId: string;
+  homeScore: number;
+  awayScore: number;
+  homePenaltyScore?: number;
+  awayPenaltyScore?: number;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = enterMatchResultSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    }
+
+    const { matchId, homeScore, awayScore, homePenaltyScore, awayPenaltyScore } = parsed.data;
+
+    const match = await prisma.match.findUnique({ where: { id: matchId } });
+    if (!match) {
+      return { error: "Match not found." };
+    }
+
+    await prisma.match.update({
+      where: { id: matchId },
+      data: {
+        homeScore,
+        awayScore,
+        homePenaltyScore: homePenaltyScore ?? null,
+        awayPenaltyScore: awayPenaltyScore ?? null,
+      },
+    });
+
+    revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can enter match results." };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in." };
+    }
+    return { error: "Something went wrong." };
+  }
+}
+
+export async function lockPredictionsAction(data: {
+  competitionId: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = lockPredictionsSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: "Invalid input." };
+    }
+
+    const { competitionId } = parsed.data;
+
+    const competition = await prisma.competition.findUnique({ where: { id: competitionId } });
+    if (!competition) {
+      return { error: "Competition not found." };
+    }
+
+    await prisma.competition.update({
+      where: { id: competitionId },
+      data: { predictionsLockedAt: new Date() },
+    });
+
+    revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can lock predictions." };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in." };
+    }
+    return { error: "Something went wrong." };
+  }
+}
+
+export async function unlockPredictionsAction(data: {
+  competitionId: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = lockPredictionsSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: "Invalid input." };
+    }
+
+    const { competitionId } = parsed.data;
+
+    const competition = await prisma.competition.findUnique({ where: { id: competitionId } });
+    if (!competition) {
+      return { error: "Competition not found." };
+    }
+
+    await prisma.competition.update({
+      where: { id: competitionId },
+      data: { predictionsLockedAt: null },
+    });
+
+    revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can unlock predictions." };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in." };
+    }
+    return { error: "Something went wrong." };
+  }
+}
+
+export async function assignKnockoutTeamAction(data: {
+  matchId: string;
+  homeTeamId?: string;
+  awayTeamId?: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = assignKnockoutTeamSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    }
+
+    const { matchId, homeTeamId, awayTeamId } = parsed.data;
+
+    const match = await prisma.match.findUnique({ where: { id: matchId } });
+    if (!match) {
+      return { error: "Match not found." };
+    }
+
+    if (match.stage === "GROUP") {
+      return { error: "Cannot assign teams to group stage matches." };
+    }
+
+    const updateData: { homeTeamId?: string; awayTeamId?: string } = {};
+    if (homeTeamId) updateData.homeTeamId = homeTeamId;
+    if (awayTeamId) updateData.awayTeamId = awayTeamId;
+
+    if (Object.keys(updateData).length === 0) {
+      return { error: "At least one team must be provided." };
+    }
+
+    await prisma.match.update({
+      where: { id: matchId },
+      data: updateData,
+    });
+
+    revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can assign knockout teams." };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in." };
+    }
+    return { error: "Something went wrong." };
+  }
+}

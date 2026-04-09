@@ -1,0 +1,19 @@
+import { z } from "zod";
+
+export const enterMatchResultSchema = z.object({
+  matchId: z.string().min(1),
+  homeScore: z.number().int().min(0),
+  awayScore: z.number().int().min(0),
+  homePenaltyScore: z.number().int().min(0).optional(),
+  awayPenaltyScore: z.number().int().min(0).optional(),
+});
+
+export const lockPredictionsSchema = z.object({
+  competitionId: z.string().min(1),
+});
+
+export const assignKnockoutTeamSchema = z.object({
+  matchId: z.string().min(1),
+  homeTeamId: z.string().min(1).optional(),
+  awayTeamId: z.string().min(1).optional(),
+});
