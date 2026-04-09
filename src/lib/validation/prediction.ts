@@ -49,3 +49,12 @@ export const submitTournamentPredictionsSchema = z.object({
   cupPredictionId: z.string().min(1),
   predictions: z.array(tournamentPredictionItemSchema).min(1).max(3),
 });
+
+export const submitFullCupPredictionSchema = z.object({
+  leagueId: z.string().min(1),
+  competitionId: z.string().min(1),
+  matchPredictions: z.array(matchPredictionItemSchema).min(1),
+  groupPositionPredictions: z.array(groupPositionPredictionItemSchema).min(1).max(12),
+  advancementPredictions: z.array(advancementPredictionItemSchema),
+  tournamentPredictions: z.array(tournamentPredictionItemSchema).max(3),
+});
