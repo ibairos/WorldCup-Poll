@@ -8,15 +8,61 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// ─── Enums ──────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum LeagueRole {
+  ADMIN
+  MEMBER
+}
+
+enum MatchStage {
+  GROUP
+  ROUND_OF_32
+  ROUND_OF_16
+  QUARTER_FINAL
+  SEMI_FINAL
+  THIRD_PLACE
+  FINAL
+}
+
+enum GoalType {
+  NORMAL
+  OWN_GOAL
+  PENALTY
+  PENALTY_SHOOTOUT
+}
+
+enum PlayerPosition {
+  GK
+  DEF
+  MID
+  FWD
+}
+
+enum LineupStatus {
+  STARTER
+  SUBSTITUTE
+}
+
+// ─── Auth Models (existing — extended) ──────────────────
+
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  password      String?
-  accounts      Account[]
-  sessions      Session[]
+  id             String             @id @default(cuid())
+  name           String?
+  email          String?            @unique
+  emailVerified  DateTime?
+  image          String?
+  password       String?
+  role           UserRole           @default(USER)
+  accounts       Account[]
+  sessions       Session[]
+  createdLeagues League[]
+  memberships    LeagueMembership[]
 }
 
 model Account {
@@ -51,4 +97,173 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+// ─── Competition ────────────────────────────────────────
+
+model Competition {
+  id                  String          @id @default(cuid())
+  name                String          @unique
+  description         String?
+  startDate           DateTime
+  endDate             DateTime
+  predictionsLockedAt DateTime?
+  matches             Match[]
+  cupPredictions      CupPrediction[]
+  scoringRules        ScoringRule[]
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+}
+
+model ScoringRule {
+  id            String      @id @default(cuid())
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  name          String
+  points        Int
+
+  @@unique([competitionId, name])
+}
+
+// ─── Leagues ────────────────────────────────────────────
+
+model League {
+  id          String             @id @default(cuid())
+  name        String             @unique
+  password    String
+  createdById String
+  createdBy   User               @relation(fields: [createdById], references: [id])
+  memberships LeagueMembership[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model LeagueMembership {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leagueId       String
+  league         League          @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  displayName    String
+  role           LeagueRole      @default(MEMBER)
+  cupPredictions CupPrediction[]
+  joinedAt       DateTime        @default(now())
+
+  @@unique([userId, leagueId])
+  @@index([leagueId])
+}
+
+// ─── Predictions ────────────────────────────────────────
+
+model CupPrediction {
+  id               String            @id @default(cuid())
+  membershipId     String
+  membership       LeagueMembership  @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  competitionId    String
+  competition      Competition       @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  totalPoints      Int               @default(0)
+  matchPredictions MatchPrediction[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([membershipId, competitionId])
+  @@index([competitionId])
+  @@index([totalPoints(sort: Desc)])
+}
+
+model MatchPrediction {
+  id                 String        @id @default(cuid())
+  cupPredictionId    String
+  cupPrediction      CupPrediction @relation(fields: [cupPredictionId], references: [id], onDelete: Cascade)
+  matchId            String
+  match              Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  predictedHomeScore Int
+  predictedAwayScore Int
+  pointsEarned       Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@unique([cupPredictionId, matchId])
+  @@index([matchId])
+}
+
+// ─── Tournament ─────────────────────────────────────────
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  code        String   @unique
+  group       String
+  homeMatches Match[]  @relation("HomeTeam")
+  awayMatches Match[]  @relation("AwayTeam")
+  players     Player[]
+
+  @@index([group])
+}
+
+model Player {
+  id       String         @id @default(cuid())
+  name     String
+  position PlayerPosition
+  number   Int
+  teamId   String
+  team     Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  goals    Goal[]
+  lineups  MatchLineup[]
+
+  @@index([teamId])
+}
+
+model Match {
+  id               String            @id @default(cuid())
+  competitionId    String
+  competition      Competition       @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  matchNumber      Int
+  stage            MatchStage
+  group            String?
+  datetime         DateTime
+  venue            String?
+  homeTeamId       String?
+  homeTeam         Team?             @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeamId       String?
+  awayTeam         Team?             @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  placeholderHome  String?
+  placeholderAway  String?
+  homeScore        Int?
+  awayScore        Int?
+  homePenaltyScore Int?
+  awayPenaltyScore Int?
+  goals            Goal[]
+  lineups          MatchLineup[]
+  matchPredictions MatchPrediction[]
+
+  @@unique([competitionId, matchNumber])
+  @@index([stage])
+  @@index([datetime])
+  @@index([group])
+}
+
+model MatchLineup {
+  id       String       @id @default(cuid())
+  matchId  String
+  match    Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  playerId String
+  player   Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  status   LineupStatus
+
+  @@unique([matchId, playerId])
+}
+
+model Goal {
+  id       String   @id @default(cuid())
+  matchId  String
+  match    Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  playerId String
+  player   Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  minute   Int
+  type     GoalType @default(NORMAL)
+
+  @@index([matchId])
+  @@index([playerId])
+  @@index([type])
 }
