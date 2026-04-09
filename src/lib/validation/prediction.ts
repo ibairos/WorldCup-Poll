@@ -1,0 +1,51 @@
+import { z } from "zod";
+
+export const createCupPredictionSchema = z.object({
+  leagueId: z.string().min(1),
+  competitionId: z.string().min(1),
+});
+
+export const matchPredictionItemSchema = z.object({
+  matchId: z.string().min(1),
+  predictedHomeScore: z.number().int().min(0),
+  predictedAwayScore: z.number().int().min(0),
+});
+
+export const submitMatchPredictionsSchema = z.object({
+  cupPredictionId: z.string().min(1),
+  predictions: z.array(matchPredictionItemSchema).min(1),
+});
+
+export const groupPositionPredictionItemSchema = z.object({
+  group: z.string().length(1),
+  firstPlaceTeamId: z.string().min(1),
+  secondPlaceTeamId: z.string().min(1),
+  thirdPlaceTeamId: z.string().min(1),
+  fourthPlaceTeamId: z.string().min(1),
+});
+
+export const submitGroupPositionPredictionsSchema = z.object({
+  cupPredictionId: z.string().min(1),
+  predictions: z.array(groupPositionPredictionItemSchema).min(1).max(12),
+});
+
+export const advancementPredictionItemSchema = z.object({
+  stage: z.enum(["ROUND_OF_32", "ROUND_OF_16", "QUARTER_FINAL", "SEMI_FINAL", "FINAL"]),
+  teamId: z.string().min(1),
+});
+
+export const submitAdvancementPredictionsSchema = z.object({
+  cupPredictionId: z.string().min(1),
+  predictions: z.array(advancementPredictionItemSchema).min(1),
+});
+
+export const tournamentPredictionItemSchema = z.object({
+  type: z.enum(["CHAMPION", "GOLDEN_BOOT", "GOLDEN_BALL"]),
+  teamId: z.string().optional(),
+  playerId: z.string().optional(),
+});
+
+export const submitTournamentPredictionsSchema = z.object({
+  cupPredictionId: z.string().min(1),
+  predictions: z.array(tournamentPredictionItemSchema).min(1).max(3),
+});
