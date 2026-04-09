@@ -8,6 +8,7 @@ import {
   assignKnockoutTeamSchema,
 } from "@/lib/validation/admin";
 import { revalidatePath } from "next/cache";
+import { scoreMatchPredictions, recalculateCupPredictionTotals, scoreAllForCompetition } from "@/lib/scoring-engine";
 
 export async function enterMatchResultAction(data: {
   matchId: string;
@@ -31,7 +32,7 @@ export async function enterMatchResultAction(data: {
       return { error: "Match not found." };
     }
 
-    await prisma.match.update({
+    const updatedMatch = await prisma.match.update({
       where: { id: matchId },
       data: {
         homeScore,
@@ -40,6 +41,9 @@ export async function enterMatchResultAction(data: {
         awayPenaltyScore: awayPenaltyScore ?? null,
       },
     });
+
+    await scoreMatchPredictions(matchId);
+    await recalculateCupPredictionTotals(updatedMatch.competitionId);
 
     revalidatePath("/poll");
     return { error: null };
@@ -173,5 +177,34 @@ export async function assignKnockoutTeamAction(data: {
       return { error: "You must be signed in." };
     }
     return { error: "Something went wrong." };
+  }
+}
+
+export async function rescoreCompetitionAction(data: {
+  competitionId: string;
+}): Promise<{
+  error: string | null;
+  result: { matchPredictionsUpdated: number; groupPositionUpdated: number; advancementUpdated: number; totalsUpdated: number } | null;
+}> {
+  try {
+    await requireAdmin();
+
+    const competition = await prisma.competition.findUnique({ where: { id: data.competitionId } });
+    if (!competition) {
+      return { error: "Competition not found.", result: null };
+    }
+
+    const result = await scoreAllForCompetition(data.competitionId);
+
+    revalidatePath("/poll");
+    return { error: null, result };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can trigger rescoring.", result: null };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in.", result: null };
+    }
+    return { error: "Something went wrong.", result: null };
   }
 }
