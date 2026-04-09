@@ -49,6 +49,12 @@ enum LineupStatus {
   SUBSTITUTE
 }
 
+enum TournamentPredictionType {
+  CHAMPION
+  GOLDEN_BOOT
+  GOLDEN_BALL
+}
+
 // ─── Auth Models (existing — extended) ──────────────────
 
 model User {
@@ -156,15 +162,18 @@ model LeagueMembership {
 // ─── Predictions ────────────────────────────────────────
 
 model CupPrediction {
-  id               String            @id @default(cuid())
-  membershipId     String
-  membership       LeagueMembership  @relation(fields: [membershipId], references: [id], onDelete: Cascade)
-  competitionId    String
-  competition      Competition       @relation(fields: [competitionId], references: [id], onDelete: Cascade)
-  totalPoints      Int               @default(0)
-  matchPredictions MatchPrediction[]
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id                       String                    @id @default(cuid())
+  membershipId             String
+  membership               LeagueMembership          @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  competitionId            String
+  competition              Competition               @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  totalPoints              Int                       @default(0)
+  matchPredictions         MatchPrediction[]
+  groupPositionPredictions GroupPositionPrediction[]
+  advancementPredictions   AdvancementPrediction[]
+  tournamentPredictions    TournamentPrediction[]
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
 
   @@unique([membershipId, competitionId])
   @@index([competitionId])
@@ -187,29 +196,82 @@ model MatchPrediction {
   @@index([matchId])
 }
 
+model GroupPositionPrediction {
+  id                String        @id @default(cuid())
+  cupPredictionId   String
+  cupPrediction     CupPrediction @relation(fields: [cupPredictionId], references: [id], onDelete: Cascade)
+  group             String
+  firstPlaceTeamId  String
+  firstPlaceTeam    Team          @relation("GroupFirst", fields: [firstPlaceTeamId], references: [id])
+  secondPlaceTeamId String
+  secondPlaceTeam   Team          @relation("GroupSecond", fields: [secondPlaceTeamId], references: [id])
+  thirdPlaceTeamId  String
+  thirdPlaceTeam    Team          @relation("GroupThird", fields: [thirdPlaceTeamId], references: [id])
+  fourthPlaceTeamId String
+  fourthPlaceTeam   Team          @relation("GroupFourth", fields: [fourthPlaceTeamId], references: [id])
+  pointsEarned      Int           @default(0)
+
+  @@unique([cupPredictionId, group])
+  @@index([group])
+}
+
+model AdvancementPrediction {
+  id              String        @id @default(cuid())
+  cupPredictionId String
+  cupPrediction   CupPrediction @relation(fields: [cupPredictionId], references: [id], onDelete: Cascade)
+  stage           MatchStage
+  teamId          String
+  team            Team          @relation("AdvancementTeam", fields: [teamId], references: [id])
+  pointsEarned    Int           @default(0)
+
+  @@unique([cupPredictionId, stage, teamId])
+  @@index([stage])
+}
+
+model TournamentPrediction {
+  id              String                   @id @default(cuid())
+  cupPredictionId String
+  cupPrediction   CupPrediction            @relation(fields: [cupPredictionId], references: [id], onDelete: Cascade)
+  type            TournamentPredictionType
+  teamId          String?
+  team            Team?                    @relation("TournamentTeam", fields: [teamId], references: [id])
+  playerId        String?
+  player          Player?                  @relation("TournamentPlayer", fields: [playerId], references: [id])
+  pointsEarned    Int                      @default(0)
+
+  @@unique([cupPredictionId, type])
+}
+
 // ─── Tournament ─────────────────────────────────────────
 
 model Team {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  code        String   @unique
-  group       String
-  homeMatches Match[]  @relation("HomeTeam")
-  awayMatches Match[]  @relation("AwayTeam")
-  players     Player[]
+  id                          String                   @id @default(cuid())
+  name                        String                   @unique
+  code                        String                   @unique
+  group                       String
+  homeMatches                 Match[]                  @relation("HomeTeam")
+  awayMatches                 Match[]                  @relation("AwayTeam")
+  players                     Player[]
+  groupFirstPredictions       GroupPositionPrediction[] @relation("GroupFirst")
+  groupSecondPredictions      GroupPositionPrediction[] @relation("GroupSecond")
+  groupThirdPredictions       GroupPositionPrediction[] @relation("GroupThird")
+  groupFourthPredictions      GroupPositionPrediction[] @relation("GroupFourth")
+  advancementPredictions      AdvancementPrediction[]   @relation("AdvancementTeam")
+  tournamentTeamPredictions   TournamentPrediction[]    @relation("TournamentTeam")
 
   @@index([group])
 }
 
 model Player {
-  id       String         @id @default(cuid())
-  name     String
-  position PlayerPosition
-  number   Int
-  teamId   String
-  team     Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  goals    Goal[]
-  lineups  MatchLineup[]
+  id                          String                 @id @default(cuid())
+  name                        String
+  position                    PlayerPosition
+  number                      Int
+  teamId                      String
+  team                        Team                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  goals                       Goal[]
+  lineups                     MatchLineup[]
+  tournamentPlayerPredictions TournamentPrediction[] @relation("TournamentPlayer")
 
   @@index([teamId])
 }

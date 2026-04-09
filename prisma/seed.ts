@@ -312,9 +312,51 @@ async function main() {
   console.log(`✅ Competition: ${competition.name} (${competition.id})`);
 
   // 2. Upsert Scoring Rules
+  // ── Easy to modify: change point values here ──────────
   const scoringRules = [
-    { name: "CORRECT_OUTCOME", points: 3 },
-    { name: "EXACT_SCORE", points: 5 },
+    // Match predictions — Group stage
+    { name: "GROUP_CORRECT_OUTCOME", points: 1 },
+    { name: "GROUP_CORRECT_GOAL_DIFFERENCE", points: 1 },
+    { name: "GROUP_EXACT_SCORE", points: 1 },
+    // Match predictions — Round of 32
+    { name: "ROUND_OF_32_CORRECT_OUTCOME", points: 1 },
+    { name: "ROUND_OF_32_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    { name: "ROUND_OF_32_EXACT_SCORE", points: 3 },
+    // Match predictions — Round of 16
+    { name: "ROUND_OF_16_CORRECT_OUTCOME", points: 1 },
+    { name: "ROUND_OF_16_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    { name: "ROUND_OF_16_EXACT_SCORE", points: 3 },
+    // Match predictions — Quarter-finals
+    { name: "QUARTER_FINAL_CORRECT_OUTCOME", points: 1 },
+    { name: "QUARTER_FINAL_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    { name: "QUARTER_FINAL_EXACT_SCORE", points: 3 },
+    // Match predictions — Semi-finals
+    { name: "SEMI_FINAL_CORRECT_OUTCOME", points: 1 },
+    { name: "SEMI_FINAL_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    { name: "SEMI_FINAL_EXACT_SCORE", points: 3 },
+    // Match predictions — Third-place match
+    { name: "THIRD_PLACE_CORRECT_OUTCOME", points: 1 },
+    { name: "THIRD_PLACE_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    { name: "THIRD_PLACE_EXACT_SCORE", points: 3 },
+    // Match predictions — Final
+    { name: "FINAL_CORRECT_OUTCOME", points: 1 },
+    { name: "FINAL_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    { name: "FINAL_EXACT_SCORE", points: 3 },
+    // Group position predictions (per correct pick)
+    { name: "GROUP_POSITION_FIRST", points: 1 },
+    { name: "GROUP_POSITION_SECOND", points: 1 },
+    { name: "GROUP_POSITION_THIRD", points: 1 },
+    { name: "GROUP_POSITION_FOURTH", points: 1 },
+    // Advancement predictions (per correct team, escalating)
+    { name: "ADVANCEMENT_ROUND_OF_32", points: 1 },
+    { name: "ADVANCEMENT_ROUND_OF_16", points: 2 },
+    { name: "ADVANCEMENT_QUARTER_FINAL", points: 3 },
+    { name: "ADVANCEMENT_SEMI_FINAL", points: 4 },
+    { name: "ADVANCEMENT_FINAL", points: 5 },
+    // Tournament predictions
+    { name: "CHAMPION", points: 10 },
+    { name: "GOLDEN_BOOT", points: 5 },
+    { name: "GOLDEN_BALL", points: 5 },
   ];
 
   for (const rule of scoringRules) {
