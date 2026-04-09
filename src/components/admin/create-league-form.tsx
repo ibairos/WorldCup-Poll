@@ -1,0 +1,47 @@
+"use client";
+
+import { useActionState } from "react";
+import { createLeagueAction } from "@/app/poll/leagues/actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export function CreateLeagueForm() {
+  const [state, formAction, pending] = useActionState(createLeagueAction, { error: null as string | null, leagueId: null as string | null });
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="leagueName">League Name</Label>
+        <Input
+          id="leagueName"
+          name="name"
+          placeholder="e.g. Office Pool 2026"
+          required
+          minLength={1}
+          maxLength={100}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="leaguePassword">League Password</Label>
+        <Input
+          id="leaguePassword"
+          name="password"
+          type="password"
+          placeholder="Password members will use to join"
+          required
+          minLength={4}
+        />
+      </div>
+      {state?.error && (
+        <p className="text-sm text-destructive">{state.error}</p>
+      )}
+      {state?.leagueId && (
+        <p className="text-sm text-green-600">League created successfully!</p>
+      )}
+      <Button type="submit" disabled={pending}>
+        {pending ? "Creating…" : "Create League"}
+      </Button>
+    </form>
+  );
+}
