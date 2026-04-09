@@ -333,6 +333,71 @@ export async function getCupPredictionAction(cupPredictionId: string) {
   }
 }
 
+export async function viewCupPredictionAction(cupPredictionId: string) {
+  try {
+    await requireAuth();
+
+    const cupPrediction = await prisma.cupPrediction.findUnique({
+      where: { id: cupPredictionId },
+      include: {
+        membership: { select: { userId: true, leagueId: true, displayName: true } },
+        competition: { select: { id: true, name: true, predictionsLockedAt: true } },
+        matchPredictions: {
+          include: {
+            match: {
+              select: {
+                id: true, matchNumber: true, stage: true, group: true,
+                homeTeamId: true, awayTeamId: true,
+                homeTeam: { select: { id: true, name: true, code: true } },
+                awayTeam: { select: { id: true, name: true, code: true } },
+                placeholderHome: true, placeholderAway: true,
+              },
+            },
+          },
+          orderBy: { match: { matchNumber: "asc" } },
+        },
+        groupPositionPredictions: {
+          include: {
+            firstPlaceTeam: { select: { id: true, name: true, code: true } },
+            secondPlaceTeam: { select: { id: true, name: true, code: true } },
+            thirdPlaceTeam: { select: { id: true, name: true, code: true } },
+            fourthPlaceTeam: { select: { id: true, name: true, code: true } },
+          },
+          orderBy: { group: "asc" },
+        },
+        advancementPredictions: {
+          include: { team: { select: { id: true, name: true, code: true } } },
+          orderBy: { stage: "asc" },
+        },
+        tournamentPredictions: {
+          include: {
+            team: { select: { id: true, name: true, code: true } },
+            player: { select: { id: true, name: true, teamId: true } },
+          },
+        },
+      },
+    });
+
+    if (!cupPrediction) {
+      return { error: "Prediction not found.", data: null };
+    }
+
+    const isLocked = cupPrediction.competition.predictionsLockedAt
+      && new Date(cupPrediction.competition.predictionsLockedAt) <= new Date();
+
+    if (!isLocked) {
+      return { error: "Predictions are not yet locked. You cannot view others' predictions.", data: null };
+    }
+
+    return { error: null, data: cupPrediction };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in.", data: null };
+    }
+    return { error: "Something went wrong.", data: null };
+  }
+}
+
 export async function submitFullCupPredictionAction(data: {
   leagueId: string;
   competitionId: string;
