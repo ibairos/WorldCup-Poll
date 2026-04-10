@@ -70,7 +70,7 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
             </Link>
           )}
           {!isLeagueAdmin && (
-            <LeaveLeagueButton leagueId={leagueId} />
+            <LeaveLeagueButton leagueId={leagueId} leagueName={league.name} />
           )}
         </div>
       </div>
