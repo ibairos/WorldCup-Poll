@@ -22,8 +22,6 @@ export default async function MatchesPage() {
   const groupMatches = matches.filter((m) => m.stage === "GROUP");
   const knockoutMatches = matches.filter((m) => m.stage !== "GROUP");
 
-  const knockoutStages = ["ROUND_OF_32", "ROUND_OF_16", "QUARTER_FINAL", "SEMI_FINAL", "THIRD_PLACE", "FINAL"];
-
   function teamLabel(teamId: string | null, placeholder?: string | null): string {
     if (teamId) {
       const team = teamMap.get(teamId);
@@ -150,7 +148,7 @@ export default async function MatchesPage() {
         </TabsContent>
 
         <TabsContent value="knockout" className="space-y-4">
-          {knockoutStages.map((stage) => {
+          {KNOCKOUT_STAGES.map((stage) => {
             const stageMatches = knockoutMatches.filter((m) => m.stage === stage);
             if (stageMatches.length === 0) return null;
 
