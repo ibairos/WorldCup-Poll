@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
-import { handleActionError } from "@/lib/action-utils";
+import { handleActionError, isCompetitionLocked } from "@/lib/action-utils";
 import {
   createCupPredictionSchema,
   submitMatchPredictionsSchema,
@@ -351,10 +351,7 @@ export async function viewCupPredictionAction(cupPredictionId: string) {
       return { error: "Prediction not found.", data: null };
     }
 
-    const isLocked = cupPrediction.competition.predictionsLockedAt
-      && new Date(cupPrediction.competition.predictionsLockedAt) <= new Date();
-
-    if (!isLocked) {
+    if (!isCompetitionLocked(cupPrediction.competition)) {
       return { error: "Predictions are not yet locked. You cannot view others' predictions.", data: null };
     }
 

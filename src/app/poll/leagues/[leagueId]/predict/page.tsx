@@ -1,5 +1,6 @@
 import { redirect, notFound } from "next/navigation";
 import { requireAuth } from "@/lib/auth-utils";
+import { isCompetitionLocked } from "@/lib/action-utils";
 import { prisma } from "@/lib/prisma";
 import { getCompetitionAction, getMatchesAction, getTeamsAction, getPlayersAction } from "@/app/poll/actions";
 import { getCupPredictionAction } from "@/app/poll/predictions/actions";
@@ -40,9 +41,7 @@ export default async function PredictPage({ params }: PredictPageProps) {
     notFound();
   }
 
-  const isLocked = competition.predictionsLockedAt
-    ? new Date(competition.predictionsLockedAt) <= new Date()
-    : false;
+  const isLocked = isCompetitionLocked(competition);
 
   if (isLocked) {
     redirect(`/poll/leagues/${leagueId}`);

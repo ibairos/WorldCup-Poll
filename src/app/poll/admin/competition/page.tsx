@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCompetitionAction } from "@/app/poll/actions";
+import { isCompetitionLocked } from "@/lib/action-utils";
 import { CompetitionControls } from "@/components/admin/competition-controls";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,7 @@ export default async function AdminCompetitionPage() {
     );
   }
 
-  const isLocked = competition.predictionsLockedAt
-    ? new Date(competition.predictionsLockedAt) <= new Date()
-    : false;
+  const isLocked = isCompetitionLocked(competition);
 
   return (
     <div className="flex flex-col gap-6">

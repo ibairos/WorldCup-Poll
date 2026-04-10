@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCompetitionAction, getMyLeaguesAction, getTodayMatchesAction } from "@/app/poll/actions";
 import { getGlobalLeaderboardAction } from "@/app/poll/leaderboard/actions";
+import { isCompetitionLocked } from "@/lib/action-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +21,7 @@ export default async function PollDashboardPage() {
     ? await getGlobalLeaderboardAction(competition.id)
     : { data: [] };
 
-  const isLocked = competition?.predictionsLockedAt
-    ? new Date(competition.predictionsLockedAt) <= new Date()
-    : false;
+  const isLocked = isCompetitionLocked(competition);
 
   return (
     <div className="flex flex-col gap-6">

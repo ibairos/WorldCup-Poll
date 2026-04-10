@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { getLeagueDetailAction, getCompetitionAction } from "@/app/poll/actions";
+import { isCompetitionLocked } from "@/lib/action-utils";
 import { LeaveLeagueButton } from "@/components/leave-league-button";
 
 export const dynamic = "force-dynamic";
@@ -32,9 +33,7 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
 
   const league = leagueResult.data;
 
-  const isLocked = competition?.predictionsLockedAt
-    ? new Date(competition.predictionsLockedAt) <= new Date()
-    : false;
+  const isLocked = isCompetitionLocked(competition);
 
   const membersWithPoints = league.memberships
     .map((m) => {
