@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { getUserRoleAction } from "@/lib/auth-utils";
 import { PollNav } from "@/components/poll-nav";
 import { PollHeader } from "@/components/poll-header";
 
@@ -15,12 +15,7 @@ export default async function PollLayout({
     redirect("/login");
   }
 
-  const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { role: true },
-  });
-
-  const isAdmin = dbUser?.role === "ADMIN";
+  const { isAdmin } = await getUserRoleAction();
 
   return (
     <div className="min-h-screen bg-background">

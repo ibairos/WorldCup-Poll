@@ -1,8 +1,7 @@
 import { redirect, notFound } from "next/navigation";
 import { requireAuth } from "@/lib/auth-utils";
 import { isCompetitionLocked } from "@/lib/action-utils";
-import { prisma } from "@/lib/prisma";
-import { getCompetitionAction, getMatchesAction, getTeamsAction, getPlayersAction } from "@/app/poll/actions";
+import { getCompetitionAction, getMatchesAction, getTeamsAction, getPlayersAction, getMembershipWithPredictionsAction } from "@/app/poll/actions";
 import { getCupPredictionAction } from "@/app/poll/predictions/actions";
 import { PredictionWizard } from "@/components/prediction-wizard/prediction-wizard";
 import type { InitialPrediction, MatchScoreEntry } from "@/components/prediction-wizard/types";
@@ -16,21 +15,13 @@ interface PredictPageProps {
 export default async function PredictPage({ params }: PredictPageProps) {
   const { leagueId } = await params;
 
-  let user: { id: string };
   try {
-    user = await requireAuth();
+    await requireAuth();
   } catch {
     redirect("/login");
   }
 
-  const membership = await prisma.leagueMembership.findUnique({
-    where: { userId_leagueId: { userId: user.id, leagueId } },
-    include: {
-      cupPredictions: {
-        select: { id: true, competitionId: true },
-      },
-    },
-  });
+  const membership = await getMembershipWithPredictionsAction(leagueId);
 
   if (!membership) {
     notFound();

@@ -3,21 +3,9 @@
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
 
-export async function getCompetitionAction() {
-  await requireAuth();
-
-  const competition = await prisma.competition.findFirst({
-    select: {
-      id: true,
-      name: true,
-      startDate: true,
-      endDate: true,
-      predictionsLockedAt: true,
-    },
-  });
-
-  return competition;
-}
+export { getCompetitionAction } from "./competition-actions";
+export { getTeamsAction, getPlayersAction } from "./team-actions";
+export { getMatchesAction, getTodayMatchesAction } from "./match-actions";
 
 export async function getMyLeaguesAction() {
   const user = await requireAuth();
@@ -68,6 +56,21 @@ export async function getAllLeaguesAction() {
   }));
 }
 
+export async function getMembershipWithPredictionsAction(leagueId: string) {
+  const user = await requireAuth();
+
+  const membership = await prisma.leagueMembership.findUnique({
+    where: { userId_leagueId: { userId: user.id, leagueId } },
+    include: {
+      cupPredictions: {
+        select: { id: true, competitionId: true },
+      },
+    },
+  });
+
+  return membership;
+}
+
 export async function getLeagueDetailAction(leagueId: string) {
   const user = await requireAuth();
 
@@ -102,82 +105,4 @@ export async function getLeagueDetailAction(leagueId: string) {
   }
 
   return { error: null, data: league };
-}
-
-export async function getMatchesAction(competitionId?: string) {
-  await requireAuth();
-
-  const whereClause = competitionId ? { competitionId } : {};
-
-  const matches = await prisma.match.findMany({
-    where: whereClause,
-    include: {
-      homeTeam: { select: { id: true, name: true, code: true, group: true } },
-      awayTeam: { select: { id: true, name: true, code: true, group: true } },
-    },
-    orderBy: { matchNumber: "asc" },
-  });
-
-  return matches;
-}
-
-export async function getTeamsAction() {
-  await requireAuth();
-
-  const teams = await prisma.team.findMany({
-    select: {
-      id: true,
-      name: true,
-      code: true,
-      group: true,
-    },
-    orderBy: [{ group: "asc" }, { name: "asc" }],
-  });
-
-  return teams;
-}
-
-export async function getPlayersAction(teamId?: string) {
-  await requireAuth();
-
-  const whereClause = teamId ? { teamId } : {};
-
-  const players = await prisma.player.findMany({
-    where: whereClause,
-    select: {
-      id: true,
-      name: true,
-      position: true,
-      number: true,
-      teamId: true,
-      team: { select: { name: true, code: true } },
-    },
-    orderBy: [{ team: { name: "asc" } }, { name: "asc" }],
-  });
-
-  return players;
-}
-
-export async function getTodayMatchesAction() {
-  await requireAuth();
-
-  const today = new Date();
-  const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
-
-  const matches = await prisma.match.findMany({
-    where: {
-      datetime: {
-        gte: startOfDay,
-        lt: endOfDay,
-      },
-    },
-    include: {
-      homeTeam: { select: { id: true, name: true, code: true } },
-      awayTeam: { select: { id: true, name: true, code: true } },
-    },
-    orderBy: { datetime: "asc" },
-  });
-
-  return matches;
 }

@@ -1,6 +1,18 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
+export async function getUserRoleAction(): Promise<{ isAdmin: boolean }> {
+  const session = await auth();
+  if (!session?.user?.id) return { isAdmin: false };
+
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true },
+  });
+
+  return { isAdmin: dbUser?.role === "ADMIN" };
+}
+
 export async function requireAuth() {
   const session = await auth();
   if (!session?.user?.id) {
