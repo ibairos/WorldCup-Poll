@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { MatchStage } from "@prisma/client";
-import { computeGroupStandingsFromScores, type MatchScore, type TeamGroupStats } from "@/lib/prediction-utils";
+import { computeGroupStandingsFromScores, deriveR32Teams, type MatchScore, type TeamGroupStats } from "@/lib/prediction-utils";
 
 type ScoringRuleMap = Map<string, number>;
 
@@ -185,35 +185,6 @@ function adaptAndComputeStandings(
   return computeGroupStandingsFromScores(scores);
 }
 
-function sortByStandingCriteria(a: TeamGroupStats, b: TeamGroupStats): number {
-  if (b.points !== a.points) return b.points - a.points;
-  if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
-  return b.goalsScored - a.goalsScored;
-}
-
-function computeR32Teams(statsByGroup: Map<string, TeamGroupStats[]>): Set<string> {
-  const r32Teams = new Set<string>();
-  const thirdPlacedTeams: TeamGroupStats[] = [];
-
-  for (const [, groupStandings] of statsByGroup.entries()) {
-    if (groupStandings.length >= 2) {
-      r32Teams.add(groupStandings[0].teamId);
-      r32Teams.add(groupStandings[1].teamId);
-    }
-    if (groupStandings.length >= 3) {
-      thirdPlacedTeams.push(groupStandings[2]);
-    }
-  }
-
-  thirdPlacedTeams.sort(sortByStandingCriteria);
-  const best8ThirdPlaced = thirdPlacedTeams.slice(0, 8);
-
-  for (const team of best8ThirdPlaced) {
-    r32Teams.add(team.teamId);
-  }
-
-  return r32Teams;
-}
 
 export async function scoreAdvancementPredictions(competitionId: string): Promise<number> {
   const rules = await loadScoringRules(competitionId);
@@ -240,7 +211,8 @@ export async function scoreAdvancementPredictions(competitionId: string): Promis
   });
 
   const groupStandings = adaptAndComputeStandings(groupMatches);
-  const r32Teams = computeR32Teams(groupStandings);
+  const r32TeamIds = deriveR32Teams(groupStandings);
+  const r32Teams = new Set(r32TeamIds);
 
   if (r32Teams.size >= 32) {
     advancedTeams.set("ROUND_OF_32", r32Teams);
