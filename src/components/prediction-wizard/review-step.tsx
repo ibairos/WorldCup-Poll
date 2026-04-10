@@ -2,7 +2,6 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getMatchWinner } from "@/lib/prediction-utils";
 import type { MatchData, PlayerData, MatchScoreEntry } from "./types";
 
 interface ReviewStepProps {
@@ -11,6 +10,7 @@ interface ReviewStepProps {
   knockoutMatches: MatchData[];
   players: PlayerData[];
   matchScores: Record<string, MatchScoreEntry>;
+  knockoutAdvancers: Record<string, string>;
   goldenBootPlayerId: string;
   goldenBallPlayerId: string;
   teamName: (teamId: string | null) => string;
@@ -19,12 +19,25 @@ interface ReviewStepProps {
   isPending: boolean;
 }
 
+function getWinner(
+  homeTeamId: string,
+  awayTeamId: string,
+  score: MatchScoreEntry,
+  knockoutAdvancers: Record<string, string>,
+  matchId: string
+): string | null {
+  if (score.homeScore > score.awayScore) return homeTeamId;
+  if (score.awayScore > score.homeScore) return awayTeamId;
+  return knockoutAdvancers[matchId] || null;
+}
+
 export function ReviewStep({
   matches,
   groupMatches,
   knockoutMatches,
   players,
   matchScores,
+  knockoutAdvancers,
   goldenBootPlayerId,
   goldenBallPlayerId,
   teamName,
@@ -45,10 +58,8 @@ export function ReviewStep({
     const fHome = getKnockoutTeamForMatch(finalMatch, "home");
     const fAway = getKnockoutTeamForMatch(finalMatch, "away");
     if (fHome && fAway && matchScores[finalMatch.id]) {
-      const { homeScore, awayScore, homePenalty, awayPenalty } = matchScores[finalMatch.id];
-      champion = teamName(
-        getMatchWinner(fHome, fAway, homeScore, awayScore, homePenalty, awayPenalty)
-      );
+      const winnerId = getWinner(fHome, fAway, matchScores[finalMatch.id], knockoutAdvancers, finalMatch.id);
+      champion = winnerId ? teamName(winnerId) : "TBD";
     }
   }
 

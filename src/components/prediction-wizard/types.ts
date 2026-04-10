@@ -30,13 +30,12 @@ export interface PlayerData {
 export interface MatchScoreEntry {
   homeScore: number;
   awayScore: number;
-  homePenalty?: number;
-  awayPenalty?: number;
 }
 
 export interface WizardState {
   currentStep: number;
   matchScores: Record<string, MatchScoreEntry>;
+  knockoutAdvancers: Record<string, string>;
   touchedMatches: string[];
   goldenBootPlayerId: string;
   goldenBallPlayerId: string;

@@ -2,8 +2,6 @@ import { useState, useCallback, useMemo } from "react";
 import {
   computeGroupStandingsFromScores,
   deriveR32Teams,
-  getMatchWinner,
-  getMatchLoser,
   buildR32PlaceholderMapping,
 } from "@/lib/prediction-utils";
 import type { MatchScore } from "@/lib/prediction-utils";
@@ -16,6 +14,7 @@ function resolveKnockoutTeam(
   side: "home" | "away",
   allMatches: MatchData[],
   matchScores: Record<string, MatchScoreEntry>,
+  knockoutAdvancers: Record<string, string>,
   r32PlaceholderMap: Map<string, string>
 ): string | null {
   const placeholder = side === "home" ? match.placeholderHome : match.placeholderAway;
@@ -34,11 +33,13 @@ function resolveKnockoutTeam(
     const matchNum = parseInt(winnerMatch[1]);
     const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
     if (sourceMatch) {
-      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, r32PlaceholderMap);
-      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, r32PlaceholderMap);
+      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
+      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
       if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
-        const { homeScore, awayScore, homePenalty, awayPenalty } = matchScores[sourceMatch.id];
-        return getMatchWinner(sourceHome, sourceAway, homeScore, awayScore, homePenalty, awayPenalty);
+        const { homeScore, awayScore } = matchScores[sourceMatch.id];
+        if (homeScore > awayScore) return sourceHome;
+        if (awayScore > homeScore) return sourceAway;
+        return knockoutAdvancers[sourceMatch.id] || null;
       }
     }
   }
@@ -48,11 +49,17 @@ function resolveKnockoutTeam(
     const matchNum = parseInt(loserMatch[1]);
     const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
     if (sourceMatch) {
-      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, r32PlaceholderMap);
-      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, r32PlaceholderMap);
+      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
+      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
       if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
-        const { homeScore, awayScore, homePenalty, awayPenalty } = matchScores[sourceMatch.id];
-        return getMatchLoser(sourceHome, sourceAway, homeScore, awayScore, homePenalty, awayPenalty);
+        const { homeScore, awayScore } = matchScores[sourceMatch.id];
+        if (homeScore > awayScore) return sourceAway;
+        if (awayScore > homeScore) return sourceHome;
+        const advancer = knockoutAdvancers[sourceMatch.id];
+        if (advancer) {
+          return advancer === sourceHome ? sourceAway : sourceHome;
+        }
+        return null;
       }
     }
   }
@@ -62,7 +69,12 @@ function resolveKnockoutTeam(
 
 function getInitialState(leagueId: string, matches: MatchData[], initialPrediction?: InitialPrediction): WizardState {
   const saved = loadState(leagueId);
-  if (saved) return saved;
+  if (saved) {
+    if (!saved.knockoutAdvancers) {
+      saved.knockoutAdvancers = {};
+    }
+    return saved;
+  }
 
   if (initialPrediction) {
     const matchScores: Record<string, MatchScoreEntry> = {};
@@ -76,6 +88,7 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
     return {
       currentStep: 1,
       matchScores,
+      knockoutAdvancers: {},
       touchedMatches,
       goldenBootPlayerId: initialPrediction.goldenBootPlayerId,
       goldenBallPlayerId: initialPrediction.goldenBallPlayerId,
@@ -90,6 +103,7 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
   return {
     currentStep: 1,
     matchScores,
+    knockoutAdvancers: {},
     touchedMatches: [],
     goldenBootPlayerId: "",
     goldenBallPlayerId: "",
@@ -140,24 +154,46 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
 
   const getKnockoutTeamForMatch = useCallback(
     (match: MatchData, side: "home" | "away"): string | null => {
-      return resolveKnockoutTeam(match, side, matches, state.matchScores, r32PlaceholderMap);
+      return resolveKnockoutTeam(match, side, matches, state.matchScores, state.knockoutAdvancers, r32PlaceholderMap);
     },
-    [matches, state.matchScores, r32PlaceholderMap]
+    [matches, state.matchScores, state.knockoutAdvancers, r32PlaceholderMap]
   );
 
   const updateMatchScore = useCallback(
-    (matchId: string, homeScore: number, awayScore: number, homePenalty?: number, awayPenalty?: number) => {
+    (matchId: string, homeScore: number, awayScore: number) => {
       setState((prev) => {
         const touched = prev.touchedMatches.includes(matchId)
           ? prev.touchedMatches
           : [...prev.touchedMatches, matchId];
-        const next = {
+        const newAdvancers = { ...prev.knockoutAdvancers };
+        if (homeScore !== awayScore) {
+          delete newAdvancers[matchId];
+        }
+        const next: WizardState = {
           ...prev,
           matchScores: {
             ...prev.matchScores,
-            [matchId]: { homeScore, awayScore, homePenalty, awayPenalty },
+            [matchId]: { homeScore, awayScore },
           },
+          knockoutAdvancers: newAdvancers,
           touchedMatches: touched,
+        };
+        saveState(leagueId, next);
+        return next;
+      });
+    },
+    [leagueId]
+  );
+
+  const setKnockoutAdvancer = useCallback(
+    (matchId: string, teamId: string) => {
+      setState((prev) => {
+        const next: WizardState = {
+          ...prev,
+          knockoutAdvancers: {
+            ...prev.knockoutAdvancers,
+            [matchId]: teamId,
+          },
         };
         saveState(leagueId, next);
         return next;
@@ -196,6 +232,7 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
     r32TeamIds,
     getKnockoutTeamForMatch,
     updateMatchScore,
+    setKnockoutAdvancer,
     goToStep,
     setPlayerPick,
   };

@@ -1,7 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { getMatchWinner } from "@/lib/prediction-utils";
 import { PlayerCombobox } from "./player-combobox";
 import type { MatchData, PlayerData, MatchScoreEntry } from "./types";
 
@@ -9,6 +8,7 @@ interface TournamentStepProps {
   matches: MatchData[];
   players: PlayerData[];
   matchScores: Record<string, MatchScoreEntry>;
+  knockoutAdvancers: Record<string, string>;
   goldenBootPlayerId: string;
   goldenBallPlayerId: string;
   teamName: (teamId: string | null) => string;
@@ -16,10 +16,23 @@ interface TournamentStepProps {
   setPlayerPick: (field: "goldenBootPlayerId" | "goldenBallPlayerId", value: string) => void;
 }
 
+function getWinner(
+  homeTeamId: string,
+  awayTeamId: string,
+  score: MatchScoreEntry,
+  knockoutAdvancers: Record<string, string>,
+  matchId: string
+): string | null {
+  if (score.homeScore > score.awayScore) return homeTeamId;
+  if (score.awayScore > score.homeScore) return awayTeamId;
+  return knockoutAdvancers[matchId] || null;
+}
+
 export function TournamentStep({
   matches,
   players,
   matchScores,
+  knockoutAdvancers,
   goldenBootPlayerId,
   goldenBallPlayerId,
   teamName,
@@ -32,10 +45,8 @@ export function TournamentStep({
     const fHome = getKnockoutTeamForMatch(finalMatch, "home");
     const fAway = getKnockoutTeamForMatch(finalMatch, "away");
     if (fHome && fAway && matchScores[finalMatch.id]) {
-      const { homeScore, awayScore, homePenalty, awayPenalty } = matchScores[finalMatch.id];
-      champion = teamName(
-        getMatchWinner(fHome, fAway, homeScore, awayScore, homePenalty, awayPenalty)
-      );
+      const winnerId = getWinner(fHome, fAway, matchScores[finalMatch.id], knockoutAdvancers, finalMatch.id);
+      champion = winnerId ? teamName(winnerId) : "TBD";
     }
   }
 

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { submitFullCupPredictionAction } from "@/app/poll/predictions/actions";
-import { getMatchWinner, GROUPS } from "@/lib/prediction-utils";
+import { GROUPS } from "@/lib/prediction-utils";
 import { useWizardState } from "./use-wizard-state";
 import { clearState } from "./wizard-storage";
 import { GroupStep } from "./group-step";
@@ -18,11 +18,25 @@ import { ReviewStep } from "./review-step";
 import type { MatchData, TeamData, PlayerData, InitialPrediction, MatchScoreEntry } from "./types";
 import { TOTAL_STEPS, THIRD_PLACE_AND_FINAL, getStepLabel } from "./types";
 
+function getWinnerFromScore(
+  homeTeamId: string,
+  awayTeamId: string,
+  score: MatchScoreEntry,
+  knockoutAdvancers: Record<string, string>,
+  matchId: string
+): string | null {
+  if (score.homeScore > score.awayScore) return homeTeamId;
+  if (score.awayScore > score.homeScore) return awayTeamId;
+  return knockoutAdvancers[matchId] || null;
+}
+
 function isStepComplete(
   step: number,
   groupMatches: MatchData[],
   knockoutMatches: MatchData[],
   touchedMatches: string[],
+  matchScores: Record<string, MatchScoreEntry>,
+  knockoutAdvancers: Record<string, string>,
   goldenBootPlayerId: string,
   goldenBallPlayerId: string,
   getKnockoutTeamForMatch: (match: MatchData, side: "home" | "away") => string | null
@@ -50,7 +64,10 @@ function isStepComplete(
       const home = getKnockoutTeamForMatch(m, "home");
       const away = getKnockoutTeamForMatch(m, "away");
       if (!home || !away) return false;
-      return touchedSet.has(m.id);
+      if (!touchedSet.has(m.id)) return false;
+      const score = matchScores[m.id];
+      if (score && score.homeScore === score.awayScore && !knockoutAdvancers[m.id]) return false;
+      return true;
     });
   }
 
@@ -89,17 +106,19 @@ export function PredictionWizard({
     r32TeamIds,
     getKnockoutTeamForMatch,
     updateMatchScore,
+    setKnockoutAdvancer,
     goToStep,
     setPlayerPick,
   } = useWizardState(leagueId, matches, initialPrediction);
 
   useEffect(() => {
+    if (state.touchedMatches.length === 0) return;
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault();
     };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, []);
+  }, [state.touchedMatches.length]);
 
   const teamMap = useMemo(() => {
     const map = new Map<string, TeamData>();
@@ -154,9 +173,10 @@ export function PredictionWizard({
         const homeTeam = getKnockoutTeamForMatch(km, "home");
         const awayTeam = getKnockoutTeamForMatch(km, "away");
         if (homeTeam && awayTeam && state.matchScores[km.id] && stageMap[km.stage]) {
-          const { homeScore, awayScore, homePenalty, awayPenalty } = state.matchScores[km.id];
-          const winner = getMatchWinner(homeTeam, awayTeam, homeScore, awayScore, homePenalty, awayPenalty);
-          advancementPredictions.push({ stage: stageMap[km.stage], teamId: winner });
+          const winner = getWinnerFromScore(homeTeam, awayTeam, state.matchScores[km.id], state.knockoutAdvancers, km.id);
+          if (winner) {
+            advancementPredictions.push({ stage: stageMap[km.stage], teamId: winner });
+          }
         }
       }
 
@@ -166,8 +186,8 @@ export function PredictionWizard({
         const fHome = getKnockoutTeamForMatch(finalMatch, "home");
         const fAway = getKnockoutTeamForMatch(finalMatch, "away");
         if (fHome && fAway && state.matchScores[finalMatch.id]) {
-          const { homeScore, awayScore, homePenalty, awayPenalty } = state.matchScores[finalMatch.id];
-          championTeamId = getMatchWinner(fHome, fAway, homeScore, awayScore, homePenalty, awayPenalty);
+          const winner = getWinnerFromScore(fHome, fAway, state.matchScores[finalMatch.id], state.knockoutAdvancers, finalMatch.id);
+          championTeamId = winner ?? "";
         }
       }
 
@@ -230,9 +250,11 @@ export function PredictionWizard({
           stage={stageMap[step]}
           knockoutMatches={knockoutMatches}
           matchScores={state.matchScores}
+          knockoutAdvancers={state.knockoutAdvancers}
           teamName={teamName}
           getKnockoutTeamForMatch={getKnockoutTeamForMatch}
           updateMatchScore={updateMatchScore}
+          setKnockoutAdvancer={setKnockoutAdvancer}
         />
       );
     }
@@ -243,6 +265,7 @@ export function PredictionWizard({
           matches={matches}
           players={players}
           matchScores={state.matchScores}
+          knockoutAdvancers={state.knockoutAdvancers}
           goldenBootPlayerId={state.goldenBootPlayerId}
           goldenBallPlayerId={state.goldenBallPlayerId}
           teamName={teamName}
@@ -260,6 +283,7 @@ export function PredictionWizard({
           knockoutMatches={knockoutMatches}
           players={players}
           matchScores={state.matchScores}
+          knockoutAdvancers={state.knockoutAdvancers}
           goldenBootPlayerId={state.goldenBootPlayerId}
           goldenBallPlayerId={state.goldenBallPlayerId}
           teamName={teamName}
@@ -295,6 +319,7 @@ export function PredictionWizard({
             const stepNum = i + 1;
             const complete = isStepComplete(
               stepNum, groupMatches, knockoutMatches, state.touchedMatches,
+              state.matchScores, state.knockoutAdvancers,
               state.goldenBootPlayerId, state.goldenBallPlayerId, getKnockoutTeamForMatch
             );
             const isCurrent = stepNum === state.currentStep;
