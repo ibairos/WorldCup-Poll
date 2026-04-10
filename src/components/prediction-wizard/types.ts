@@ -48,6 +48,8 @@ export interface InitialPrediction {
   goldenBallPlayerId: string;
 }
 
+export const THIRD_PLACE_AND_FINAL = "THIRD_PLACE_AND_FINAL";
+
 export const TOTAL_STEPS = 19;
 
 export function getStepLabel(step: number): string {

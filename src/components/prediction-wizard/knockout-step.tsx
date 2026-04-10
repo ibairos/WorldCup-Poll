@@ -1,4 +1,5 @@
 import { MatchScoreInput } from "./match-score-input";
+import { THIRD_PLACE_AND_FINAL } from "./types";
 import type { MatchData, MatchScoreEntry } from "./types";
 
 interface KnockoutStepProps {
@@ -19,7 +20,7 @@ export function KnockoutStep({
   updateMatchScore,
 }: KnockoutStepProps) {
   const stageMatches = knockoutMatches.filter((m) => {
-    if (stage === "THIRD_FINAL") {
+    if (stage === THIRD_PLACE_AND_FINAL) {
       return m.stage === "THIRD_PLACE" || m.stage === "FINAL";
     }
     return m.stage === stage;

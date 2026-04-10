@@ -16,7 +16,7 @@ import { KnockoutStep } from "./knockout-step";
 import { TournamentStep } from "./tournament-step";
 import { ReviewStep } from "./review-step";
 import type { MatchData, TeamData, PlayerData, InitialPrediction, MatchScoreEntry } from "./types";
-import { TOTAL_STEPS, getStepLabel } from "./types";
+import { TOTAL_STEPS, THIRD_PLACE_AND_FINAL, getStepLabel } from "./types";
 
 function isStepComplete(
   step: number,
@@ -223,7 +223,7 @@ export function PredictionWizard({
         14: "ROUND_OF_16",
         15: "QUARTER_FINAL",
         16: "SEMI_FINAL",
-        17: "THIRD_FINAL",
+        17: THIRD_PLACE_AND_FINAL,
       };
       return (
         <KnockoutStep
