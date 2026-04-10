@@ -1,4 +1,5 @@
 import { PrismaClient, MatchStage } from "@prisma/client";
+import { PLAYERS } from "./data/players";
 
 const prisma = new PrismaClient();
 
@@ -392,7 +393,43 @@ async function main() {
 
   console.log(`✅ Teams: ${TEAMS.length} teams across ${GROUPS.length} groups`);
 
-  // 4. Build all 104 matches
+  // 4. Upsert Players
+  let playersCreated = 0;
+  let playersUpdated = 0;
+
+  for (const player of PLAYERS) {
+    const teamId = teamMap.get(player.teamCode);
+    if (!teamId) {
+      console.warn(`⚠️ Unknown team code "${player.teamCode}" for player "${player.name}", skipping.`);
+      continue;
+    }
+
+    const existing = await prisma.player.findFirst({
+      where: { teamId, number: player.number },
+    });
+
+    if (existing) {
+      await prisma.player.update({
+        where: { id: existing.id },
+        data: { name: player.name, position: player.position },
+      });
+      playersUpdated++;
+    } else {
+      await prisma.player.create({
+        data: {
+          name: player.name,
+          position: player.position,
+          number: player.number,
+          teamId,
+        },
+      });
+      playersCreated++;
+    }
+  }
+
+  console.log(`✅ Players: ${playersCreated} created, ${playersUpdated} updated (${PLAYERS.length} total)`);
+
+  // 5. Build all 104 matches
   const groupMatches = buildGroupMatches();
   const knockoutMatches = buildKnockoutMatches(groupMatches.length + 1);
   const allMatches = [...groupMatches, ...knockoutMatches];
@@ -409,7 +446,7 @@ async function main() {
       `\n   Total: ${allMatches.length}`
   );
 
-  // 5. Upsert Matches
+  // 6. Upsert Matches
   let created = 0;
   let updated = 0;
 
