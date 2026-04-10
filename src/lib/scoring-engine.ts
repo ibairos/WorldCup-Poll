@@ -307,10 +307,114 @@ export async function scoreAdvancementPredictions(competitionId: string): Promis
   return totalUpdated;
 }
 
+export async function scoreTournamentPredictions(competitionId: string): Promise<number> {
+  const rules = await loadScoringRules(competitionId);
+
+  const tournamentResults = await prisma.tournamentResult.findMany({
+    where: { competitionId },
+  });
+
+  if (tournamentResults.length === 0) {
+    const finalMatch = await prisma.match.findFirst({
+      where: { competitionId, stage: "FINAL", homeScore: { not: null } },
+      select: { homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true, homePenaltyScore: true, awayPenaltyScore: true },
+    });
+
+    let championTeamId: string | null = null;
+    if (finalMatch && finalMatch.homeTeamId && finalMatch.awayTeamId && finalMatch.homeScore !== null && finalMatch.awayScore !== null) {
+      if (finalMatch.homeScore > finalMatch.awayScore) {
+        championTeamId = finalMatch.homeTeamId;
+      } else if (finalMatch.awayScore > finalMatch.homeScore) {
+        championTeamId = finalMatch.awayTeamId;
+      } else if (finalMatch.homePenaltyScore !== null && finalMatch.awayPenaltyScore !== null) {
+        championTeamId = finalMatch.homePenaltyScore > finalMatch.awayPenaltyScore
+          ? finalMatch.homeTeamId
+          : finalMatch.awayTeamId;
+      }
+    }
+
+    const goldenBootGoals = await prisma.goal.groupBy({
+      by: ["playerId"],
+      where: { match: { competitionId }, type: { not: "OWN_GOAL" } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
+      take: 1,
+    });
+    const goldenBootPlayerId = goldenBootGoals.length > 0 ? goldenBootGoals[0].playerId : null;
+
+    const derivedResults = new Map<string, { teamId: string | null; playerId: string | null }>();
+    if (championTeamId) {
+      derivedResults.set("CHAMPION", { teamId: championTeamId, playerId: null });
+    }
+    if (goldenBootPlayerId) {
+      derivedResults.set("GOLDEN_BOOT", { teamId: null, playerId: goldenBootPlayerId });
+    }
+
+    return await scorePredictionsAgainstResults(competitionId, rules, derivedResults);
+  }
+
+  const resultMap = new Map<string, { teamId: string | null; playerId: string | null }>();
+  for (const result of tournamentResults) {
+    resultMap.set(result.type, { teamId: result.teamId, playerId: result.playerId });
+  }
+
+  return await scorePredictionsAgainstResults(competitionId, rules, resultMap);
+}
+
+async function scorePredictionsAgainstResults(
+  competitionId: string,
+  rules: ScoringRuleMap,
+  results: Map<string, { teamId: string | null; playerId: string | null }>
+): Promise<number> {
+  const predictions = await prisma.tournamentPrediction.findMany({
+    where: { cupPrediction: { competitionId } },
+  });
+
+  let totalUpdated = 0;
+
+  for (const pred of predictions) {
+    const result = results.get(pred.type);
+    if (!result) {
+      if (pred.pointsEarned !== 0) {
+        await prisma.tournamentPrediction.update({
+          where: { id: pred.id },
+          data: { pointsEarned: 0 },
+        });
+        totalUpdated++;
+      }
+      continue;
+    }
+
+    const rulePoints = rules.get(pred.type) ?? 0;
+    let earned = 0;
+
+    if (pred.type === "CHAMPION") {
+      if (pred.teamId && pred.teamId === result.teamId) {
+        earned = rulePoints;
+      }
+    } else {
+      if (pred.playerId && pred.playerId === result.playerId) {
+        earned = rulePoints;
+      }
+    }
+
+    if (earned !== pred.pointsEarned) {
+      await prisma.tournamentPrediction.update({
+        where: { id: pred.id },
+        data: { pointsEarned: earned },
+      });
+      totalUpdated++;
+    }
+  }
+
+  return totalUpdated;
+}
+
 export async function scoreAllForCompetition(competitionId: string): Promise<{
   matchPredictionsUpdated: number;
   groupPositionUpdated: number;
   advancementUpdated: number;
+  tournamentUpdated: number;
   totalsUpdated: number;
 }> {
   const completedMatches = await prisma.match.findMany({
@@ -325,7 +429,8 @@ export async function scoreAllForCompetition(competitionId: string): Promise<{
 
   const groupPositionUpdated = await scoreGroupPositionPredictions(competitionId);
   const advancementUpdated = await scoreAdvancementPredictions(competitionId);
+  const tournamentUpdated = await scoreTournamentPredictions(competitionId);
   const totalsUpdated = await recalculateCupPredictionTotals(competitionId);
 
-  return { matchPredictionsUpdated, groupPositionUpdated, advancementUpdated, totalsUpdated };
+  return { matchPredictionsUpdated, groupPositionUpdated, advancementUpdated, tournamentUpdated, totalsUpdated };
 }

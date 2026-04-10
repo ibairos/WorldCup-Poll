@@ -6,6 +6,7 @@ import {
   enterMatchResultSchema,
   lockPredictionsSchema,
   assignKnockoutTeamSchema,
+  setTournamentResultSchema,
 } from "@/lib/validation/admin";
 import { revalidatePath } from "next/cache";
 import { scoreMatchPredictions, recalculateCupPredictionTotals, scoreAllForCompetition } from "@/lib/scoring-engine";
@@ -180,11 +181,58 @@ export async function assignKnockoutTeamAction(data: {
   }
 }
 
+export async function setTournamentResultAction(data: {
+  competitionId: string;
+  type: "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL";
+  teamId?: string;
+  playerId?: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = setTournamentResultSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    }
+
+    const { competitionId, type, teamId, playerId } = parsed.data;
+
+    const competition = await prisma.competition.findUnique({ where: { id: competitionId } });
+    if (!competition) {
+      return { error: "Competition not found." };
+    }
+
+    if (type === "CHAMPION" && !teamId) {
+      return { error: "CHAMPION requires a teamId." };
+    }
+    if ((type === "GOLDEN_BOOT" || type === "GOLDEN_BALL") && !playerId) {
+      return { error: `${type} requires a playerId.` };
+    }
+
+    await prisma.tournamentResult.upsert({
+      where: { competitionId_type: { competitionId, type } },
+      update: { teamId: teamId ?? null, playerId: playerId ?? null },
+      create: { competitionId, type, teamId: teamId ?? null, playerId: playerId ?? null },
+    });
+
+    revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can set tournament results." };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in." };
+    }
+    return { error: "Something went wrong." };
+  }
+}
+
 export async function rescoreCompetitionAction(data: {
   competitionId: string;
 }): Promise<{
   error: string | null;
-  result: { matchPredictionsUpdated: number; groupPositionUpdated: number; advancementUpdated: number; totalsUpdated: number } | null;
+  result: { matchPredictionsUpdated: number; groupPositionUpdated: number; advancementUpdated: number; tournamentUpdated: number; totalsUpdated: number } | null;
 }> {
   try {
     await requireAdmin();
