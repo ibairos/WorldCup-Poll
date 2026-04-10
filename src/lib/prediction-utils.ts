@@ -1,3 +1,9 @@
+import { GROUPS, KNOCKOUT_STAGES } from "@/lib/constants";
+
+export { GROUPS, KNOCKOUT_STAGES };
+
+export type KnockoutStage = (typeof KNOCKOUT_STAGES)[number];
+
 export interface TeamGroupStats {
   teamId: string;
   points: number;
@@ -88,22 +94,136 @@ export function getMatchWinner(
   homeTeamId: string,
   awayTeamId: string,
   homeScore: number,
-  awayScore: number
+  awayScore: number,
+  homePenalty?: number,
+  awayPenalty?: number
 ): string {
   if (homeScore > awayScore) return homeTeamId;
   if (awayScore > homeScore) return awayTeamId;
+  if (homePenalty !== undefined && awayPenalty !== undefined) {
+    if (homePenalty > awayPenalty) return homeTeamId;
+    if (awayPenalty > homePenalty) return awayTeamId;
+  }
   return homeTeamId;
 }
 
-export const GROUPS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"] as const;
+export function getMatchLoser(
+  homeTeamId: string,
+  awayTeamId: string,
+  homeScore: number,
+  awayScore: number,
+  homePenalty?: number,
+  awayPenalty?: number
+): string {
+  const winner = getMatchWinner(homeTeamId, awayTeamId, homeScore, awayScore, homePenalty, awayPenalty);
+  return winner === homeTeamId ? awayTeamId : homeTeamId;
+}
 
-export const KNOCKOUT_STAGES = [
-  "ROUND_OF_32",
-  "ROUND_OF_16",
-  "QUARTER_FINAL",
-  "SEMI_FINAL",
-  "THIRD_PLACE",
-  "FINAL",
-] as const;
+interface ThirdPlaceTeamWithGroup extends TeamGroupStats {
+  group: string;
+}
 
-export type KnockoutStage = (typeof KNOCKOUT_STAGES)[number];
+function getQualifyingThirdPlaceGroups(
+  standings: Map<string, TeamGroupStats[]>
+): ThirdPlaceTeamWithGroup[] {
+  const thirdPlaced: ThirdPlaceTeamWithGroup[] = [];
+
+  for (const [group, groupStandings] of standings.entries()) {
+    if (groupStandings.length >= 3) {
+      thirdPlaced.push({ ...groupStandings[2], group });
+    }
+  }
+
+  thirdPlaced.sort(sortByStandingCriteria);
+  return thirdPlaced.slice(0, 8);
+}
+
+function parseThirdPlaceSlotGroups(placeholder: string): string[] {
+  const match = /^3rd Group (.+)$/i.exec(placeholder);
+  if (!match) return [];
+  return match[1].split("/");
+}
+
+function assignThirdPlaceToSlots(
+  qualifyingGroups: string[],
+  slots: { placeholder: string; acceptedGroups: string[] }[]
+): Map<string, string> {
+  const assignment = new Map<string, string>();
+  const usedGroups = new Set<string>();
+  const usedSlots = new Set<number>();
+
+  function backtrack(): boolean {
+    const nextGroup = qualifyingGroups.find((g) => !usedGroups.has(g));
+    if (!nextGroup) return true;
+
+    for (let i = 0; i < slots.length; i++) {
+      if (usedSlots.has(i)) continue;
+      if (!slots[i].acceptedGroups.includes(nextGroup)) continue;
+
+      usedGroups.add(nextGroup);
+      usedSlots.add(i);
+      assignment.set(slots[i].placeholder, nextGroup);
+
+      if (backtrack()) return true;
+
+      usedGroups.delete(nextGroup);
+      usedSlots.delete(i);
+      assignment.delete(slots[i].placeholder);
+    }
+
+    return false;
+  }
+
+  backtrack();
+  return assignment;
+}
+
+export function buildR32PlaceholderMapping(
+  standings: Map<string, TeamGroupStats[]>,
+  r32Matches: { placeholderHome: string | null; placeholderAway: string | null }[]
+): Map<string, string> {
+  const mapping = new Map<string, string>();
+
+  for (const [group, groupStandings] of standings.entries()) {
+    if (groupStandings.length >= 1) {
+      mapping.set(`Winner Group ${group}`, groupStandings[0].teamId);
+    }
+    if (groupStandings.length >= 2) {
+      mapping.set(`Runner-up Group ${group}`, groupStandings[1].teamId);
+    }
+  }
+
+  const qualifyingThirdPlace = getQualifyingThirdPlaceGroups(standings);
+  const qualifyingGroups = qualifyingThirdPlace.map((t) => t.group);
+
+  const thirdPlaceGroupMap = new Map<string, string>();
+  for (const t of qualifyingThirdPlace) {
+    thirdPlaceGroupMap.set(t.group, t.teamId);
+  }
+
+  const thirdPlaceSlots: { placeholder: string; acceptedGroups: string[] }[] = [];
+  const seenPlaceholders = new Set<string>();
+
+  for (const match of r32Matches) {
+    for (const ph of [match.placeholderHome, match.placeholderAway]) {
+      if (!ph || seenPlaceholders.has(ph)) continue;
+      seenPlaceholders.add(ph);
+
+      const slotGroups = parseThirdPlaceSlotGroups(ph);
+      if (slotGroups.length > 0) {
+        thirdPlaceSlots.push({ placeholder: ph, acceptedGroups: slotGroups });
+      }
+    }
+  }
+
+  const slotAssignment = assignThirdPlaceToSlots(qualifyingGroups, thirdPlaceSlots);
+
+  for (const [placeholder, assignedGroup] of slotAssignment.entries()) {
+    const teamId = thirdPlaceGroupMap.get(assignedGroup);
+    if (teamId) {
+      mapping.set(placeholder, teamId);
+    }
+  }
+
+  return mapping;
+}
