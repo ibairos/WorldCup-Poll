@@ -1,25 +1,18 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth-utils";
 
 export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
+  try {
+    await requireAdmin();
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      redirect("/poll");
+    }
     redirect("/login");
-  }
-
-  const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { role: true },
-  });
-
-  if (dbUser?.role !== "ADMIN") {
-    redirect("/poll");
   }
 
   return <>{children}</>;
