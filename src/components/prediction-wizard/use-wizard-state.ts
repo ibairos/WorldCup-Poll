@@ -66,12 +66,17 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
 
   if (initialPrediction) {
     const matchScores: Record<string, MatchScoreEntry> = {};
+    const touchedMatches: string[] = [];
     for (const m of matches) {
       matchScores[m.id] = initialPrediction.matchScores[m.id] ?? { homeScore: 0, awayScore: 0 };
+      if (initialPrediction.matchScores[m.id]) {
+        touchedMatches.push(m.id);
+      }
     }
     return {
       currentStep: 1,
       matchScores,
+      touchedMatches,
       goldenBootPlayerId: initialPrediction.goldenBootPlayerId,
       goldenBallPlayerId: initialPrediction.goldenBallPlayerId,
     };
@@ -85,6 +90,7 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
   return {
     currentStep: 1,
     matchScores,
+    touchedMatches: [],
     goldenBootPlayerId: "",
     goldenBallPlayerId: "",
   };
@@ -142,12 +148,16 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
   const updateMatchScore = useCallback(
     (matchId: string, homeScore: number, awayScore: number, homePenalty?: number, awayPenalty?: number) => {
       setState((prev) => {
+        const touched = prev.touchedMatches.includes(matchId)
+          ? prev.touchedMatches
+          : [...prev.touchedMatches, matchId];
         const next = {
           ...prev,
           matchScores: {
             ...prev.matchScores,
             [matchId]: { homeScore, awayScore, homePenalty, awayPenalty },
           },
+          touchedMatches: touched,
         };
         saveState(leagueId, next);
         return next;

@@ -22,20 +22,18 @@ function isStepComplete(
   step: number,
   groupMatches: MatchData[],
   knockoutMatches: MatchData[],
-  matchScores: Record<string, MatchScoreEntry>,
+  touchedMatches: string[],
   goldenBootPlayerId: string,
   goldenBallPlayerId: string,
   getKnockoutTeamForMatch: (match: MatchData, side: "home" | "away") => string | null
 ): boolean {
   const GROUPS_LIST = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
+  const touchedSet = new Set(touchedMatches);
 
   if (step >= 1 && step <= 12) {
     const groupLetter = GROUPS_LIST[step - 1];
     const gMatches = groupMatches.filter((m) => m.group === groupLetter);
-    return gMatches.every((m) => {
-      const s = matchScores[m.id];
-      return s && (s.homeScore !== 0 || s.awayScore !== 0);
-    });
+    return gMatches.every((m) => touchedSet.has(m.id));
   }
 
   if (step >= 13 && step <= 17) {
@@ -52,8 +50,7 @@ function isStepComplete(
       const home = getKnockoutTeamForMatch(m, "home");
       const away = getKnockoutTeamForMatch(m, "away");
       if (!home || !away) return false;
-      const s = matchScores[m.id];
-      return s && (s.homeScore !== 0 || s.awayScore !== 0);
+      return touchedSet.has(m.id);
     });
   }
 
@@ -297,7 +294,7 @@ export function PredictionWizard({
           {Array.from({ length: TOTAL_STEPS }, (_, i) => {
             const stepNum = i + 1;
             const complete = isStepComplete(
-              stepNum, groupMatches, knockoutMatches, state.matchScores,
+              stepNum, groupMatches, knockoutMatches, state.touchedMatches,
               state.goldenBootPlayerId, state.goldenBallPlayerId, getKnockoutTeamForMatch
             );
             const isCurrent = stepNum === state.currentStep;

@@ -37,6 +37,7 @@ export interface MatchScoreEntry {
 export interface WizardState {
   currentStep: number;
   matchScores: Record<string, MatchScoreEntry>;
+  touchedMatches: string[];
   goldenBootPlayerId: string;
   goldenBallPlayerId: string;
 }
