@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
 
 export async function getCompetitionAction() {
+  await requireAuth();
+
   const competition = await prisma.competition.findFirst({
     select: {
       id: true,
@@ -48,6 +50,8 @@ export async function getMyLeaguesAction() {
 }
 
 export async function getAllLeaguesAction() {
+  await requireAuth();
+
   const leagues = await prisma.league.findMany({
     select: {
       id: true,
