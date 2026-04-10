@@ -67,6 +67,23 @@ function resolveKnockoutTeam(
   return null;
 }
 
+function clearDownstreamAdvancers(
+  matchNumber: number,
+  allMatches: MatchData[],
+  advancers: Record<string, string>
+) {
+  const pattern = new RegExp(`(Winner|Loser) Match ${matchNumber}$`, "i");
+  for (const m of allMatches) {
+    if (
+      (m.placeholderHome && pattern.test(m.placeholderHome)) ||
+      (m.placeholderAway && pattern.test(m.placeholderAway))
+    ) {
+      delete advancers[m.id];
+      clearDownstreamAdvancers(m.matchNumber, allMatches, advancers);
+    }
+  }
+}
+
 function getInitialState(leagueId: string, matches: MatchData[], initialPrediction?: InitialPrediction): WizardState {
   const saved = loadState(leagueId);
   if (saved) {
@@ -166,9 +183,18 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
           ? prev.touchedMatches
           : [...prev.touchedMatches, matchId];
         const newAdvancers = { ...prev.knockoutAdvancers };
+
         if (homeScore !== awayScore) {
           delete newAdvancers[matchId];
         }
+
+        const match = matches.find((m) => m.id === matchId);
+        if (match?.stage === "GROUP") {
+          Object.keys(newAdvancers).forEach((key) => delete newAdvancers[key]);
+        } else if (match && match.stage !== "GROUP") {
+          clearDownstreamAdvancers(match.matchNumber, matches, newAdvancers);
+        }
+
         const next: WizardState = {
           ...prev,
           matchScores: {
@@ -182,7 +208,7 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
         return next;
       });
     },
-    [leagueId]
+    [leagueId, matches]
   );
 
   const setKnockoutAdvancer = useCallback(
