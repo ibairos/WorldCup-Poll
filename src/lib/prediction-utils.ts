@@ -88,35 +88,6 @@ export function deriveR32Teams(standings: Map<string, TeamGroupStats[]>): string
   return r32Teams;
 }
 
-export function getMatchWinner(
-  homeTeamId: string,
-  awayTeamId: string,
-  homeScore: number,
-  awayScore: number,
-  homePenalty?: number,
-  awayPenalty?: number
-): string {
-  if (homeScore > awayScore) return homeTeamId;
-  if (awayScore > homeScore) return awayTeamId;
-  if (homePenalty !== undefined && awayPenalty !== undefined) {
-    if (homePenalty > awayPenalty) return homeTeamId;
-    if (awayPenalty > homePenalty) return awayTeamId;
-  }
-  return homeTeamId;
-}
-
-export function getMatchLoser(
-  homeTeamId: string,
-  awayTeamId: string,
-  homeScore: number,
-  awayScore: number,
-  homePenalty?: number,
-  awayPenalty?: number
-): string {
-  const winner = getMatchWinner(homeTeamId, awayTeamId, homeScore, awayScore, homePenalty, awayPenalty);
-  return winner === homeTeamId ? awayTeamId : homeTeamId;
-}
-
 interface ThirdPlaceTeamWithGroup extends TeamGroupStats {
   group: string;
 }
