@@ -1,5 +1,6 @@
 "use server";
 
+import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { loginSchema } from "@/lib/validation/auth";
 
@@ -15,10 +16,17 @@ export async function loginAction(
   if (!parsed.success) {
     return { error: "Invalid credentials." };
   }
-  await signIn("credentials", {
-    email: parsed.data.email,
-    password: parsed.data.password,
-    redirectTo: "/poll",
-  });
-  return { error: null };
+  try {
+    await signIn("credentials", {
+      email: parsed.data.email,
+      password: parsed.data.password,
+      redirectTo: "/poll",
+    });
+    return { error: null };
+  } catch (e) {
+    if (e instanceof AuthError) {
+      return { error: "Invalid email or password." };
+    }
+    throw e;
+  }
 }

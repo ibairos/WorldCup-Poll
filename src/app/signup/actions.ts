@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { AuthError } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { signupSchema } from "@/lib/validation/auth";
 import { signIn } from "@/auth";
@@ -36,10 +37,17 @@ export async function signupAction(
       password: hashedPassword,
     },
   });
-  await signIn("credentials", {
-    email,
-    password,
-    redirectTo: "/poll",
-  });
-  return { error: null };
+  try {
+    await signIn("credentials", {
+      email,
+      password,
+      redirectTo: "/poll",
+    });
+    return { error: null };
+  } catch (e) {
+    if (e instanceof AuthError) {
+      return { error: "Account created but sign-in failed. Please try logging in." };
+    }
+    throw e;
+  }
 }
