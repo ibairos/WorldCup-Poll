@@ -7,6 +7,8 @@ import {
   lockPredictionsSchema,
   assignKnockoutTeamSchema,
   setTournamentResultSchema,
+  enterGoalSchema,
+  deleteGoalSchema,
 } from "@/lib/validation/admin";
 import { revalidatePath } from "next/cache";
 import { scoreMatchPredictions, recalculateCupPredictionTotals, scoreAllForCompetition } from "@/lib/scoring-engine";
@@ -255,4 +257,94 @@ export async function rescoreCompetitionAction(data: {
     }
     return { error: "Something went wrong.", result: null };
   }
+}
+
+export async function enterGoalAction(data: {
+  matchId: string;
+  playerId: string;
+  minute: number;
+  type: "NORMAL" | "OWN_GOAL" | "PENALTY" | "PENALTY_SHOOTOUT";
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = enterGoalSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    }
+
+    const { matchId, playerId, minute, type } = parsed.data;
+
+    const match = await prisma.match.findUnique({ where: { id: matchId } });
+    if (!match) {
+      return { error: "Match not found." };
+    }
+
+    const player = await prisma.player.findUnique({ where: { id: playerId } });
+    if (!player) {
+      return { error: "Player not found." };
+    }
+
+    await prisma.goal.create({
+      data: { matchId, playerId, minute, type },
+    });
+
+    revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can enter goals." };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in." };
+    }
+    return { error: "Something went wrong." };
+  }
+}
+
+export async function deleteGoalAction(data: {
+  goalId: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = deleteGoalSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: "Invalid input." };
+    }
+
+    const goal = await prisma.goal.findUnique({ where: { id: data.goalId } });
+    if (!goal) {
+      return { error: "Goal not found." };
+    }
+
+    await prisma.goal.delete({ where: { id: data.goalId } });
+
+    revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    if (e instanceof Error && e.message === "Forbidden") {
+      return { error: "Only site admins can delete goals." };
+    }
+    if (e instanceof Error && e.message === "Unauthorized") {
+      return { error: "You must be signed in." };
+    }
+    return { error: "Something went wrong." };
+  }
+}
+
+export async function getGoalsForMatchAction(matchId: string) {
+  await requireAdmin();
+
+  const goals = await prisma.goal.findMany({
+    where: { matchId },
+    include: {
+      player: {
+        select: { name: true, number: true, team: { select: { code: true } } },
+      },
+    },
+    orderBy: { minute: "asc" },
+  });
+
+  return goals;
 }

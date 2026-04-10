@@ -24,3 +24,14 @@ export const setTournamentResultSchema = z.object({
   teamId: z.string().min(1).optional(),
   playerId: z.string().min(1).optional(),
 });
+
+export const enterGoalSchema = z.object({
+  matchId: z.string().min(1),
+  playerId: z.string().min(1),
+  minute: z.number().int().min(1).max(150),
+  type: z.enum(["NORMAL", "OWN_GOAL", "PENALTY", "PENALTY_SHOOTOUT"]),
+});
+
+export const deleteGoalSchema = z.object({
+  goalId: z.string().min(1),
+});

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardList, Users, Lock } from "lucide-react";
+import { ClipboardList, Users, Lock, Goal } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -71,6 +71,26 @@ export default function AdminPage() {
               className={cn(buttonVariants({ size: "sm" }), "w-full")}
             >
               Manage Competition
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Goal className="size-4" />
+              Goals
+            </CardTitle>
+            <CardDescription>
+              Record goal scorers for completed matches. Used for Golden Boot scoring.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link
+              href="/poll/admin/goals"
+              className={cn(buttonVariants({ size: "sm" }), "w-full")}
+            >
+              Manage Goals
             </Link>
           </CardContent>
         </Card>
