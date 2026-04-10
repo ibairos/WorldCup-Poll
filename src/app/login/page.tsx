@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import LoginForm from "@/components/auth/login-form";
 import { loginAction } from "./actions";
 
@@ -20,22 +21,24 @@ export default async function LoginPage(props: LoginPageProps) {
   }
   const searchParams = await props.searchParams;
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-6 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <div className="mb-8 space-y-2">
-          <h1 className="text-2xl font-semibold text-zinc-900">Welcome back</h1>
-          <p className="text-sm text-zinc-500">
+    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-2xl">Welcome back</CardTitle>
+          <CardDescription>
             Sign in to manage your World Cup polls.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LoginForm action={loginAction} oauthError={searchParams?.error} />
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Need an account?{" "}
+            <Link className="font-medium text-foreground hover:underline" href="/signup">
+              Sign up
+            </Link>
           </p>
-        </div>
-        <LoginForm action={loginAction} oauthError={searchParams?.error} />
-        <p className="mt-6 text-center text-sm text-zinc-500">
-          Need an account?{" "}
-          <Link className="font-medium text-zinc-900" href="/signup">
-            Sign up
-          </Link>
-        </p>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

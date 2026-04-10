@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import SignupForm from "@/components/auth/signup-form";
 import { signupAction } from "./actions";
 
@@ -14,24 +15,24 @@ export default async function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-6 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <div className="mb-8 space-y-2">
-          <h1 className="text-2xl font-semibold text-zinc-900">
-            Create your account
-          </h1>
-          <p className="text-sm text-zinc-500">
+    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-2xl">Create your account</CardTitle>
+          <CardDescription>
             Join World Cup polls in seconds.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SignupForm action={signupAction} />
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link className="font-medium text-foreground hover:underline" href="/login">
+              Sign in
+            </Link>
           </p>
-        </div>
-        <SignupForm action={signupAction} />
-        <p className="mt-6 text-center text-sm text-zinc-500">
-          Already have an account?{" "}
-          <Link className="font-medium text-zinc-900" href="/login">
-            Sign in
-          </Link>
-        </p>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

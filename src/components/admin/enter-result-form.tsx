@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ interface EnterResultFormProps {
 }
 
 export function EnterResultForm({ matches }: EnterResultFormProps) {
+  const router = useRouter();
   const [selectedMatchId, setSelectedMatchId] = useState("");
   const [homeScore, setHomeScore] = useState(0);
   const [awayScore, setAwayScore] = useState(0);
@@ -55,6 +57,7 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         setAwayScore(0);
         setHomePenalty(undefined);
         setAwayPenalty(undefined);
+        router.refresh();
       }
     });
   }
