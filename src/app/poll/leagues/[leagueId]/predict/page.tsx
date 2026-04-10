@@ -1,5 +1,5 @@
 import { redirect, notFound } from "next/navigation";
-import { auth } from "@/auth";
+import { requireAuth } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { getCompetitionAction, getMatchesAction, getTeamsAction, getPlayersAction } from "@/app/poll/actions";
 import { getCupPredictionAction } from "@/app/poll/predictions/actions";
@@ -14,14 +14,16 @@ interface PredictPageProps {
 
 export default async function PredictPage({ params }: PredictPageProps) {
   const { leagueId } = await params;
-  const session = await auth();
 
-  if (!session?.user?.id) {
+  let user: { id: string };
+  try {
+    user = await requireAuth();
+  } catch {
     redirect("/login");
   }
 
   const membership = await prisma.leagueMembership.findUnique({
-    where: { userId_leagueId: { userId: session.user.id, leagueId } },
+    where: { userId_leagueId: { userId: user.id, leagueId } },
     include: {
       cupPredictions: {
         select: { id: true, competitionId: true },
