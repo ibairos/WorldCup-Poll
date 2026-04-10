@@ -1,0 +1,69 @@
+import { prisma } from "@/lib/prisma";
+import { deriveR32Teams } from "@/lib/prediction-utils";
+import { adaptAndComputeStandings } from "./group-scoring";
+
+type ScoringRuleMap = Map<string, number>;
+
+export async function scoreAdvancementPredictions(
+  competitionId: string,
+  rules: ScoringRuleMap
+): Promise<number> {
+  const completedMatches = await prisma.match.findMany({
+    where: { competitionId, homeScore: { not: null }, stage: { not: "GROUP" } },
+    select: { stage: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true, homePenaltyScore: true, awayPenaltyScore: true },
+  });
+
+  const advancedTeams = new Map<string, Set<string>>();
+
+  for (const m of completedMatches) {
+    if (!m.homeTeamId || !m.awayTeamId) continue;
+
+    const stage = m.stage as string;
+    if (!advancedTeams.has(stage)) advancedTeams.set(stage, new Set());
+    advancedTeams.get(stage)!.add(m.homeTeamId);
+    advancedTeams.get(stage)!.add(m.awayTeamId);
+  }
+
+  const groupMatches = await prisma.match.findMany({
+    where: { competitionId, stage: "GROUP", homeScore: { not: null } },
+    select: { group: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true },
+  });
+
+  const groupStandings = adaptAndComputeStandings(groupMatches);
+  const r32TeamIds = deriveR32Teams(groupStandings);
+  const r32Teams = new Set(r32TeamIds);
+
+  if (r32Teams.size >= 32) {
+    advancedTeams.set("ROUND_OF_32", r32Teams);
+  }
+
+  const predictions = await prisma.advancementPrediction.findMany({
+    where: { cupPrediction: { competitionId } },
+  });
+
+  const updates: { id: string; pointsEarned: number }[] = [];
+
+  for (const pred of predictions) {
+    const teams = advancedTeams.get(pred.stage);
+    const ruleName = `ADVANCEMENT_${pred.stage}`;
+    const rulePoints = rules.get(ruleName) ?? 0;
+    const earned = teams && teams.has(pred.teamId) ? rulePoints : 0;
+
+    if (earned !== pred.pointsEarned) {
+      updates.push({ id: pred.id, pointsEarned: earned });
+    }
+  }
+
+  if (updates.length > 0) {
+    await prisma.$transaction(
+      updates.map((u) =>
+        prisma.advancementPrediction.update({
+          where: { id: u.id },
+          data: { pointsEarned: u.pointsEarned },
+        })
+      )
+    );
+  }
+
+  return updates.length;
+}
