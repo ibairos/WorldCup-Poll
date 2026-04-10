@@ -18,7 +18,7 @@ interface ViewPredictionPageProps {
 export default async function ViewPredictionPage({ params }: ViewPredictionPageProps) {
   const { leagueId, cupPredictionId } = await params;
 
-  const result = await viewCupPredictionAction(cupPredictionId);
+  const result = await viewCupPredictionAction(cupPredictionId, leagueId);
 
   if (result.error || !result.data) {
     notFound();
@@ -62,7 +62,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
           <CardContent className="space-y-2">
             {prediction.tournamentPredictions.map((tp) => (
               <div key={tp.type} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{tp.type.replace("_", " ")}</span>
+                <span className="text-muted-foreground">{tp.type.replaceAll("_", " ")}</span>
                 <Badge variant="secondary">
                   {tp.type === "CHAMPION"
                     ? (tp.team?.code ?? "—")

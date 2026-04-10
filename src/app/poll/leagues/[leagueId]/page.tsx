@@ -42,9 +42,18 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
         ...m,
         totalPoints: cp?.totalPoints ?? 0,
         cupPredictionId: cp?.id ?? null,
+        rank: 0,
       };
     })
     .sort((a, b) => b.totalPoints - a.totalPoints);
+
+  let currentRank = 1;
+  for (let i = 0; i < membersWithPoints.length; i++) {
+    if (i > 0 && membersWithPoints[i].totalPoints < membersWithPoints[i - 1].totalPoints) {
+      currentRank = i + 1;
+    }
+    membersWithPoints[i].rank = currentRank;
+  }
 
   const currentMembership = league.memberships.find((m) => m.userId === userId);
   const isLeagueAdmin = currentMembership?.role === "ADMIN";
@@ -93,13 +102,13 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
               </TableRow>
             </TableHeader>
             <TableBody>
-              {membersWithPoints.map((member, index) => (
+              {membersWithPoints.map((member) => (
                 <TableRow
                   key={member.id}
                   className={member.userId === userId ? "bg-muted/50" : undefined}
                 >
                   <TableCell className="font-bold text-muted-foreground">
-                    {index + 1}
+                    {member.rank}
                   </TableCell>
                   <TableCell className="font-medium">
                     {member.displayName}

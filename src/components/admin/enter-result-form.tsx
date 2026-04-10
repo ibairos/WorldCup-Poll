@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { enterMatchResultAction } from "@/app/poll/admin/actions";
 
 interface MatchOption {
@@ -66,7 +67,7 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
     <div className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="matchSelect">Select Match</Label>
-        <select
+        <NativeSelect
           id="matchSelect"
           value={selectedMatchId}
           onChange={(e) => {
@@ -77,7 +78,6 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
             if (match?.awayScore !== null && match?.awayScore !== undefined) setAwayScore(match.awayScore);
             else setAwayScore(0);
           }}
-          className="flex h-8 w-full rounded-lg border border-input bg-background px-3 text-sm"
         >
           <option value="">Choose a match...</option>
           {matches.map((m) => (
@@ -86,7 +86,7 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
               {m.homeScore !== null ? ` [${m.homeScore}-${m.awayScore}]` : ""}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
 
       {selectedMatch && (

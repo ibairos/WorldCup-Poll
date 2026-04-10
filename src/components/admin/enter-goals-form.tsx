@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { NativeSelect } from "@/components/ui/native-select";
 import { enterGoalAction, deleteGoalAction, getGoalsForMatchAction } from "@/app/poll/admin/actions";
 
 type GoalType = "NORMAL" | "OWN_GOAL" | "PENALTY" | "PENALTY_SHOOTOUT";
@@ -135,11 +136,10 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
     <div className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="match-select">Match</Label>
-        <select
+        <NativeSelect
           id="match-select"
           value={selectedMatchId}
           onChange={(e) => handleMatchChange(e.target.value)}
-          className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="">Select a completed match…</option>
           {completedMatches.map((m) => (
@@ -147,7 +147,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
               #{m.matchNumber} — {m.homeTeamCode ?? "TBD"} {m.homeScore}–{m.awayScore} {m.awayTeamCode ?? "TBD"} ({m.stage})
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
 
       {selectedMatchId && (
@@ -159,11 +159,10 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
             <CardContent className="space-y-3">
               <div className="space-y-2">
                 <Label htmlFor="player-select">Player</Label>
-                <select
+                <NativeSelect
                   id="player-select"
                   value={selectedPlayerId}
                   onChange={(e) => setSelectedPlayerId(e.target.value)}
-                  className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <option value="">Select player…</option>
                   {eligiblePlayers.map((p) => (
@@ -171,7 +170,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
                       {p.teamCode} — #{p.number} {p.name}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -189,11 +188,10 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="type-select">Type</Label>
-                  <select
+                  <NativeSelect
                     id="type-select"
                     value={goalType}
                     onChange={(e) => setGoalType(e.target.value as GoalType)}
-                    className="flex h-8 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {(Object.entries(GOAL_TYPE_LABELS) as [GoalType, string][]).map(
                       ([value, label]) => (
@@ -202,7 +200,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
                         </option>
                       )
                     )}
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
 
