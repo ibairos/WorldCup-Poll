@@ -155,10 +155,10 @@ export function PredictionWizard({
         };
       });
 
-      const advancementPredictions: { stage: string; teamId: string }[] = [];
+      const rawAdvancementPredictions: { stage: string; teamId: string }[] = [];
 
       for (const teamId of r32TeamIds) {
-        advancementPredictions.push({ stage: "ROUND_OF_32", teamId });
+        rawAdvancementPredictions.push({ stage: "ROUND_OF_32", teamId });
       }
 
       const stageMap: Record<string, string> = {
@@ -173,10 +173,18 @@ export function PredictionWizard({
         const homeTeam = getKnockoutTeamForMatch(km, "home");
         const awayTeam = getKnockoutTeamForMatch(km, "away");
         if (homeTeam && awayTeam && state.matchScores[km.id] && stageMap[km.stage]) {
-          const winner = getWinnerFromScore(homeTeam, awayTeam, state.matchScores[km.id], state.knockoutAdvancers, km.id);
-          if (winner) {
-            advancementPredictions.push({ stage: stageMap[km.stage], teamId: winner });
-          }
+          rawAdvancementPredictions.push({ stage: stageMap[km.stage], teamId: homeTeam });
+          rawAdvancementPredictions.push({ stage: stageMap[km.stage], teamId: awayTeam });
+        }
+      }
+
+      const advancementSet = new Set<string>();
+      const advancementPredictions: { stage: string; teamId: string }[] = [];
+      for (const ap of rawAdvancementPredictions) {
+        const key = `${ap.stage}:${ap.teamId}`;
+        if (!advancementSet.has(key)) {
+          advancementSet.add(key);
+          advancementPredictions.push(ap);
         }
       }
 
