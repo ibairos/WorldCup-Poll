@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { getCompetitionAction } from "@/app/poll/actions";
-import { getGlobalLeaderboardAction } from "@/app/poll/leaderboard/actions";
+import { getLeaderboardAction } from "@/app/poll/leaderboard/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default async function LeaderboardPage() {
   const competition = await getCompetitionAction();
 
   const leaderboard = competition
-    ? await getGlobalLeaderboardAction(competition.id)
+    ? await getLeaderboardAction(competition.id)
     : { data: [] };
 
   return (

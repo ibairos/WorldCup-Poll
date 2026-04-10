@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCompetitionAction, getMyLeaguesAction, getTodayMatchesAction } from "@/app/poll/actions";
-import { getGlobalLeaderboardAction } from "@/app/poll/leaderboard/actions";
+import { getLeaderboardAction } from "@/app/poll/leaderboard/actions";
 import { isCompetitionLocked } from "@/lib/action-utils";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function PollDashboardPage() {
   ]);
 
   const leaderboard = competition
-    ? await getGlobalLeaderboardAction(competition.id)
+    ? await getLeaderboardAction(competition.id)
     : { data: [] };
 
   const isLocked = isCompetitionLocked(competition);
