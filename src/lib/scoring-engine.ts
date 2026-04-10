@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { MatchStage } from "@prisma/client";
+import { computeGroupStandingsFromScores, type MatchScore, type TeamGroupStats } from "@/lib/prediction-utils";
 
 type ScoringRuleMap = Map<string, number>;
 
@@ -129,7 +130,11 @@ export async function scoreGroupPositionPredictions(competitionId: string): Prom
     select: { group: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true },
   });
 
-  const { orderedTeamIds } = computeGroupStandings(matches);
+  const standings = adaptAndComputeStandings(matches);
+  const orderedTeamIds = new Map<string, string[]>();
+  for (const [group, stats] of standings.entries()) {
+    orderedTeamIds.set(group, stats.map((s) => s.teamId));
+  }
 
   const predictions = await prisma.groupPositionPrediction.findMany({
     where: { cupPrediction: { competitionId } },
@@ -162,16 +167,22 @@ export async function scoreGroupPositionPredictions(competitionId: string): Prom
   return totalUpdated;
 }
 
-interface TeamGroupStats {
-  teamId: string;
-  points: number;
-  goalDifference: number;
-  goalsScored: number;
-}
-
-interface GroupStandingsResult {
-  orderedTeamIds: Map<string, string[]>;
-  statsByGroup: Map<string, TeamGroupStats[]>;
+function adaptAndComputeStandings(
+  matches: { group: string | null; homeTeamId: string | null; awayTeamId: string | null; homeScore: number | null; awayScore: number | null }[]
+): Map<string, TeamGroupStats[]> {
+  const scores: MatchScore[] = [];
+  for (const m of matches) {
+    if (!m.group || !m.homeTeamId || !m.awayTeamId || m.homeScore === null || m.awayScore === null) continue;
+    scores.push({
+      matchId: "",
+      homeTeamId: m.homeTeamId,
+      awayTeamId: m.awayTeamId,
+      homeScore: m.homeScore,
+      awayScore: m.awayScore,
+      group: m.group,
+    });
+  }
+  return computeGroupStandingsFromScores(scores);
 }
 
 function sortByStandingCriteria(a: TeamGroupStats, b: TeamGroupStats): number {
@@ -180,59 +191,11 @@ function sortByStandingCriteria(a: TeamGroupStats, b: TeamGroupStats): number {
   return b.goalsScored - a.goalsScored;
 }
 
-function computeGroupStandings(
-  matches: { group: string | null; homeTeamId: string | null; awayTeamId: string | null; homeScore: number | null; awayScore: number | null }[]
-): GroupStandingsResult {
-  const groupStats = new Map<string, Map<string, TeamGroupStats>>();
-
-  for (const m of matches) {
-    if (!m.group || !m.homeTeamId || !m.awayTeamId || m.homeScore === null || m.awayScore === null) continue;
-
-    if (!groupStats.has(m.group)) groupStats.set(m.group, new Map());
-    const stats = groupStats.get(m.group)!;
-
-    for (const teamId of [m.homeTeamId, m.awayTeamId]) {
-      if (!stats.has(teamId)) {
-        stats.set(teamId, { teamId, points: 0, goalDifference: 0, goalsScored: 0 });
-      }
-    }
-
-    const home = stats.get(m.homeTeamId)!;
-    const away = stats.get(m.awayTeamId)!;
-
-    home.goalsScored += m.homeScore;
-    home.goalDifference += m.homeScore - m.awayScore;
-    away.goalsScored += m.awayScore;
-    away.goalDifference += m.awayScore - m.homeScore;
-
-    if (m.homeScore > m.awayScore) {
-      home.points += 3;
-    } else if (m.homeScore < m.awayScore) {
-      away.points += 3;
-    } else {
-      home.points += 1;
-      away.points += 1;
-    }
-  }
-
-  const orderedTeamIds = new Map<string, string[]>();
-  const statsByGroup = new Map<string, TeamGroupStats[]>();
-
-  for (const [group, stats] of groupStats.entries()) {
-    const sorted = Array.from(stats.values()).sort(sortByStandingCriteria);
-    orderedTeamIds.set(group, sorted.map((s) => s.teamId));
-    statsByGroup.set(group, sorted);
-  }
-
-  return { orderedTeamIds, statsByGroup };
-}
-
-function computeR32Teams(standings: GroupStandingsResult): Set<string> {
+function computeR32Teams(statsByGroup: Map<string, TeamGroupStats[]>): Set<string> {
   const r32Teams = new Set<string>();
-
   const thirdPlacedTeams: TeamGroupStats[] = [];
 
-  for (const [, groupStandings] of standings.statsByGroup.entries()) {
+  for (const [, groupStandings] of statsByGroup.entries()) {
     if (groupStandings.length >= 2) {
       r32Teams.add(groupStandings[0].teamId);
       r32Teams.add(groupStandings[1].teamId);
@@ -276,7 +239,7 @@ export async function scoreAdvancementPredictions(competitionId: string): Promis
     select: { group: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true },
   });
 
-  const groupStandings = computeGroupStandings(groupMatches);
+  const groupStandings = adaptAndComputeStandings(groupMatches);
   const r32Teams = computeR32Teams(groupStandings);
 
   if (r32Teams.size >= 32) {
