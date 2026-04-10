@@ -1,0 +1,192 @@
+import { useState, useCallback, useMemo } from "react";
+import {
+  computeGroupStandingsFromScores,
+  deriveR32Teams,
+  getMatchWinner,
+  getMatchLoser,
+  buildR32PlaceholderMapping,
+} from "@/lib/prediction-utils";
+import type { MatchScore } from "@/lib/prediction-utils";
+import { loadState, saveState } from "./wizard-storage";
+import type { MatchData, WizardState, MatchScoreEntry, InitialPrediction } from "./types";
+import { TOTAL_STEPS } from "./types";
+
+function resolveKnockoutTeam(
+  match: MatchData,
+  side: "home" | "away",
+  allMatches: MatchData[],
+  matchScores: Record<string, MatchScoreEntry>,
+  r32PlaceholderMap: Map<string, string>
+): string | null {
+  const placeholder = side === "home" ? match.placeholderHome : match.placeholderAway;
+
+  if (match.stage === "ROUND_OF_32") {
+    if (placeholder) {
+      return r32PlaceholderMap.get(placeholder) ?? null;
+    }
+    return side === "home" ? match.homeTeamId : match.awayTeamId;
+  }
+
+  if (!placeholder) return null;
+
+  const winnerMatch = /^Winner Match (\d+)$/i.exec(placeholder);
+  if (winnerMatch) {
+    const matchNum = parseInt(winnerMatch[1]);
+    const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
+    if (sourceMatch) {
+      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, r32PlaceholderMap);
+      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, r32PlaceholderMap);
+      if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
+        const { homeScore, awayScore, homePenalty, awayPenalty } = matchScores[sourceMatch.id];
+        return getMatchWinner(sourceHome, sourceAway, homeScore, awayScore, homePenalty, awayPenalty);
+      }
+    }
+  }
+
+  const loserMatch = /^Loser Match (\d+)$/i.exec(placeholder);
+  if (loserMatch) {
+    const matchNum = parseInt(loserMatch[1]);
+    const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
+    if (sourceMatch) {
+      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, r32PlaceholderMap);
+      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, r32PlaceholderMap);
+      if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
+        const { homeScore, awayScore, homePenalty, awayPenalty } = matchScores[sourceMatch.id];
+        return getMatchLoser(sourceHome, sourceAway, homeScore, awayScore, homePenalty, awayPenalty);
+      }
+    }
+  }
+
+  return null;
+}
+
+function getInitialState(leagueId: string, matches: MatchData[], initialPrediction?: InitialPrediction): WizardState {
+  const saved = loadState(leagueId);
+  if (saved) return saved;
+
+  if (initialPrediction) {
+    const matchScores: Record<string, MatchScoreEntry> = {};
+    for (const m of matches) {
+      matchScores[m.id] = initialPrediction.matchScores[m.id] ?? { homeScore: 0, awayScore: 0 };
+    }
+    return {
+      currentStep: 1,
+      matchScores,
+      goldenBootPlayerId: initialPrediction.goldenBootPlayerId,
+      goldenBallPlayerId: initialPrediction.goldenBallPlayerId,
+    };
+  }
+
+  const matchScores: Record<string, MatchScoreEntry> = {};
+  for (const m of matches) {
+    matchScores[m.id] = { homeScore: 0, awayScore: 0 };
+  }
+
+  return {
+    currentStep: 1,
+    matchScores,
+    goldenBootPlayerId: "",
+    goldenBallPlayerId: "",
+  };
+}
+
+export function useWizardState(leagueId: string, matches: MatchData[], initialPrediction?: InitialPrediction) {
+  const [state, setState] = useState<WizardState>(() => getInitialState(leagueId, matches, initialPrediction));
+
+  const groupMatches = useMemo(
+    () => matches.filter((m) => m.stage === "GROUP"),
+    [matches]
+  );
+
+  const knockoutMatches = useMemo(
+    () => matches.filter((m) => m.stage !== "GROUP"),
+    [matches]
+  );
+
+  const r32Matches = useMemo(
+    () => matches.filter((m) => m.stage === "ROUND_OF_32"),
+    [matches]
+  );
+
+  const groupStandings = useMemo(() => {
+    const scores: MatchScore[] = groupMatches
+      .filter((m) => m.homeTeamId && m.awayTeamId && state.matchScores[m.id])
+      .map((m) => ({
+        matchId: m.id,
+        homeTeamId: m.homeTeamId!,
+        awayTeamId: m.awayTeamId!,
+        homeScore: state.matchScores[m.id].homeScore,
+        awayScore: state.matchScores[m.id].awayScore,
+        group: m.group!,
+      }));
+    return computeGroupStandingsFromScores(scores);
+  }, [groupMatches, state.matchScores]);
+
+  const r32TeamIds = useMemo(
+    () => deriveR32Teams(groupStandings),
+    [groupStandings]
+  );
+
+  const r32PlaceholderMap = useMemo(
+    () => buildR32PlaceholderMapping(groupStandings, r32Matches),
+    [groupStandings, r32Matches]
+  );
+
+  const getKnockoutTeamForMatch = useCallback(
+    (match: MatchData, side: "home" | "away"): string | null => {
+      return resolveKnockoutTeam(match, side, matches, state.matchScores, r32PlaceholderMap);
+    },
+    [matches, state.matchScores, r32PlaceholderMap]
+  );
+
+  const updateMatchScore = useCallback(
+    (matchId: string, homeScore: number, awayScore: number, homePenalty?: number, awayPenalty?: number) => {
+      setState((prev) => {
+        const next = {
+          ...prev,
+          matchScores: {
+            ...prev.matchScores,
+            [matchId]: { homeScore, awayScore, homePenalty, awayPenalty },
+          },
+        };
+        saveState(leagueId, next);
+        return next;
+      });
+    },
+    [leagueId]
+  );
+
+  const goToStep = useCallback(
+    (step: number) => {
+      setState((prev) => {
+        const next = { ...prev, currentStep: Math.max(1, Math.min(TOTAL_STEPS, step)) };
+        saveState(leagueId, next);
+        return next;
+      });
+    },
+    [leagueId]
+  );
+
+  const setPlayerPick = useCallback(
+    (field: "goldenBootPlayerId" | "goldenBallPlayerId", value: string) => {
+      setState((prev) => {
+        const next = { ...prev, [field]: value };
+        saveState(leagueId, next);
+        return next;
+      });
+    },
+    [leagueId]
+  );
+
+  return {
+    state,
+    groupMatches,
+    knockoutMatches,
+    groupStandings,
+    r32TeamIds,
+    getKnockoutTeamForMatch,
+    updateMatchScore,
+    goToStep,
+    setPlayerPick,
+  };
+}
