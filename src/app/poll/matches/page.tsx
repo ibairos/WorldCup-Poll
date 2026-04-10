@@ -3,20 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCompetitionAction, getMatchesAction, getTeamsAction } from "@/app/poll/actions";
+import { GROUPS, STAGE_LABELS, KNOCKOUT_STAGES } from "@/lib/constants";
+import { computeGroupStandingsFromScores } from "@/lib/prediction-utils";
+import type { MatchScore } from "@/lib/prediction-utils";
 
 export const dynamic = "force-dynamic";
-
-const STAGE_LABELS: Record<string, string> = {
-  GROUP: "Group Stage",
-  ROUND_OF_32: "Round of 32",
-  ROUND_OF_16: "Round of 16",
-  QUARTER_FINAL: "Quarter-Finals",
-  SEMI_FINAL: "Semi-Finals",
-  THIRD_PLACE: "3rd Place",
-  FINAL: "Final",
-};
-
-const GROUPS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
 
 export default async function MatchesPage() {
   const competition = await getCompetitionAction();
@@ -100,62 +91,59 @@ export default async function MatchesPage() {
             </CardHeader>
             <CardContent>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {GROUPS.map((group) => {
-                  const gMatches = groupMatches.filter((m) => m.group === group);
-                  const stats = new Map<string, { pts: number; gd: number; gf: number }>();
+                {(() => {
+                  const scores: MatchScore[] = groupMatches
+                    .filter((m) => m.homeScore !== null && m.awayScore !== null && m.homeTeamId && m.awayTeamId)
+                    .map((m) => ({
+                      matchId: m.id,
+                      homeTeamId: m.homeTeamId!,
+                      awayTeamId: m.awayTeamId!,
+                      homeScore: m.homeScore!,
+                      awayScore: m.awayScore!,
+                      group: m.group!,
+                    }));
+                  const allStandings = computeGroupStandingsFromScores(scores);
 
-                  const groupTeams = teams.filter((t) => t.group === group);
-                  for (const t of groupTeams) {
-                    stats.set(t.id, { pts: 0, gd: 0, gf: 0 });
-                  }
+                  return GROUPS.map((group) => {
+                    const standings = allStandings.get(group) ?? [];
+                    const groupTeamIds = teams.filter((t) => t.group === group).map((t) => t.id);
+                    const standingIds = new Set(standings.map((s) => s.teamId));
+                    const unranked = groupTeamIds
+                      .filter((id) => !standingIds.has(id))
+                      .map((id) => ({ teamId: id, points: 0, goalDifference: 0, goalsScored: 0 }));
+                    const sorted = [...standings, ...unranked];
 
-                  for (const m of gMatches) {
-                    if (m.homeScore === null || m.awayScore === null || !m.homeTeamId || !m.awayTeamId) continue;
-                    const h = stats.get(m.homeTeamId) ?? { pts: 0, gd: 0, gf: 0 };
-                    const a = stats.get(m.awayTeamId) ?? { pts: 0, gd: 0, gf: 0 };
-                    h.gf += m.homeScore; h.gd += m.homeScore - m.awayScore;
-                    a.gf += m.awayScore; a.gd += m.awayScore - m.homeScore;
-                    if (m.homeScore > m.awayScore) h.pts += 3;
-                    else if (m.homeScore < m.awayScore) a.pts += 3;
-                    else { h.pts += 1; a.pts += 1; }
-                    stats.set(m.homeTeamId, h);
-                    stats.set(m.awayTeamId, a);
-                  }
-
-                  const sorted = Array.from(stats.entries())
-                    .map(([id, s]) => ({ id, ...s }))
-                    .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
-
-                  return (
-                    <div key={group}>
-                      <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                        Group {group}
-                      </p>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="w-8">#</TableHead>
-                            <TableHead>Team</TableHead>
-                            <TableHead className="w-8 text-center">P</TableHead>
-                            <TableHead className="w-8 text-center">GD</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {sorted.map((t, i) => (
-                            <TableRow key={t.id}>
-                              <TableCell className="text-xs">{i + 1}</TableCell>
-                              <TableCell className="text-xs font-medium">
-                                {teamLabel(t.id)}
-                              </TableCell>
-                              <TableCell className="text-center text-xs">{t.pts}</TableCell>
-                              <TableCell className="text-center text-xs">{t.gd}</TableCell>
+                    return (
+                      <div key={group}>
+                        <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                          Group {group}
+                        </p>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="w-8">#</TableHead>
+                              <TableHead>Team</TableHead>
+                              <TableHead className="w-8 text-center">P</TableHead>
+                              <TableHead className="w-8 text-center">GD</TableHead>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  );
-                })}
+                          </TableHeader>
+                          <TableBody>
+                            {sorted.map((t, i) => (
+                              <TableRow key={t.teamId}>
+                                <TableCell className="text-xs">{i + 1}</TableCell>
+                                <TableCell className="text-xs font-medium">
+                                  {teamLabel(t.teamId)}
+                                </TableCell>
+                                <TableCell className="text-center text-xs">{t.points}</TableCell>
+                                <TableCell className="text-center text-xs">{t.goalDifference}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             </CardContent>
           </Card>
