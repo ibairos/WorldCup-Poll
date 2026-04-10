@@ -105,6 +105,8 @@ export async function getLeagueDetailAction(leagueId: string) {
 }
 
 export async function getMatchesAction(competitionId?: string) {
+  await requireAuth();
+
   const whereClause = competitionId ? { competitionId } : {};
 
   const matches = await prisma.match.findMany({
@@ -120,6 +122,8 @@ export async function getMatchesAction(competitionId?: string) {
 }
 
 export async function getTeamsAction() {
+  await requireAuth();
+
   const teams = await prisma.team.findMany({
     select: {
       id: true,
@@ -134,6 +138,8 @@ export async function getTeamsAction() {
 }
 
 export async function getPlayersAction(teamId?: string) {
+  await requireAuth();
+
   const whereClause = teamId ? { teamId } : {};
 
   const players = await prisma.player.findMany({
@@ -153,6 +159,8 @@ export async function getPlayersAction(teamId?: string) {
 }
 
 export async function getTodayMatchesAction() {
+  await requireAuth();
+
   const today = new Date();
   const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
