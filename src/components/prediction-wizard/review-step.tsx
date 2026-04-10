@@ -11,6 +11,7 @@ interface ReviewStepProps {
   players: PlayerData[];
   matchScores: Record<string, MatchScoreEntry>;
   knockoutAdvancers: Record<string, string>;
+  touchedMatches: string[];
   goldenBootPlayerId: string;
   goldenBallPlayerId: string;
   teamName: (teamId: string | null) => string;
@@ -38,6 +39,7 @@ export function ReviewStep({
   players,
   matchScores,
   knockoutAdvancers,
+  touchedMatches,
   goldenBootPlayerId,
   goldenBallPlayerId,
   teamName,
@@ -45,12 +47,11 @@ export function ReviewStep({
   onSubmit,
   isPending,
 }: ReviewStepProps) {
-  const filledGroupMatches = groupMatches.filter(
-    (m) => matchScores[m.id] !== undefined
-  ).length;
-  const filledKnockoutMatches = knockoutMatches.filter(
-    (m) => matchScores[m.id] !== undefined
-  ).length;
+  const touchedSet = new Set(touchedMatches);
+  const touchedGroupCount = groupMatches.filter((m) => touchedSet.has(m.id)).length;
+  const touchedKnockoutCount = knockoutMatches.filter((m) => touchedSet.has(m.id)).length;
+  const totalTouched = touchedGroupCount + touchedKnockoutCount;
+  const totalMatches = groupMatches.length + knockoutMatches.length;
 
   const finalMatch = matches.find((m) => m.stage === "FINAL");
   let champion = "TBD";
@@ -68,6 +69,13 @@ export function ReviewStep({
 
   return (
     <div className="space-y-4">
+      {totalTouched < totalMatches && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
+          <strong>Heads up:</strong> {totalMatches - totalTouched} matches still have default 0-0 scores.
+          Untouched matches will be submitted as 0-0 predictions.
+        </div>
+      )}
+
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm">Prediction Summary</CardTitle>
@@ -75,11 +83,15 @@ export function ReviewStep({
         <CardContent className="space-y-2 text-sm">
           <div className="flex justify-between">
             <span>Group stage matches</span>
-            <Badge variant="secondary">{filledGroupMatches}/72</Badge>
+            <Badge variant={touchedGroupCount < groupMatches.length ? "outline" : "secondary"}>
+              {touchedGroupCount}/{groupMatches.length} filled
+            </Badge>
           </div>
           <div className="flex justify-between">
             <span>Knockout matches</span>
-            <Badge variant="secondary">{filledKnockoutMatches}/32</Badge>
+            <Badge variant={touchedKnockoutCount < knockoutMatches.length ? "outline" : "secondary"}>
+              {touchedKnockoutCount}/{knockoutMatches.length} filled
+            </Badge>
           </div>
           <div className="flex justify-between">
             <span>Champion</span>

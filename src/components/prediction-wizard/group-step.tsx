@@ -10,6 +10,7 @@ interface GroupStepProps {
   groupMatches: MatchData[];
   matchScores: Record<string, MatchScoreEntry>;
   groupStandings: Map<string, TeamGroupStats[]>;
+  touchedMatches: string[];
   teamName: (teamId: string | null) => string;
   updateMatchScore: (matchId: string, homeScore: number, awayScore: number) => void;
 }
@@ -19,12 +20,14 @@ export function GroupStep({
   groupMatches,
   matchScores,
   groupStandings,
+  touchedMatches,
   teamName,
   updateMatchScore,
 }: GroupStepProps) {
   const groupLetter = GROUPS[groupIndex];
   const groupMatchList = groupMatches.filter((m) => m.group === groupLetter);
   const standings = groupStandings.get(groupLetter) ?? [];
+  const hasTouchedGroup = groupMatchList.some((m) => touchedMatches.includes(m.id));
 
   return (
     <div className="space-y-6">
@@ -41,7 +44,7 @@ export function GroupStep({
         ))}
       </div>
 
-      {standings.length > 0 && (
+      {hasTouchedGroup && standings.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Group {groupLetter} Standings</CardTitle>

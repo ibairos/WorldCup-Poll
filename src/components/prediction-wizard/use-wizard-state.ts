@@ -146,8 +146,9 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
   );
 
   const groupStandings = useMemo(() => {
+    const touchedSet = new Set(state.touchedMatches);
     const scores: MatchScore[] = groupMatches
-      .filter((m) => m.homeTeamId && m.awayTeamId && state.matchScores[m.id])
+      .filter((m) => m.homeTeamId && m.awayTeamId && state.matchScores[m.id] && touchedSet.has(m.id))
       .map((m) => ({
         matchId: m.id,
         homeTeamId: m.homeTeamId!,
@@ -157,7 +158,7 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
         group: m.group!,
       }));
     return computeGroupStandingsFromScores(scores);
-  }, [groupMatches, state.matchScores]);
+  }, [groupMatches, state.matchScores, state.touchedMatches]);
 
   const r32TeamIds = useMemo(
     () => deriveR32Teams(groupStandings),

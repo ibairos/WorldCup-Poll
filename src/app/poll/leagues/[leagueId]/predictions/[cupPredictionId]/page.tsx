@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { viewCupPredictionAction } from "@/app/poll/predictions/actions";
-import { STAGE_LABELS } from "@/lib/constants";
+import { STAGE_LABELS, KNOCKOUT_STAGES } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +70,40 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                 </Badge>
               </div>
             ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {prediction.advancementPredictions.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Advancement Predictions</CardTitle>
+            <CardDescription>Teams predicted to reach each knockout stage</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {KNOCKOUT_STAGES.filter((s) => s !== "THIRD_PLACE").map((stage) => {
+                const stageTeams = prediction.advancementPredictions
+                  .filter((ap) => ap.stage === stage)
+                  .map((ap) => ap.team);
+                if (stageTeams.length === 0) return null;
+
+                return (
+                  <div key={stage}>
+                    <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                      {STAGE_LABELS[stage]} ({stageTeams.length} teams)
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {stageTeams.map((team) => (
+                        <Badge key={team.id} variant="secondary" className="text-xs">
+                          {team.code}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </CardContent>
         </Card>
       )}
@@ -169,24 +203,37 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {knockoutMatchPredictions.map((mp) => (
-                  <TableRow key={mp.id}>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {mp.match.matchNumber}
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {STAGE_LABELS[mp.match.stage] ?? mp.match.stage}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Badge variant="secondary" className="text-xs">
-                        {mp.predictedHomeScore} – {mp.predictedAwayScore}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs">
-                      {mp.pointsEarned > 0 ? `${mp.pointsEarned}` : "—"}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {knockoutMatchPredictions.map((mp) => {
+                  const homeLabel = mp.match.homeTeam?.code
+                    ?? mp.match.placeholderHome
+                    ?? "TBD";
+                  const awayLabel = mp.match.awayTeam?.code
+                    ?? mp.match.placeholderAway
+                    ?? "TBD";
+
+                  return (
+                    <TableRow key={mp.id}>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {mp.match.matchNumber}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {STAGE_LABELS[mp.match.stage] ?? mp.match.stage}
+                      </TableCell>
+                      <TableCell className="text-center text-xs">
+                        <span className="font-medium">{homeLabel}</span>
+                        {" "}
+                        <Badge variant="secondary" className="text-xs">
+                          {mp.predictedHomeScore} – {mp.predictedAwayScore}
+                        </Badge>
+                        {" "}
+                        <span className="font-medium">{awayLabel}</span>
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs">
+                        {mp.pointsEarned > 0 ? `${mp.pointsEarned}` : "—"}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>

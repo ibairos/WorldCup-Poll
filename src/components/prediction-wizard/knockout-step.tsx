@@ -34,8 +34,20 @@ export function KnockoutStep({
     return m.stage === stage;
   });
 
+  const resolvedCount = stageMatches.filter((m) => {
+    const home = getKnockoutTeamForMatch(m, "home");
+    const away = getKnockoutTeamForMatch(m, "away");
+    return home && away;
+  }).length;
+  const allResolved = resolvedCount === stageMatches.length;
+
   return (
     <div className="space-y-3">
+      {!allResolved && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
+          Some matches can&apos;t be determined yet. Complete the group stage predictions first.
+        </div>
+      )}
       {stageMatches.map((match) => {
         const homeTeamId = getKnockoutTeamForMatch(match, "home");
         const awayTeamId = getKnockoutTeamForMatch(match, "away");
@@ -68,6 +80,11 @@ export function KnockoutStep({
               onChange={(h, a) => updateMatchScore(match.id, h, a)}
               disabled={!canPredict}
             />
+            {!canPredict && (
+              <p className="text-xs text-muted-foreground italic text-center">
+                Teams not yet determined. Adjust group predictions to resolve this match.
+              </p>
+            )}
 
             {isDraw && homeTeamId && awayTeamId && (
               <div className="flex flex-col items-center gap-1.5">

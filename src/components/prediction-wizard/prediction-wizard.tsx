@@ -154,12 +154,17 @@ export function PredictionWizard({
 
       const groupPositionPredictions = Array.from(GROUPS).map((group) => {
         const standings = groupStandings.get(group) ?? [];
+        const groupTeams = teams.filter((t) => t.group === group);
+        const orderedTeams = standings.length >= 4
+          ? standings
+          : groupTeams.map((t) => ({ teamId: t.id }));
+
         return {
           group,
-          firstPlaceTeamId: standings[0]?.teamId ?? "",
-          secondPlaceTeamId: standings[1]?.teamId ?? "",
-          thirdPlaceTeamId: standings[2]?.teamId ?? "",
-          fourthPlaceTeamId: standings[3]?.teamId ?? "",
+          firstPlaceTeamId: orderedTeams[0]?.teamId ?? groupTeams[0]?.id ?? "",
+          secondPlaceTeamId: orderedTeams[1]?.teamId ?? groupTeams[1]?.id ?? "",
+          thirdPlaceTeamId: orderedTeams[2]?.teamId ?? groupTeams[2]?.id ?? "",
+          fourthPlaceTeamId: orderedTeams[3]?.teamId ?? groupTeams[3]?.id ?? "",
         };
       });
 
@@ -235,7 +240,7 @@ export function PredictionWizard({
         router.push(`/poll/leagues/${leagueId}`);
       }
     });
-  }, [state, groupStandings, r32TeamIds, knockoutMatches, matches, getKnockoutTeamForMatch, leagueId, competitionId, router]);
+  }, [state, groupStandings, r32TeamIds, knockoutMatches, matches, teams, getKnockoutTeamForMatch, leagueId, competitionId, router]);
 
   function renderCurrentStep() {
     const step = state.currentStep;
@@ -247,6 +252,7 @@ export function PredictionWizard({
           groupMatches={groupMatches}
           matchScores={state.matchScores}
           groupStandings={groupStandings}
+          touchedMatches={state.touchedMatches}
           teamName={teamName}
           updateMatchScore={updateMatchScore}
         />
@@ -300,6 +306,7 @@ export function PredictionWizard({
           players={players}
           matchScores={state.matchScores}
           knockoutAdvancers={state.knockoutAdvancers}
+          touchedMatches={state.touchedMatches}
           goldenBootPlayerId={state.goldenBootPlayerId}
           goldenBallPlayerId={state.goldenBallPlayerId}
           teamName={teamName}
