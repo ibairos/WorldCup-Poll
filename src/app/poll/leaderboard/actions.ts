@@ -44,14 +44,14 @@ export async function getLeagueLeaderboardAction(
       orderBy: { totalPoints: "desc" },
     });
 
-    const leaderboard: LeaderboardEntry[] = predictions.map((p, i) => ({
+    const leaderboard: LeaderboardEntry[] = assignRanks(predictions.map((p) => ({
       cupPredictionId: p.id,
       displayName: p.membership.displayName,
       leagueName: p.membership.league.name,
       leagueId: p.membership.league.id,
       totalPoints: p.totalPoints,
-      rank: i + 1,
-    }));
+      rank: 0,
+    })));
 
     return { error: null, data: leaderboard };
   } catch (e) {
@@ -78,17 +78,28 @@ export async function getGlobalLeaderboardAction(
       orderBy: { totalPoints: "desc" },
     });
 
-    const leaderboard: LeaderboardEntry[] = predictions.map((p, i) => ({
+    const leaderboard: LeaderboardEntry[] = assignRanks(predictions.map((p) => ({
       cupPredictionId: p.id,
       displayName: p.membership.displayName,
       leagueName: p.membership.league.name,
       leagueId: p.membership.league.id,
       totalPoints: p.totalPoints,
-      rank: i + 1,
-    }));
+      rank: 0,
+    })));
 
     return { error: null, data: leaderboard };
   } catch (e) {
     return { error: handleActionError(e), data: [] };
   }
+}
+
+function assignRanks(entries: LeaderboardEntry[]): LeaderboardEntry[] {
+  let currentRank = 1;
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0 && entries[i].totalPoints < entries[i - 1].totalPoints) {
+      currentRank = i + 1;
+    }
+    entries[i].rank = currentRank;
+  }
+  return entries;
 }
