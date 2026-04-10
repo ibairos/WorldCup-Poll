@@ -7,18 +7,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { viewCupPredictionAction } from "@/app/poll/predictions/actions";
+import { STAGE_LABELS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
-
-const STAGE_LABELS: Record<string, string> = {
-  GROUP: "Group Stage",
-  ROUND_OF_32: "Round of 32",
-  ROUND_OF_16: "Round of 16",
-  QUARTER_FINAL: "Quarter-Finals",
-  SEMI_FINAL: "Semi-Finals",
-  THIRD_PLACE: "3rd Place",
-  FINAL: "Final",
-};
 
 interface ViewPredictionPageProps {
   params: Promise<{ leagueId: string; cupPredictionId: string }>;
@@ -139,13 +130,13 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                       {gMatches.map((mp) => (
                         <div key={mp.id} className="flex items-center justify-between text-xs">
                           <span className="w-10 text-right font-medium">
-                            {mp.match.homeTeamId ? (mp.match.homeTeamId.substring(0, 3).toUpperCase()) : "TBD"}
+                            {mp.match.homeTeam?.code ?? "TBD"}
                           </span>
                           <Badge variant="secondary" className="text-xs">
                             {mp.predictedHomeScore} – {mp.predictedAwayScore}
                           </Badge>
                           <span className="w-10 font-medium">
-                            {mp.match.awayTeamId ? (mp.match.awayTeamId.substring(0, 3).toUpperCase()) : "TBD"}
+                            {mp.match.awayTeam?.code ?? "TBD"}
                           </span>
                           {mp.pointsEarned > 0 && (
                             <Badge className="ml-1 text-xs">{mp.pointsEarned}pts</Badge>
