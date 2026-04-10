@@ -66,11 +66,15 @@ export default async function PredictPage({ params }: PredictPageProps) {
     const result = await getCupPredictionAction(existingCupPrediction.id);
     if (result.data) {
       const matchScores: Record<string, MatchScoreEntry> = {};
+      const knockoutAdvancers: Record<string, string> = {};
       for (const mp of result.data.matchPredictions) {
         matchScores[mp.match.id] = {
           homeScore: mp.predictedHomeScore,
           awayScore: mp.predictedAwayScore,
         };
+        if (mp.predictedAdvancingTeamId) {
+          knockoutAdvancers[mp.match.id] = mp.predictedAdvancingTeamId;
+        }
       }
 
       const goldenBootPick = result.data.tournamentPredictions.find(
@@ -82,6 +86,7 @@ export default async function PredictPage({ params }: PredictPageProps) {
 
       initialPrediction = {
         matchScores,
+        knockoutAdvancers,
         goldenBootPlayerId: goldenBootPick?.player?.id ?? "",
         goldenBallPlayerId: goldenBallPick?.player?.id ?? "",
       };

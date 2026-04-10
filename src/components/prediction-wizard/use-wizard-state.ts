@@ -88,7 +88,7 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
     return {
       currentStep: 1,
       matchScores,
-      knockoutAdvancers: {},
+      knockoutAdvancers: initialPrediction.knockoutAdvancers ?? {},
       touchedMatches,
       goldenBootPlayerId: initialPrediction.goldenBootPlayerId,
       goldenBallPlayerId: initialPrediction.goldenBallPlayerId,

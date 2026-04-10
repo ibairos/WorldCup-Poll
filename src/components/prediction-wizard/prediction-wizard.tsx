@@ -137,11 +137,19 @@ export function PredictionWizard({
   const handleSubmit = useCallback(() => {
     startTransition(async () => {
       const matchPredictions = Object.entries(state.matchScores).map(
-        ([matchId, score]) => ({
-          matchId,
-          predictedHomeScore: score.homeScore,
-          predictedAwayScore: score.awayScore,
-        })
+        ([matchId, score]) => {
+          const matchData = matches.find((m) => m.id === matchId);
+          const isKnockout = matchData && matchData.stage !== "GROUP";
+          const isDraw = score.homeScore === score.awayScore;
+          return {
+            matchId,
+            predictedHomeScore: score.homeScore,
+            predictedAwayScore: score.awayScore,
+            predictedAdvancingTeamId: (isKnockout && isDraw)
+              ? state.knockoutAdvancers[matchId] ?? undefined
+              : undefined,
+          };
+        }
       );
 
       const groupPositionPredictions = Array.from(GROUPS).map((group) => {

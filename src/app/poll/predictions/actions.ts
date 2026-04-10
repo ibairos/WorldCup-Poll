@@ -203,7 +203,7 @@ export async function viewCupPredictionAction(cupPredictionId: string, leagueId?
 export async function submitFullCupPredictionAction(data: {
   leagueId: string;
   competitionId: string;
-  matchPredictions: { matchId: string; predictedHomeScore: number; predictedAwayScore: number }[];
+  matchPredictions: { matchId: string; predictedHomeScore: number; predictedAwayScore: number; predictedAdvancingTeamId?: string }[];
   groupPositionPredictions: {
     group: string;
     firstPlaceTeamId: string;
@@ -255,12 +255,17 @@ export async function submitFullCupPredictionAction(data: {
       for (const p of matchPredictions) {
         await tx.matchPrediction.upsert({
           where: { cupPredictionId_matchId: { cupPredictionId: cpId, matchId: p.matchId } },
-          update: { predictedHomeScore: p.predictedHomeScore, predictedAwayScore: p.predictedAwayScore },
+          update: {
+            predictedHomeScore: p.predictedHomeScore,
+            predictedAwayScore: p.predictedAwayScore,
+            predictedAdvancingTeamId: p.predictedAdvancingTeamId ?? null,
+          },
           create: {
             cupPredictionId: cpId,
             matchId: p.matchId,
             predictedHomeScore: p.predictedHomeScore,
             predictedAwayScore: p.predictedAwayScore,
+            predictedAdvancingTeamId: p.predictedAdvancingTeamId ?? null,
           },
         });
       }

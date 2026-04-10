@@ -9,6 +9,7 @@ export const matchPredictionItemSchema = z.object({
   matchId: z.string().min(1),
   predictedHomeScore: z.number().int().min(0),
   predictedAwayScore: z.number().int().min(0),
+  predictedAdvancingTeamId: z.string().min(1).optional(),
 });
 
 export const submitMatchPredictionsSchema = z.object({

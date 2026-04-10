@@ -43,6 +43,7 @@ export interface WizardState {
 
 export interface InitialPrediction {
   matchScores: Record<string, MatchScoreEntry>;
+  knockoutAdvancers: Record<string, string>;
   goldenBootPlayerId: string;
   goldenBallPlayerId: string;
 }
