@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireAuth, requireAdmin } from "@/lib/auth-utils";
+import { handleActionError } from "@/lib/action-utils";
 import { createLeagueSchema, joinLeagueSchema, leaveLeagueSchema } from "@/lib/validation/league";
 import { revalidatePath } from "next/cache";
 
@@ -49,13 +50,7 @@ export async function createLeagueAction(
     revalidatePath("/poll/leagues");
     return { error: null, leagueId: league.id };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can create leagues.", leagueId: null };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", leagueId: null };
-    }
-    return { error: "Something went wrong.", leagueId: null };
+    return { error: handleActionError(e), leagueId: null };
   }
 }
 
@@ -109,10 +104,7 @@ export async function joinLeagueAction(
     revalidatePath(`/poll/leagues/${leagueId}`);
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
@@ -153,9 +145,6 @@ export async function leaveLeagueAction(
     revalidatePath(`/poll/leagues/${leagueId}`);
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }

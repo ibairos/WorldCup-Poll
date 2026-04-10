@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
+import { handleActionError } from "@/lib/action-utils";
 import {
   createCupPredictionSchema,
   submitMatchPredictionsSchema,
@@ -60,6 +61,20 @@ async function verifyMembershipOwnership(userId: string, cupPredictionId: string
   return cupPrediction;
 }
 
+function handlePredictionError(e: unknown): string {
+  if (e instanceof Error) {
+    const knownMessages = [
+      "Predictions are locked for this competition.",
+      "You do not own this prediction.",
+      "CupPrediction not found.",
+    ];
+    if (knownMessages.includes(e.message)) {
+      return e.message;
+    }
+  }
+  return handleActionError(e);
+}
+
 export async function createCupPredictionAction(data: {
   leagueId: string;
   competitionId: string;
@@ -112,10 +127,7 @@ export async function createCupPredictionAction(data: {
     revalidatePath(`/poll/leagues/${leagueId}`);
     return { error: null, cupPredictionId: cupPrediction.id };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", cupPredictionId: null };
-    }
-    return { error: "Something went wrong.", cupPredictionId: null };
+    return { error: handleActionError(e), cupPredictionId: null };
   }
 }
 
@@ -152,13 +164,7 @@ export async function submitMatchPredictionsAction(data: {
 
     return { error: null };
   } catch (e) {
-    if (e instanceof Error) {
-      if (e.message === "Unauthorized") return { error: "You must be signed in." };
-      if (e.message === "Predictions are locked for this competition.") return { error: e.message };
-      if (e.message === "You do not own this prediction.") return { error: e.message };
-      if (e.message === "CupPrediction not found.") return { error: e.message };
-    }
-    return { error: "Something went wrong." };
+    return { error: handlePredictionError(e) };
   }
 }
 
@@ -208,13 +214,7 @@ export async function submitGroupPositionPredictionsAction(data: {
 
     return { error: null };
   } catch (e) {
-    if (e instanceof Error) {
-      if (e.message === "Unauthorized") return { error: "You must be signed in." };
-      if (e.message === "Predictions are locked for this competition.") return { error: e.message };
-      if (e.message === "You do not own this prediction.") return { error: e.message };
-      if (e.message === "CupPrediction not found.") return { error: e.message };
-    }
-    return { error: "Something went wrong." };
+    return { error: handlePredictionError(e) };
   }
 }
 
@@ -249,13 +249,7 @@ export async function submitAdvancementPredictionsAction(data: {
 
     return { error: null };
   } catch (e) {
-    if (e instanceof Error) {
-      if (e.message === "Unauthorized") return { error: "You must be signed in." };
-      if (e.message === "Predictions are locked for this competition.") return { error: e.message };
-      if (e.message === "You do not own this prediction.") return { error: e.message };
-      if (e.message === "CupPrediction not found.") return { error: e.message };
-    }
-    return { error: "Something went wrong." };
+    return { error: handlePredictionError(e) };
   }
 }
 
@@ -295,13 +289,7 @@ export async function submitTournamentPredictionsAction(data: {
 
     return { error: null };
   } catch (e) {
-    if (e instanceof Error) {
-      if (e.message === "Unauthorized") return { error: "You must be signed in." };
-      if (e.message === "Predictions are locked for this competition.") return { error: e.message };
-      if (e.message === "You do not own this prediction.") return { error: e.message };
-      if (e.message === "CupPrediction not found.") return { error: e.message };
-    }
-    return { error: "Something went wrong." };
+    return { error: handlePredictionError(e) };
   }
 }
 
@@ -330,10 +318,7 @@ export async function getCupPredictionAction(cupPredictionId: string) {
 
     return { error: null, data: cupPrediction };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", data: null };
-    }
-    return { error: "Something went wrong.", data: null };
+    return { error: handleActionError(e), data: null };
   }
 }
 
@@ -375,10 +360,7 @@ export async function viewCupPredictionAction(cupPredictionId: string) {
 
     return { error: null, data: cupPrediction };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", data: null };
-    }
-    return { error: "Something went wrong.", data: null };
+    return { error: handleActionError(e), data: null };
   }
 }
 
@@ -512,9 +494,6 @@ export async function submitFullCupPredictionAction(data: {
     revalidatePath(`/poll/leagues/${leagueId}`);
     return { error: null, cupPredictionId };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", cupPredictionId: null };
-    }
-    return { error: "Something went wrong.", cupPredictionId: null };
+    return { error: handleActionError(e), cupPredictionId: null };
   }
 }

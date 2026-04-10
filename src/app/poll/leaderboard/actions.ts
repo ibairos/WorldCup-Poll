@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
+import { handleActionError } from "@/lib/action-utils";
 
 interface LeaderboardEntry {
   cupPredictionId: string;
@@ -54,10 +55,7 @@ export async function getLeagueLeaderboardAction(
 
     return { error: null, data: leaderboard };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", data: [] };
-    }
-    return { error: "Something went wrong.", data: [] };
+    return { error: handleActionError(e), data: [] };
   }
 }
 
@@ -91,9 +89,6 @@ export async function getGlobalLeaderboardAction(
 
     return { error: null, data: leaderboard };
   } catch (e) {
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", data: [] };
-    }
-    return { error: "Something went wrong.", data: [] };
+    return { error: handleActionError(e), data: [] };
   }
 }

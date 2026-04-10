@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-utils";
+import { handleActionError } from "@/lib/action-utils";
 import {
   enterMatchResultSchema,
   lockPredictionsSchema,
@@ -51,13 +52,7 @@ export async function enterMatchResultAction(data: {
     revalidatePath("/poll");
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can enter match results." };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
@@ -87,13 +82,7 @@ export async function lockPredictionsAction(data: {
     revalidatePath("/poll");
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can lock predictions." };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
@@ -123,13 +112,7 @@ export async function unlockPredictionsAction(data: {
     revalidatePath("/poll");
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can unlock predictions." };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
@@ -173,13 +156,7 @@ export async function assignKnockoutTeamAction(data: {
     revalidatePath("/poll");
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can assign knockout teams." };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
@@ -220,13 +197,7 @@ export async function setTournamentResultAction(data: {
     revalidatePath("/poll");
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can set tournament results." };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
@@ -249,13 +220,7 @@ export async function rescoreCompetitionAction(data: {
     revalidatePath("/poll");
     return { error: null, result };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can trigger rescoring.", result: null };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in.", result: null };
-    }
-    return { error: "Something went wrong.", result: null };
+    return { error: handleActionError(e), result: null };
   }
 }
 
@@ -292,13 +257,7 @@ export async function enterGoalAction(data: {
     revalidatePath("/poll");
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can enter goals." };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
@@ -323,13 +282,7 @@ export async function deleteGoalAction(data: {
     revalidatePath("/poll");
     return { error: null };
   } catch (e) {
-    if (e instanceof Error && e.message === "Forbidden") {
-      return { error: "Only site admins can delete goals." };
-    }
-    if (e instanceof Error && e.message === "Unauthorized") {
-      return { error: "You must be signed in." };
-    }
-    return { error: "Something went wrong." };
+    return { error: handleActionError(e) };
   }
 }
 
