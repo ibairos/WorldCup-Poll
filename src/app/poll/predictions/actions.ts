@@ -12,6 +12,30 @@ import {
 } from "@/lib/validation/prediction";
 import { revalidatePath } from "next/cache";
 
+const cupPredictionBaseInclude = {
+  membership: { select: { userId: true, leagueId: true, displayName: true } },
+  competition: { select: { id: true, name: true, predictionsLockedAt: true } },
+  groupPositionPredictions: {
+    include: {
+      firstPlaceTeam: { select: { id: true, name: true, code: true } },
+      secondPlaceTeam: { select: { id: true, name: true, code: true } },
+      thirdPlaceTeam: { select: { id: true, name: true, code: true } },
+      fourthPlaceTeam: { select: { id: true, name: true, code: true } },
+    },
+    orderBy: { group: "asc" as const },
+  },
+  advancementPredictions: {
+    include: { team: { select: { id: true, name: true, code: true } } },
+    orderBy: { stage: "asc" as const },
+  },
+  tournamentPredictions: {
+    include: {
+      team: { select: { id: true, name: true, code: true } },
+      player: { select: { id: true, name: true, teamId: true } },
+    },
+  },
+};
+
 async function verifyMembershipOwnership(userId: string, cupPredictionId: string) {
   const cupPrediction = await prisma.cupPrediction.findUnique({
     where: { id: cupPredictionId },
@@ -288,30 +312,10 @@ export async function getCupPredictionAction(cupPredictionId: string) {
     const cupPrediction = await prisma.cupPrediction.findUnique({
       where: { id: cupPredictionId },
       include: {
-        membership: { select: { userId: true, leagueId: true, displayName: true } },
-        competition: { select: { id: true, name: true, predictionsLockedAt: true } },
+        ...cupPredictionBaseInclude,
         matchPredictions: {
           include: { match: { select: { id: true, matchNumber: true, stage: true, group: true, homeTeamId: true, awayTeamId: true } } },
           orderBy: { match: { matchNumber: "asc" } },
-        },
-        groupPositionPredictions: {
-          include: {
-            firstPlaceTeam: { select: { id: true, name: true, code: true } },
-            secondPlaceTeam: { select: { id: true, name: true, code: true } },
-            thirdPlaceTeam: { select: { id: true, name: true, code: true } },
-            fourthPlaceTeam: { select: { id: true, name: true, code: true } },
-          },
-          orderBy: { group: "asc" },
-        },
-        advancementPredictions: {
-          include: { team: { select: { id: true, name: true, code: true } } },
-          orderBy: { stage: "asc" },
-        },
-        tournamentPredictions: {
-          include: {
-            team: { select: { id: true, name: true, code: true } },
-            player: { select: { id: true, name: true, teamId: true } },
-          },
         },
       },
     });
@@ -340,8 +344,7 @@ export async function viewCupPredictionAction(cupPredictionId: string) {
     const cupPrediction = await prisma.cupPrediction.findUnique({
       where: { id: cupPredictionId },
       include: {
-        membership: { select: { userId: true, leagueId: true, displayName: true } },
-        competition: { select: { id: true, name: true, predictionsLockedAt: true } },
+        ...cupPredictionBaseInclude,
         matchPredictions: {
           include: {
             match: {
@@ -355,25 +358,6 @@ export async function viewCupPredictionAction(cupPredictionId: string) {
             },
           },
           orderBy: { match: { matchNumber: "asc" } },
-        },
-        groupPositionPredictions: {
-          include: {
-            firstPlaceTeam: { select: { id: true, name: true, code: true } },
-            secondPlaceTeam: { select: { id: true, name: true, code: true } },
-            thirdPlaceTeam: { select: { id: true, name: true, code: true } },
-            fourthPlaceTeam: { select: { id: true, name: true, code: true } },
-          },
-          orderBy: { group: "asc" },
-        },
-        advancementPredictions: {
-          include: { team: { select: { id: true, name: true, code: true } } },
-          orderBy: { stage: "asc" },
-        },
-        tournamentPredictions: {
-          include: {
-            team: { select: { id: true, name: true, code: true } },
-            player: { select: { id: true, name: true, teamId: true } },
-          },
         },
       },
     });
