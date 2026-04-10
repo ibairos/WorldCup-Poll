@@ -2,16 +2,13 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
-import { handleActionError, isCompetitionLocked } from "@/lib/action-utils";
+import { handleActionError, isCompetitionLocked, assertNotLocked } from "@/lib/action-utils";
 import {
   createCupPredictionSchema,
-  submitMatchPredictionsSchema,
-  submitGroupPositionPredictionsSchema,
-  submitAdvancementPredictionsSchema,
-  submitTournamentPredictionsSchema,
   submitFullCupPredictionSchema,
 } from "@/lib/validation/prediction";
 import { revalidatePath } from "next/cache";
+import type { MatchStage, TournamentPredictionType } from "@prisma/client";
 
 const cupPredictionBaseInclude = {
   membership: { select: { userId: true, leagueId: true, displayName: true } },
@@ -42,7 +39,7 @@ async function verifyMembershipOwnership(userId: string, cupPredictionId: string
     where: { id: cupPredictionId },
     include: {
       membership: { select: { userId: true, leagueId: true } },
-      competition: { select: { predictionsLockedAt: true } },
+      competition: { select: { id: true, predictionsLockedAt: true } },
     },
   });
 
@@ -54,7 +51,7 @@ async function verifyMembershipOwnership(userId: string, cupPredictionId: string
     throw new Error("You do not own this prediction.");
   }
 
-  if (cupPrediction.competition.predictionsLockedAt && cupPrediction.competition.predictionsLockedAt <= new Date()) {
+  if (isCompetitionLocked(cupPrediction.competition)) {
     throw new Error("Predictions are locked for this competition.");
   }
 
@@ -67,6 +64,7 @@ function handlePredictionError(e: unknown): string {
       "Predictions are locked for this competition.",
       "You do not own this prediction.",
       "CupPrediction not found.",
+      "Competition not found.",
     ];
     if (knownMessages.includes(e.message)) {
       return e.message;
@@ -97,17 +95,7 @@ export async function createCupPredictionAction(data: {
       return { error: "You are not a member of this league.", cupPredictionId: null };
     }
 
-    const competition = await prisma.competition.findUnique({
-      where: { id: competitionId },
-    });
-
-    if (!competition) {
-      return { error: "Competition not found.", cupPredictionId: null };
-    }
-
-    if (competition.predictionsLockedAt && competition.predictionsLockedAt <= new Date()) {
-      return { error: "Predictions are locked for this competition.", cupPredictionId: null };
-    }
+    await assertNotLocked(competitionId);
 
     const existing = await prisma.cupPrediction.findUnique({
       where: { membershipId_competitionId: { membershipId: membership.id, competitionId } },
@@ -127,169 +115,7 @@ export async function createCupPredictionAction(data: {
     revalidatePath(`/poll/leagues/${leagueId}`);
     return { error: null, cupPredictionId: cupPrediction.id };
   } catch (e) {
-    return { error: handleActionError(e), cupPredictionId: null };
-  }
-}
-
-export async function submitMatchPredictionsAction(data: {
-  cupPredictionId: string;
-  predictions: { matchId: string; predictedHomeScore: number; predictedAwayScore: number }[];
-}): Promise<{ error: string | null }> {
-  try {
-    const user = await requireAuth();
-
-    const parsed = submitMatchPredictionsSchema.safeParse(data);
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
-    }
-
-    const { cupPredictionId, predictions } = parsed.data;
-
-    await verifyMembershipOwnership(user.id, cupPredictionId);
-
-    await prisma.$transaction(
-      predictions.map((p) =>
-        prisma.matchPrediction.upsert({
-          where: { cupPredictionId_matchId: { cupPredictionId, matchId: p.matchId } },
-          update: { predictedHomeScore: p.predictedHomeScore, predictedAwayScore: p.predictedAwayScore },
-          create: {
-            cupPredictionId,
-            matchId: p.matchId,
-            predictedHomeScore: p.predictedHomeScore,
-            predictedAwayScore: p.predictedAwayScore,
-          },
-        })
-      )
-    );
-
-    return { error: null };
-  } catch (e) {
-    return { error: handlePredictionError(e) };
-  }
-}
-
-export async function submitGroupPositionPredictionsAction(data: {
-  cupPredictionId: string;
-  predictions: {
-    group: string;
-    firstPlaceTeamId: string;
-    secondPlaceTeamId: string;
-    thirdPlaceTeamId: string;
-    fourthPlaceTeamId: string;
-  }[];
-}): Promise<{ error: string | null }> {
-  try {
-    const user = await requireAuth();
-
-    const parsed = submitGroupPositionPredictionsSchema.safeParse(data);
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
-    }
-
-    const { cupPredictionId, predictions } = parsed.data;
-
-    await verifyMembershipOwnership(user.id, cupPredictionId);
-
-    await prisma.$transaction(
-      predictions.map((p) =>
-        prisma.groupPositionPrediction.upsert({
-          where: { cupPredictionId_group: { cupPredictionId, group: p.group } },
-          update: {
-            firstPlaceTeamId: p.firstPlaceTeamId,
-            secondPlaceTeamId: p.secondPlaceTeamId,
-            thirdPlaceTeamId: p.thirdPlaceTeamId,
-            fourthPlaceTeamId: p.fourthPlaceTeamId,
-          },
-          create: {
-            cupPredictionId,
-            group: p.group,
-            firstPlaceTeamId: p.firstPlaceTeamId,
-            secondPlaceTeamId: p.secondPlaceTeamId,
-            thirdPlaceTeamId: p.thirdPlaceTeamId,
-            fourthPlaceTeamId: p.fourthPlaceTeamId,
-          },
-        })
-      )
-    );
-
-    return { error: null };
-  } catch (e) {
-    return { error: handlePredictionError(e) };
-  }
-}
-
-export async function submitAdvancementPredictionsAction(data: {
-  cupPredictionId: string;
-  predictions: { stage: string; teamId: string }[];
-}): Promise<{ error: string | null }> {
-  try {
-    const user = await requireAuth();
-
-    const parsed = submitAdvancementPredictionsSchema.safeParse(data);
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
-    }
-
-    const { cupPredictionId, predictions } = parsed.data;
-
-    await verifyMembershipOwnership(user.id, cupPredictionId);
-
-    await prisma.$transaction([
-      prisma.advancementPrediction.deleteMany({ where: { cupPredictionId } }),
-      ...predictions.map((p) =>
-        prisma.advancementPrediction.create({
-          data: {
-            cupPredictionId,
-            stage: p.stage,
-            teamId: p.teamId,
-          },
-        })
-      ),
-    ]);
-
-    return { error: null };
-  } catch (e) {
-    return { error: handlePredictionError(e) };
-  }
-}
-
-export async function submitTournamentPredictionsAction(data: {
-  cupPredictionId: string;
-  predictions: { type: string; teamId?: string; playerId?: string }[];
-}): Promise<{ error: string | null }> {
-  try {
-    const user = await requireAuth();
-
-    const parsed = submitTournamentPredictionsSchema.safeParse(data);
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
-    }
-
-    const { cupPredictionId, predictions } = parsed.data;
-
-    await verifyMembershipOwnership(user.id, cupPredictionId);
-
-    await prisma.$transaction(
-      predictions.map((p) =>
-        prisma.tournamentPrediction.upsert({
-          where: { cupPredictionId_type: { cupPredictionId, type: p.type as "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL" } },
-          update: {
-            teamId: p.teamId ?? null,
-            playerId: p.playerId ?? null,
-          },
-          create: {
-            cupPredictionId,
-            type: p.type as "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL",
-            teamId: p.teamId ?? null,
-            playerId: p.playerId ?? null,
-          },
-        })
-      )
-    );
-
-    return { error: null };
-  } catch (e) {
-    return { error: handlePredictionError(e) };
+    return { error: handlePredictionError(e), cupPredictionId: null };
   }
 }
 
@@ -322,9 +148,9 @@ export async function getCupPredictionAction(cupPredictionId: string) {
   }
 }
 
-export async function viewCupPredictionAction(cupPredictionId: string) {
+export async function viewCupPredictionAction(cupPredictionId: string, leagueId?: string) {
   try {
-    await requireAuth();
+    const user = await requireAuth();
 
     const cupPrediction = await prisma.cupPrediction.findUnique({
       where: { id: cupPredictionId },
@@ -353,6 +179,19 @@ export async function viewCupPredictionAction(cupPredictionId: string) {
 
     if (!isCompetitionLocked(cupPrediction.competition)) {
       return { error: "Predictions are not yet locked. You cannot view others' predictions.", data: null };
+    }
+
+    const predictionLeagueId = cupPrediction.membership.leagueId;
+    if (leagueId && leagueId !== predictionLeagueId) {
+      return { error: "Prediction does not belong to this league.", data: null };
+    }
+
+    const viewerMembership = await prisma.leagueMembership.findUnique({
+      where: { userId_leagueId: { userId: user.id, leagueId: predictionLeagueId } },
+    });
+
+    if (!viewerMembership) {
+      return { error: "You must be a member of this league to view predictions.", data: null };
     }
 
     return { error: null, data: cupPrediction };
@@ -400,17 +239,7 @@ export async function submitFullCupPredictionAction(data: {
       return { error: "You are not a member of this league.", cupPredictionId: null };
     }
 
-    const competition = await prisma.competition.findUnique({
-      where: { id: competitionId },
-    });
-
-    if (!competition) {
-      return { error: "Competition not found.", cupPredictionId: null };
-    }
-
-    if (competition.predictionsLockedAt && competition.predictionsLockedAt <= new Date()) {
-      return { error: "Predictions are locked for this competition.", cupPredictionId: null };
-    }
+    await assertNotLocked(competitionId);
 
     const cupPredictionId = await prisma.$transaction(async (tx) => {
       const existing = await tx.cupPrediction.findUnique({
@@ -457,13 +286,13 @@ export async function submitFullCupPredictionAction(data: {
       }
 
       await tx.advancementPrediction.deleteMany({ where: { cupPredictionId: cpId } });
-      for (const p of advancementPredictions) {
-        await tx.advancementPrediction.create({
-          data: {
+      if (advancementPredictions.length > 0) {
+        await tx.advancementPrediction.createMany({
+          data: advancementPredictions.map((p) => ({
             cupPredictionId: cpId,
-            stage: p.stage as "ROUND_OF_32" | "ROUND_OF_16" | "QUARTER_FINAL" | "SEMI_FINAL" | "FINAL",
+            stage: p.stage as MatchStage,
             teamId: p.teamId,
-          },
+          })),
         });
       }
 
@@ -472,13 +301,13 @@ export async function submitFullCupPredictionAction(data: {
           where: {
             cupPredictionId_type: {
               cupPredictionId: cpId,
-              type: p.type as "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL",
+              type: p.type as TournamentPredictionType,
             },
           },
           update: { teamId: p.teamId ?? null, playerId: p.playerId ?? null },
           create: {
             cupPredictionId: cpId,
-            type: p.type as "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL",
+            type: p.type as TournamentPredictionType,
             teamId: p.teamId ?? null,
             playerId: p.playerId ?? null,
           },
@@ -491,6 +320,6 @@ export async function submitFullCupPredictionAction(data: {
     revalidatePath(`/poll/leagues/${leagueId}`);
     return { error: null, cupPredictionId };
   } catch (e) {
-    return { error: handleActionError(e), cupPredictionId: null };
+    return { error: handlePredictionError(e), cupPredictionId: null };
   }
 }
