@@ -2,8 +2,6 @@ import { GROUPS, KNOCKOUT_STAGES } from "@/lib/constants";
 
 export { GROUPS, KNOCKOUT_STAGES };
 
-export type KnockoutStage = (typeof KNOCKOUT_STAGES)[number];
-
 export interface TeamGroupStats {
   teamId: string;
   points: number;
