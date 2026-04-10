@@ -187,6 +187,13 @@ export function buildR32PlaceholderMapping(
 
   const slotAssignment = assignThirdPlaceToSlots(qualifyingGroups, thirdPlaceSlots);
 
+  if (slotAssignment.size < thirdPlaceSlots.length && qualifyingGroups.length === 8) {
+    console.warn(
+      `Third-place slot assignment incomplete: ${slotAssignment.size}/${thirdPlaceSlots.length} slots filled.`,
+      `Qualifying groups: ${qualifyingGroups.join(", ")}`
+    );
+  }
+
   for (const [placeholder, assignedGroup] of slotAssignment.entries()) {
     const teamId = thirdPlaceGroupMap.get(assignedGroup);
     if (teamId) {

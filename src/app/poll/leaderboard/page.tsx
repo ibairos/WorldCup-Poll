@@ -30,7 +30,7 @@ export default async function LeaderboardPage() {
             Global Rankings
           </CardTitle>
           <CardDescription>
-            {leaderboard.data.length} predictions submitted
+            {leaderboard.data.length} unique players &middot; Showing each player&apos;s best prediction across all leagues
           </CardDescription>
         </CardHeader>
         <CardContent>

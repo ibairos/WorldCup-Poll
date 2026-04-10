@@ -23,6 +23,17 @@ export function CreateLeagueForm() {
         />
       </div>
       <div className="space-y-1.5">
+        <Label htmlFor="displayName">Your Display Name</Label>
+        <Input
+          id="displayName"
+          name="displayName"
+          placeholder="How others will see you in this league"
+          required
+          minLength={2}
+          maxLength={30}
+        />
+      </div>
+      <div className="space-y-1.5">
         <Label htmlFor="leaguePassword">League Password</Label>
         <Input
           id="leaguePassword"

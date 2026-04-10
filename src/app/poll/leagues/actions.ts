@@ -17,13 +17,14 @@ export async function createLeagueAction(
     const parsed = createLeagueSchema.safeParse({
       name: formData.get("name"),
       password: formData.get("password"),
+      displayName: formData.get("displayName"),
     });
 
     if (!parsed.success) {
       return { error: parsed.error.issues[0]?.message ?? "Invalid input.", leagueId: null };
     }
 
-    const { name, password } = parsed.data;
+    const { name, password, displayName } = parsed.data;
 
     const existing = await prisma.league.findUnique({ where: { name } });
     if (existing) {
@@ -40,7 +41,7 @@ export async function createLeagueAction(
         memberships: {
           create: {
             userId: user.id,
-            displayName: user.name ?? "Admin",
+            displayName,
             role: "ADMIN",
           },
         },
@@ -55,7 +56,7 @@ export async function createLeagueAction(
 }
 
 export async function joinLeagueAction(
-  _prevState: { error?: string | null },
+  _prevState: { error?: string | null; success?: boolean },
   formData: FormData
 ) {
   try {
@@ -68,19 +69,19 @@ export async function joinLeagueAction(
     });
 
     if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input.", success: false };
     }
 
     const { leagueId, password, displayName } = parsed.data;
 
     const league = await prisma.league.findUnique({ where: { id: leagueId } });
     if (!league) {
-      return { error: "Invalid league or password." };
+      return { error: "Invalid league or password.", success: false };
     }
 
     const isValid = await bcrypt.compare(password, league.password);
     if (!isValid) {
-      return { error: "Invalid league or password." };
+      return { error: "Invalid league or password.", success: false };
     }
 
     const existingMembership = await prisma.leagueMembership.findUnique({
@@ -88,7 +89,7 @@ export async function joinLeagueAction(
     });
 
     if (existingMembership) {
-      return { error: "You are already a member of this league." };
+      return { error: "You are already a member of this league.", success: false };
     }
 
     await prisma.leagueMembership.create({
@@ -102,9 +103,9 @@ export async function joinLeagueAction(
 
     revalidatePath("/poll/leagues");
     revalidatePath(`/poll/leagues/${leagueId}`);
-    return { error: null };
+    return { error: null, success: true };
   } catch (e) {
-    return { error: handleActionError(e) };
+    return { error: handleActionError(e), success: false };
   }
 }
 

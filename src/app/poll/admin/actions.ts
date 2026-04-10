@@ -36,6 +36,12 @@ export async function enterMatchResultAction(data: {
       return { error: "Match not found." };
     }
 
+    if (match.stage !== "GROUP") {
+      if (!match.homeTeamId || !match.awayTeamId) {
+        return { error: "Both teams must be assigned before entering a result for a knockout match." };
+      }
+    }
+
     const updatedMatch = await prisma.match.update({
       where: { id: matchId },
       data: {

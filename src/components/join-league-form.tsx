@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { joinLeagueAction } from "@/app/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,10 +13,21 @@ interface JoinLeagueFormProps {
 }
 
 export function JoinLeagueForm({ leagueId, leagueName }: JoinLeagueFormProps) {
-  const [state, formAction, pending] = useActionState(joinLeagueAction, { error: null });
+  const [state, formAction, pending] = useActionState(joinLeagueAction, {
+    error: null as string | null,
+    success: false,
+  });
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state?.success) {
+      toast.success(`Joined ${leagueName}!`);
+      formRef.current?.reset();
+    }
+  }, [state?.success, leagueName]);
 
   return (
-    <form action={formAction} className="space-y-3">
+    <form ref={formRef} action={formAction} className="space-y-3">
       <input type="hidden" name="leagueId" value={leagueId} />
       <div className="space-y-1.5">
         <Label htmlFor={`displayName-${leagueId}`}>Display Name</Label>

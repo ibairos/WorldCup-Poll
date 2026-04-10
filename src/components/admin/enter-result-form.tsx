@@ -19,6 +19,7 @@ interface MatchOption {
   awayLabel: string;
   homeScore: number | null;
   awayScore: number | null;
+  hasTeams: boolean;
 }
 
 interface EnterResultFormProps {
@@ -81,8 +82,9 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         >
           <option value="">Choose a match...</option>
           {matches.map((m) => (
-            <option key={m.id} value={m.id}>
+            <option key={m.id} value={m.id} disabled={!m.hasTeams}>
               #{m.matchNumber} ({m.stage}{m.group ? ` ${m.group}` : ""}) — {m.homeLabel} vs {m.awayLabel}
+              {!m.hasTeams ? " [Teams not assigned]" : ""}
               {m.homeScore !== null ? ` [${m.homeScore}-${m.awayScore}]` : ""}
             </option>
           ))}

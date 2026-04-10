@@ -1,16 +1,13 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import SignupForm from "@/components/auth/signup-form";
 import { signupAction } from "./actions";
+import { auth } from "@/auth";
 
 export default async function SignupPage() {
-  const cookieStore = await cookies();
-  const hasSessionCookie =
-    cookieStore.has("next-auth.session-token") ||
-    cookieStore.has("__Secure-next-auth.session-token");
-  if (hasSessionCookie) {
+  const session = await auth();
+  if (session?.user?.id) {
     redirect("/poll");
   }
 

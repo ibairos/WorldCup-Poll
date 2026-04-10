@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import LoginForm from "@/components/auth/login-form";
 import { loginAction } from "./actions";
+import { auth } from "@/auth";
 
 type LoginPageProps = {
   searchParams: Promise<{
@@ -12,11 +12,8 @@ type LoginPageProps = {
 };
 
 export default async function LoginPage(props: LoginPageProps) {
-  const cookieStore = await cookies();
-  const hasSessionCookie =
-    cookieStore.has("next-auth.session-token") ||
-    cookieStore.has("__Secure-next-auth.session-token");
-  if (hasSessionCookie) {
+  const session = await auth();
+  if (session?.user?.id) {
     redirect("/poll");
   }
   const searchParams = await props.searchParams;

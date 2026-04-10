@@ -2,8 +2,11 @@ import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { auth } from "@/auth";
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth();
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6">
       <div className="flex max-w-md flex-col items-center gap-6 text-center">
@@ -17,17 +20,19 @@ export default function Home() {
         </p>
         <div className="flex gap-3">
           <Link
-            href="/poll"
+            href={session ? "/poll" : "/login"}
             className={cn(buttonVariants({ size: "lg" }))}
           >
-            Enter Poll
+            {session ? "Enter Poll" : "Get Started"}
           </Link>
-          <Link
-            href="/login"
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-          >
-            Sign In
-          </Link>
+          {!session && (
+            <Link
+              href="/signup"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+            >
+              Sign Up
+            </Link>
+          )}
         </div>
       </div>
     </div>

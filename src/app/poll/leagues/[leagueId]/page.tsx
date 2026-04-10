@@ -27,6 +27,18 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
     getCompetitionAction(),
   ]);
 
+  if (leagueResult.error === "You are not a member of this league.") {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-16">
+        <h1 className="text-2xl font-bold">Not a Member</h1>
+        <p className="text-muted-foreground">You are not a member of this league.</p>
+        <Link href="/poll/leagues" className={cn(buttonVariants())}>
+          Browse Leagues
+        </Link>
+      </div>
+    );
+  }
+
   if (leagueResult.error || !leagueResult.data) {
     notFound();
   }

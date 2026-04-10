@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { requireAuth } from "@/lib/auth-utils";
 import { isCompetitionLocked } from "@/lib/action-utils";
@@ -24,7 +25,17 @@ export default async function PredictPage({ params }: PredictPageProps) {
   const membership = await getMembershipWithPredictionsAction(leagueId);
 
   if (!membership) {
-    notFound();
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-16">
+        <h1 className="text-2xl font-bold">Not a Member</h1>
+        <p className="text-muted-foreground">
+          You must be a member of this league to make predictions.
+        </p>
+        <Link href="/poll/leagues" className="text-primary underline">
+          Browse Leagues
+        </Link>
+      </div>
+    );
   }
 
   const competition = await getCompetitionAction();
