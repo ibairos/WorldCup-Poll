@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { createLeagueAction } from "@/app/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +9,17 @@ import { Label } from "@/components/ui/label";
 
 export function CreateLeagueForm() {
   const [state, formAction, pending] = useActionState(createLeagueAction, { error: null as string | null, leagueId: null as string | null });
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state?.leagueId) {
+      formRef.current?.reset();
+      toast.success("League created successfully!");
+    }
+  }, [state?.leagueId]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="leagueName">League Name</Label>
         <Input
@@ -46,9 +55,6 @@ export function CreateLeagueForm() {
       </div>
       {state?.error && (
         <p className="text-sm text-destructive">{state.error}</p>
-      )}
-      {state?.leagueId && (
-        <p className="text-sm text-green-600">League created successfully!</p>
       )}
       <Button type="submit" disabled={pending}>
         {pending ? "Creating…" : "Create League"}
