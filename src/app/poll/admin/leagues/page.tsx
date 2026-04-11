@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { getAllLeaguesAction } from "@/app/poll/actions";
 import { CreateLeagueForm } from "@/components/admin/create-league-form";
+import { LeagueAdminCard } from "@/components/admin/league-admin-card";
 
 export const dynamic = "force-dynamic";
 
@@ -42,13 +42,7 @@ export default async function AdminLeaguesPage() {
           ) : (
             <div className="space-y-2">
               {leagues.map((league) => (
-                <div
-                  key={league.id}
-                  className="flex items-center justify-between rounded-md border border-border p-3"
-                >
-                  <span className="text-sm font-medium">{league.name}</span>
-                  <Badge variant="secondary">{league.memberCount} members</Badge>
-                </div>
+                <LeagueAdminCard key={league.id} league={league} />
               ))}
             </div>
           )}

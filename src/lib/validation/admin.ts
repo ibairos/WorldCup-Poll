@@ -35,3 +35,7 @@ export const enterGoalSchema = z.object({
 export const deleteGoalSchema = z.object({
   goalId: z.string().min(1),
 });
+
+export const deleteLeagueSchema = z.object({
+  leagueId: z.string().min(1),
+});

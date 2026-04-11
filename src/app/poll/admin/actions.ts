@@ -10,6 +10,7 @@ import {
   setTournamentResultSchema,
   enterGoalSchema,
   deleteGoalSchema,
+  deleteLeagueSchema,
 } from "@/lib/validation/admin";
 import { revalidatePath } from "next/cache";
 import { loadScoringRules, recalculateCupPredictionTotals, scoreAllForCompetition, scoreTournamentPredictions } from "@/lib/scoring";
@@ -289,6 +290,32 @@ export async function deleteGoalAction(data: {
     await prisma.goal.delete({ where: { id: data.goalId } });
 
     revalidatePath("/poll");
+    return { error: null };
+  } catch (e) {
+    return { error: handleActionError(e) };
+  }
+}
+
+export async function deleteLeagueAction(data: {
+  leagueId: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = deleteLeagueSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: "Invalid input." };
+    }
+
+    const league = await prisma.league.findUnique({ where: { id: data.leagueId } });
+    if (!league) {
+      return { error: "League not found." };
+    }
+
+    await prisma.league.delete({ where: { id: data.leagueId } });
+
+    revalidatePath("/poll/leagues");
+    revalidatePath("/poll/admin/leagues");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
