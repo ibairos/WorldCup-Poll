@@ -12,7 +12,7 @@ import {
   deleteGoalSchema,
 } from "@/lib/validation/admin";
 import { revalidatePath } from "next/cache";
-import { scoreAllMatchPredictions, loadScoringRules, recalculateCupPredictionTotals, scoreAllForCompetition, scoreTournamentPredictions } from "@/lib/scoring";
+import { loadScoringRules, recalculateCupPredictionTotals, scoreAllForCompetition, scoreTournamentPredictions } from "@/lib/scoring";
 
 export async function enterMatchResultAction(data: {
   matchId: string;
@@ -52,9 +52,7 @@ export async function enterMatchResultAction(data: {
       },
     });
 
-    const rules = await loadScoringRules(updatedMatch.competitionId);
-    await scoreAllMatchPredictions(updatedMatch.competitionId, rules);
-    await recalculateCupPredictionTotals(updatedMatch.competitionId);
+    await scoreAllForCompetition(updatedMatch.competitionId);
 
     revalidatePath("/poll");
     return { error: null };
