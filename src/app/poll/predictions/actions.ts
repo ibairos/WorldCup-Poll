@@ -167,6 +167,9 @@ export async function viewCupPredictionAction(cupPredictionId: string, leagueId?
                 placeholderHome: true, placeholderAway: true,
               },
             },
+            predictedHomeTeam: { select: { id: true, code: true } },
+            predictedAwayTeam: { select: { id: true, code: true } },
+            predictedAdvancingTeam: { select: { id: true, code: true } },
           },
           orderBy: { match: { matchNumber: "asc" } },
         },
@@ -205,7 +208,7 @@ export async function viewCupPredictionAction(cupPredictionId: string, leagueId?
 export async function submitFullCupPredictionAction(data: {
   leagueId: string;
   competitionId: string;
-  matchPredictions: { matchId: string; predictedHomeScore: number; predictedAwayScore: number; predictedAdvancingTeamId?: string }[];
+  matchPredictions: { matchId: string; predictedHomeScore: number; predictedAwayScore: number; predictedAdvancingTeamId?: string; predictedHomeTeamId?: string; predictedAwayTeamId?: string }[];
   groupPositionPredictions: {
     group: string;
     firstPlaceTeamId: string;
@@ -261,6 +264,8 @@ export async function submitFullCupPredictionAction(data: {
             predictedHomeScore: p.predictedHomeScore,
             predictedAwayScore: p.predictedAwayScore,
             predictedAdvancingTeamId: p.predictedAdvancingTeamId ?? null,
+            predictedHomeTeamId: p.predictedHomeTeamId ?? null,
+            predictedAwayTeamId: p.predictedAwayTeamId ?? null,
           },
           create: {
             cupPredictionId: cpId,
@@ -268,6 +273,8 @@ export async function submitFullCupPredictionAction(data: {
             predictedHomeScore: p.predictedHomeScore,
             predictedAwayScore: p.predictedAwayScore,
             predictedAdvancingTeamId: p.predictedAdvancingTeamId ?? null,
+            predictedHomeTeamId: p.predictedHomeTeamId ?? null,
+            predictedAwayTeamId: p.predictedAwayTeamId ?? null,
           },
         });
       }

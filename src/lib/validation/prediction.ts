@@ -10,6 +10,8 @@ export const matchPredictionItemSchema = z.object({
   predictedHomeScore: z.number().int().min(0),
   predictedAwayScore: z.number().int().min(0),
   predictedAdvancingTeamId: z.string().min(1).optional(),
+  predictedHomeTeamId: z.string().min(1).optional(),
+  predictedAwayTeamId: z.string().min(1).optional(),
 });
 
 export const submitMatchPredictionsSchema = z.object({

@@ -204,10 +204,15 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
               </TableHeader>
               <TableBody>
                 {knockoutMatchPredictions.map((mp) => {
-                  const homeLabel = mp.match.homeTeam?.code
+                  const predHome = mp.predictedHomeTeam as { id: string; code: string } | null;
+                  const predAway = mp.predictedAwayTeam as { id: string; code: string } | null;
+                  const predAdvancer = mp.predictedAdvancingTeam as { id: string; code: string } | null;
+                  const homeLabel = predHome?.code
+                    ?? mp.match.homeTeam?.code
                     ?? mp.match.placeholderHome
                     ?? "TBD";
-                  const awayLabel = mp.match.awayTeam?.code
+                  const awayLabel = predAway?.code
+                    ?? mp.match.awayTeam?.code
                     ?? mp.match.placeholderAway
                     ?? "TBD";
 
@@ -227,6 +232,11 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                         </Badge>
                         {" "}
                         <span className="font-medium">{awayLabel}</span>
+                        {predAdvancer && mp.predictedHomeScore === mp.predictedAwayScore && (
+                          <span className="ml-1 text-xs text-muted-foreground">
+                            ({predAdvancer.code} on pens)
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs">
                         {mp.pointsEarned > 0 ? `${mp.pointsEarned}` : "—"}

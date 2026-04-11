@@ -141,6 +141,15 @@ export function PredictionWizard({
           const matchData = matches.find((m) => m.id === matchId);
           const isKnockout = matchData && matchData.stage !== "GROUP";
           const isDraw = score.homeScore === score.awayScore;
+
+          let predictedHomeTeamId: string | undefined;
+          let predictedAwayTeamId: string | undefined;
+
+          if (isKnockout && matchData) {
+            predictedHomeTeamId = getKnockoutTeamForMatch(matchData, "home") ?? undefined;
+            predictedAwayTeamId = getKnockoutTeamForMatch(matchData, "away") ?? undefined;
+          }
+
           return {
             matchId,
             predictedHomeScore: score.homeScore,
@@ -148,6 +157,8 @@ export function PredictionWizard({
             predictedAdvancingTeamId: (isKnockout && isDraw)
               ? state.knockoutAdvancers[matchId] ?? undefined
               : undefined,
+            predictedHomeTeamId,
+            predictedAwayTeamId,
           };
         }
       );

@@ -191,6 +191,10 @@ model MatchPrediction {
   predictedAwayScore        Int
   predictedAdvancingTeamId  String?
   predictedAdvancingTeam    Team?         @relation("PredictedAdvancer", fields: [predictedAdvancingTeamId], references: [id])
+  predictedHomeTeamId       String?
+  predictedHomeTeam         Team?         @relation("PredictedHomeTeam", fields: [predictedHomeTeamId], references: [id])
+  predictedAwayTeamId       String?
+  predictedAwayTeam         Team?         @relation("PredictedAwayTeam", fields: [predictedAwayTeamId], references: [id])
   pointsEarned              Int           @default(0)
   createdAt                 DateTime      @default(now())
   updatedAt                 DateTime      @updatedAt
@@ -276,6 +280,8 @@ model Team {
   groupFourthPredictions      GroupPositionPrediction[] @relation("GroupFourth")
   advancementPredictions      AdvancementPrediction[]   @relation("AdvancementTeam")
   advancerPredictions         MatchPrediction[]         @relation("PredictedAdvancer")
+  predictedHomePredictions    MatchPrediction[]         @relation("PredictedHomeTeam")
+  predictedAwayPredictions    MatchPrediction[]         @relation("PredictedAwayTeam")
   tournamentTeamPredictions   TournamentPrediction[]    @relation("TournamentTeam")
   tournamentResultTeams       TournamentResult[]        @relation("TournamentResultTeam")
 
