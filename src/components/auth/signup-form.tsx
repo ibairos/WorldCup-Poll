@@ -33,10 +33,12 @@ export default function SignupForm({ action }: SignupFormProps) {
       name: formData.get("name"),
       email: formData.get("email"),
       password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
     });
     if (!parsed.success) {
       event.preventDefault();
-      toast.error("Please enter valid sign up details.");
+      const firstError = parsed.error.issues[0]?.message ?? "Please enter valid sign up details.";
+      toast.error(firstError);
     }
   };
 
@@ -76,6 +78,18 @@ export default function SignupForm({ action }: SignupFormProps) {
           autoComplete="new-password"
           className="h-11"
           required
+          minLength={8}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="confirmPassword">Confirm Password</Label>
+        <PasswordInput
+          id="confirmPassword"
+          name="confirmPassword"
+          autoComplete="new-password"
+          className="h-11"
+          required
+          minLength={8}
         />
       </div>
       <Button type="submit" size="lg" className="h-11 w-full">

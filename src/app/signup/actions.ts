@@ -14,10 +14,11 @@ export async function signupAction(
     name: formData.get("name"),
     email: formData.get("email"),
     password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
   };
   const parsed = signupSchema.safeParse(data);
   if (!parsed.success) {
-    return { error: "Invalid sign up details." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid sign up details." };
   }
   const { name, email, password } = parsed.data;
   const existingUser = await prisma.user.findUnique({
