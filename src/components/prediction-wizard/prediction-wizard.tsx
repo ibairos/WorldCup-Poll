@@ -348,7 +348,8 @@ export function PredictionWizard({
             style={{ width: `${(state.currentStep / TOTAL_STEPS) * 100}%` }}
           />
         </div>
-        <div className="mt-2 flex gap-1">
+        {/* Mobile: scrollable numbered pills */}
+        <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 sm:hidden">
           {Array.from({ length: TOTAL_STEPS }, (_, i) => {
             const stepNum = i + 1;
             const complete = isStepComplete(
@@ -361,7 +362,36 @@ export function PredictionWizard({
               <button
                 key={stepNum}
                 onClick={() => goToStep(stepNum)}
-                className={`size-2 rounded-full transition-colors ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                  isCurrent
+                    ? "bg-primary text-primary-foreground"
+                    : complete
+                      ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+                      : "bg-muted text-muted-foreground"
+                }`}
+                aria-label={getStepLabel(stepNum)}
+              >
+                {stepNum}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop: dots */}
+        <div className="mt-2 hidden gap-1 sm:flex">
+          {Array.from({ length: TOTAL_STEPS }, (_, i) => {
+            const stepNum = i + 1;
+            const complete = isStepComplete(
+              stepNum, groupMatches, knockoutMatches, state.touchedMatches,
+              state.matchScores, state.knockoutAdvancers,
+              state.goldenBootPlayerId, state.goldenBallPlayerId, getKnockoutTeamForMatch
+            );
+            const isCurrent = stepNum === state.currentStep;
+            return (
+              <button
+                key={stepNum}
+                onClick={() => goToStep(stepNum)}
+                className={`size-2.5 rounded-full transition-colors ${
                   isCurrent
                     ? "bg-primary ring-2 ring-primary/30"
                     : complete
