@@ -32,7 +32,8 @@ export function LeaveLeagueButton({ leagueId, leagueName }: LeaveLeagueButtonPro
         <DialogHeader>
           <DialogTitle>Leave league?</DialogTitle>
           <DialogDescription>
-            Are you sure you want to leave {leagueName ?? "this league"}? Your predictions will be preserved but you&apos;ll lose league access.
+            Are you sure you want to leave {leagueName ?? "this league"}?{" "}
+            <strong className="text-destructive">All your predictions for this league will be permanently deleted.</strong>
           </DialogDescription>
         </DialogHeader>
         {state?.error && (
