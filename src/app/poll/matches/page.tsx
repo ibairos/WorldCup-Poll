@@ -30,6 +30,22 @@ export default async function MatchesPage() {
     return placeholder ?? "TBD";
   }
 
+  function formatMatchDate(datetime: Date): string {
+    return new Date(datetime).toLocaleDateString("en-GB", {
+      timeZone: "Europe/Madrid",
+      day: "numeric",
+      month: "short",
+    });
+  }
+
+  function formatMatchTime(datetime: Date): string {
+    return new Date(datetime).toLocaleTimeString("en-GB", {
+      timeZone: "Europe/Madrid",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -56,25 +72,27 @@ export default async function MatchesPage() {
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {gMatches.map((match) => (
-                      <div
-                        key={match.id}
-                        className="flex items-center justify-between text-sm"
-                      >
-                        <span className="w-12 text-right font-medium">
-                          {teamLabel(match.homeTeamId)}
-                        </span>
-                        <span className="mx-2 min-w-[3rem] text-center">
-                          {match.homeScore !== null && match.awayScore !== null ? (
-                            <Badge variant="default">
-                              {match.homeScore} – {match.awayScore}
-                            </Badge>
-                          ) : (
-                            <span className="text-muted-foreground">vs</span>
-                          )}
-                        </span>
-                        <span className="w-12 font-medium">
-                          {teamLabel(match.awayTeamId)}
-                        </span>
+                      <div key={match.id} className="space-y-0.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="w-12 text-right font-medium">
+                            {teamLabel(match.homeTeamId)}
+                          </span>
+                          <span className="mx-2 min-w-[3rem] text-center">
+                            {match.homeScore !== null && match.awayScore !== null ? (
+                              <Badge variant="default">
+                                {match.homeScore} – {match.awayScore}
+                              </Badge>
+                            ) : (
+                              <span className="text-muted-foreground">vs</span>
+                            )}
+                          </span>
+                          <span className="w-12 font-medium">
+                            {teamLabel(match.awayTeamId)}
+                          </span>
+                        </div>
+                        <p className="text-center text-xs text-muted-foreground">
+                          {formatMatchDate(match.datetime)} · {formatMatchTime(match.datetime)}
+                        </p>
                       </div>
                     ))}
                   </CardContent>
@@ -159,30 +177,32 @@ export default async function MatchesPage() {
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {stageMatches.map((match) => (
-                    <div
-                      key={match.id}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span className="w-28 truncate text-right font-medium">
-                        {teamLabel(match.homeTeamId, match.placeholderHome)}
-                      </span>
-                      <span className="mx-2 min-w-[3rem] text-center">
-                        {match.homeScore !== null && match.awayScore !== null ? (
-                          <Badge variant="default">
-                            {match.homeScore} – {match.awayScore}
-                            {match.homePenaltyScore !== null && match.awayPenaltyScore !== null && (
-                              <span className="ml-1 text-xs">
-                                ({match.homePenaltyScore}-{match.awayPenaltyScore} pen)
-                              </span>
-                            )}
-                          </Badge>
-                        ) : (
-                          <span className="text-muted-foreground">vs</span>
-                        )}
-                      </span>
-                      <span className="w-28 truncate font-medium">
-                        {teamLabel(match.awayTeamId, match.placeholderAway)}
-                      </span>
+                    <div key={match.id} className="space-y-0.5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="w-28 truncate text-right font-medium">
+                          {teamLabel(match.homeTeamId, match.placeholderHome)}
+                        </span>
+                        <span className="mx-2 min-w-[3rem] text-center">
+                          {match.homeScore !== null && match.awayScore !== null ? (
+                            <Badge variant="default">
+                              {match.homeScore} – {match.awayScore}
+                              {match.homePenaltyScore !== null && match.awayPenaltyScore !== null && (
+                                <span className="ml-1 text-xs">
+                                  ({match.homePenaltyScore}-{match.awayPenaltyScore} pen)
+                                </span>
+                              )}
+                            </Badge>
+                          ) : (
+                            <span className="text-muted-foreground">vs</span>
+                          )}
+                        </span>
+                        <span className="w-28 truncate font-medium">
+                          {teamLabel(match.awayTeamId, match.placeholderAway)}
+                        </span>
+                      </div>
+                      <p className="text-center text-xs text-muted-foreground">
+                        {formatMatchDate(match.datetime)} · {formatMatchTime(match.datetime)}
+                      </p>
                     </div>
                   ))}
                 </CardContent>
