@@ -110,7 +110,7 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
                 <TableHead>Player</TableHead>
                 <TableHead className="w-20">Role</TableHead>
                 <TableHead className="w-24 text-right">Points</TableHead>
-                {isLocked && <TableHead className="w-24" />}
+                <TableHead className="w-24" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -136,18 +136,16 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
                   <TableCell className="text-right font-mono">
                     {member.totalPoints} pts
                   </TableCell>
-                  {isLocked && (
-                    <TableCell>
-                      {member.cupPredictionId && (
-                        <Link
-                          href={`/poll/leagues/${leagueId}/predictions/${member.cupPredictionId}`}
-                          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                        >
-                          View <ArrowRight className="size-3" />
-                        </Link>
-                      )}
-                    </TableCell>
-                  )}
+                  <TableCell>
+                    {(isLocked || member.userId === userId) && member.cupPredictionId && (
+                      <Link
+                        href={`/poll/leagues/${leagueId}/predictions/${member.cupPredictionId}`}
+                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                      >
+                        View <ArrowRight className="size-3" />
+                      </Link>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

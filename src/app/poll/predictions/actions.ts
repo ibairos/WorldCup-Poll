@@ -177,7 +177,9 @@ export async function viewCupPredictionAction(cupPredictionId: string, leagueId?
       return { error: "Prediction not found.", data: null };
     }
 
-    if (!isCompetitionLocked(cupPrediction.competition)) {
+    const isOwner = cupPrediction.membership.userId === user.id;
+
+    if (!isCompetitionLocked(cupPrediction.competition) && !isOwner) {
       return { error: "Predictions are not yet locked. You cannot view others' predictions.", data: null };
     }
 
