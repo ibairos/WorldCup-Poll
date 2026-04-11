@@ -23,13 +23,13 @@ function getMadridDayBounds(): { startOfDay: Date; endOfDay: Date } {
   return { startOfDay: utcStart, endOfDay: utcEnd };
 }
 
-export async function getMatchesAction(competitionId?: string) {
+export async function getMatchesAction(competitionId?: string | null) {
   await requireAuth();
 
-  const whereClause = competitionId ? { competitionId } : {};
+  if (!competitionId) return [];
 
   const matches = await prisma.match.findMany({
-    where: whereClause,
+    where: { competitionId },
     include: {
       homeTeam: { select: { id: true, name: true, code: true, group: true } },
       awayTeam: { select: { id: true, name: true, code: true, group: true } },
