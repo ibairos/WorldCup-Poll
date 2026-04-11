@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { joinLeagueAction } from "@/app/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 interface JoinLeagueFormProps {
@@ -42,10 +43,9 @@ export function JoinLeagueForm({ leagueId, leagueName }: JoinLeagueFormProps) {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`password-${leagueId}`}>League Password</Label>
-        <Input
+        <PasswordInput
           id={`password-${leagueId}`}
           name="password"
-          type="password"
           placeholder={`Password for ${leagueName}`}
           required
         />

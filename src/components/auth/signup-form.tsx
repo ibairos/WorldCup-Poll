@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { signupSchema } from "@/lib/validation/auth";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 
 type SignupFormProps = {
@@ -69,10 +70,9 @@ export default function SignupForm({ action }: SignupFormProps) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Password</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           className="h-11"
           required

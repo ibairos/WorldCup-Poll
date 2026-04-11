@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { loginSchema } from "@/lib/validation/auth";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 
 type LoginFormProps = {
@@ -78,10 +79,9 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Password</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="current-password"
           className="h-11"
           required

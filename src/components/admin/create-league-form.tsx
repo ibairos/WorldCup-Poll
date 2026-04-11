@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { createLeagueAction } from "@/app/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 export function CreateLeagueForm() {
@@ -44,10 +45,9 @@ export function CreateLeagueForm() {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="leaguePassword">League Password</Label>
-        <Input
+        <PasswordInput
           id="leaguePassword"
           name="password"
-          type="password"
           placeholder="Password members will use to join"
           required
           minLength={4}
