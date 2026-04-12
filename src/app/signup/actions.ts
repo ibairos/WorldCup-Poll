@@ -49,6 +49,9 @@ export async function signupAction(
     if (e instanceof AuthError) {
       return { error: "Account created but sign-in failed. Please try logging in." };
     }
-    throw e;
+    if (e && typeof e === "object" && "digest" in e) {
+      throw e;
+    }
+    return { error: "Account created but sign-in failed. Please try logging in." };
   }
 }
