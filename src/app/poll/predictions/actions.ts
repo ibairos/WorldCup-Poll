@@ -247,12 +247,10 @@ export async function submitFullCupPredictionAction(data: {
     await assertNotLocked(competitionId);
 
     const cupPredictionId = await prisma.$transaction(async (tx) => {
-      const existing = await tx.cupPrediction.findUnique({
+      const cupPrediction = await tx.cupPrediction.upsert({
         where: { membershipId_competitionId: { membershipId: membership.id, competitionId } },
-      });
-
-      const cupPrediction = existing ?? await tx.cupPrediction.create({
-        data: { membershipId: membership.id, competitionId },
+        update: {},
+        create: { membershipId: membership.id, competitionId },
       });
 
       const cpId = cupPrediction.id;
