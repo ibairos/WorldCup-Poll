@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { auth } from "@/auth";
-import { Trophy, ArrowRight } from "lucide-react";
+import { Trophy, ArrowRight, Check } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,8 +18,6 @@ interface LeagueDetailPageProps {
 
 export default async function LeagueDetailPage({ params }: LeagueDetailPageProps) {
   const { leagueId } = await params;
-  const session = await auth();
-  const userId = session?.user?.id;
 
   const [leagueResult, competition] = await Promise.all([
     getLeagueDetailAction(leagueId),
@@ -44,6 +41,7 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
   }
 
   const league = leagueResult.data;
+  const userId = leagueResult.userId;
 
   const isLocked = isCompetitionLocked(competition);
 
@@ -137,14 +135,22 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
                     {member.totalPoints} pts
                   </TableCell>
                   <TableCell>
-                    {(isLocked || member.userId === userId) && member.cupPredictionId && (
-                      <Link
-                        href={`/poll/leagues/${leagueId}/predictions/${member.cupPredictionId}`}
-                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                      >
-                        View <ArrowRight className="size-3" />
-                      </Link>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {member.cupPredictionId && !isLocked && member.userId !== userId && (
+                        <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
+                          <Check className="size-3" />
+                          Submitted
+                        </span>
+                      )}
+                      {(isLocked || member.userId === userId) && member.cupPredictionId && (
+                        <Link
+                          href={`/poll/leagues/${leagueId}/predictions/${member.cupPredictionId}`}
+                          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          View <ArrowRight className="size-3" />
+                        </Link>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

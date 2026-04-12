@@ -104,5 +104,5 @@ export async function getLeagueDetailAction(leagueId: string) {
     return { error: "League not found.", data: null };
   }
 
-  return { error: null, data: league };
+  return { error: null, data: league, userId: user.id };
 }
