@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { joinLeagueAction } from "@/app/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,15 @@ export function JoinLeagueForm({ leagueId, leagueName }: JoinLeagueFormProps) {
     }
   }, [state?.success, leagueName]);
 
+  if (state?.success) {
+    return (
+      <div className="flex items-center gap-2 py-2 text-sm text-green-700 dark:text-green-400">
+        <Check className="size-4" />
+        <span>Joined successfully! Refreshing…</span>
+      </div>
+    );
+  }
+
   return (
     <form ref={formRef} action={formAction} className="space-y-3">
       <input type="hidden" name="leagueId" value={leagueId} />
@@ -37,8 +47,8 @@ export function JoinLeagueForm({ leagueId, leagueName }: JoinLeagueFormProps) {
           name="displayName"
           placeholder="Your name in this league"
           required
-          minLength={1}
-          maxLength={50}
+          minLength={2}
+          maxLength={30}
         />
       </div>
       <div className="space-y-1.5">
@@ -48,6 +58,7 @@ export function JoinLeagueForm({ leagueId, leagueName }: JoinLeagueFormProps) {
           name="password"
           placeholder={`Password for ${leagueName}`}
           required
+          minLength={8}
         />
       </div>
       {state?.error && (
