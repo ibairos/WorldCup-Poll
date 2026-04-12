@@ -65,12 +65,9 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
   const selectedMatch = completedMatches.find((m) => m.id === selectedMatchId);
 
   const eligiblePlayers = selectedMatch
-    ? players.filter((p) => {
-        const homeTeam = completedMatches.find((m) => m.id === selectedMatchId);
-        if (!homeTeam) return false;
-        const matchTeamCodes = [homeTeam.homeTeamCode, homeTeam.awayTeamCode].filter(Boolean);
-        return matchTeamCodes.includes(p.teamCode);
-      })
+    ? players.filter((p) =>
+        p.teamCode === selectedMatch.homeTeamCode || p.teamCode === selectedMatch.awayTeamCode
+      )
     : [];
 
   function handleMatchChange(matchId: string) {
