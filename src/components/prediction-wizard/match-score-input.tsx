@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 interface MatchScoreInputProps {
   homeLabel: string;
   awayLabel: string;
-  homeScore: number;
-  awayScore: number;
+  homeScore: number | undefined;
+  awayScore: number | undefined;
   onChange: (homeScore: number, awayScore: number) => void;
   disabled?: boolean;
 }
@@ -19,6 +19,8 @@ export function MatchScoreInput({
   onChange,
   disabled = false,
 }: MatchScoreInputProps) {
+  const isTouched = homeScore !== undefined && awayScore !== undefined;
+
   return (
     <div className="flex items-center gap-2">
       <span className="w-20 truncate text-right text-sm font-medium" title={homeLabel}>
@@ -28,10 +30,11 @@ export function MatchScoreInput({
         type="number"
         min={0}
         max={20}
-        value={homeScore}
+        value={isTouched ? homeScore : ""}
+        placeholder="–"
         onChange={(e) => {
           const newHome = Math.max(0, parseInt(e.target.value) || 0);
-          onChange(newHome, awayScore);
+          onChange(newHome, awayScore ?? 0);
         }}
         className="w-14 text-center"
         disabled={disabled}
@@ -41,10 +44,11 @@ export function MatchScoreInput({
         type="number"
         min={0}
         max={20}
-        value={awayScore}
+        value={isTouched ? awayScore : ""}
+        placeholder="–"
         onChange={(e) => {
           const newAway = Math.max(0, parseInt(e.target.value) || 0);
-          onChange(homeScore, newAway);
+          onChange(homeScore ?? 0, newAway);
         }}
         className="w-14 text-center"
         disabled={disabled}

@@ -70,9 +70,9 @@ export function ReviewStep({
   return (
     <div className="space-y-4">
       {totalTouched < totalMatches && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
-          <strong>Heads up:</strong> {totalMatches - totalTouched} matches still have default 0-0 scores.
-          Untouched matches will be submitted as 0-0 predictions.
+        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+          <strong>Incomplete:</strong> {totalMatches - totalTouched} of {totalMatches} matches
+          still need scores. Fill in all match predictions before submitting.
         </div>
       )}
 
@@ -114,7 +114,7 @@ export function ReviewStep({
 
       <Button
         onClick={onSubmit}
-        disabled={isPending}
+        disabled={isPending || totalTouched < totalMatches}
         className="w-full"
         size="lg"
       >
@@ -123,6 +123,8 @@ export function ReviewStep({
             <Loader2 className="mr-2 size-4 animate-spin" />
             Submitting…
           </>
+        ) : totalTouched < totalMatches ? (
+          `Complete all matches to submit (${totalTouched}/${totalMatches})`
         ) : (
           "Submit All Predictions"
         )}

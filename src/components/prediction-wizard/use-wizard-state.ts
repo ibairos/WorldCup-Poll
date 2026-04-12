@@ -114,15 +114,10 @@ function getInitialState(leagueId: string, competitionId: string, matches: Match
     };
   }
 
-  const matchScores: Record<string, MatchScoreEntry> = {};
-  for (const m of matches) {
-    matchScores[m.id] = { homeScore: 0, awayScore: 0 };
-  }
-
   return {
     competitionId,
     currentStep: 1,
-    matchScores,
+    matchScores: {},
     knockoutAdvancers: {},
     touchedMatches: [],
     goldenBootPlayerId: "",

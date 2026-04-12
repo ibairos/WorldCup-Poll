@@ -75,8 +75,8 @@ export function KnockoutStep({
             <MatchScoreInput
               homeLabel={homeLabel}
               awayLabel={awayLabel}
-              homeScore={scoreEntry?.homeScore ?? 0}
-              awayScore={scoreEntry?.awayScore ?? 0}
+              homeScore={scoreEntry?.homeScore}
+              awayScore={scoreEntry?.awayScore}
               onChange={(h, a) => updateMatchScore(match.id, h, a)}
               disabled={!canPredict}
             />

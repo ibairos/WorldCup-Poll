@@ -37,8 +37,8 @@ export function GroupStep({
             key={match.id}
             homeLabel={match.homeTeam?.code ?? "TBD"}
             awayLabel={match.awayTeam?.code ?? "TBD"}
-            homeScore={matchScores[match.id]?.homeScore ?? 0}
-            awayScore={matchScores[match.id]?.awayScore ?? 0}
+            homeScore={matchScores[match.id]?.homeScore}
+            awayScore={matchScores[match.id]?.awayScore}
             onChange={(h, a) => updateMatchScore(match.id, h, a)}
           />
         ))}
