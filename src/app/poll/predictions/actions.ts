@@ -112,7 +112,7 @@ export async function createCupPredictionAction(data: {
       },
     });
 
-    revalidatePath(`/poll/leagues/${leagueId}`);
+    revalidatePath("/poll", "layout");
     return { error: null, cupPredictionId: cupPrediction.id };
   } catch (e) {
     return { error: handlePredictionError(e), cupPredictionId: null };
@@ -329,7 +329,7 @@ export async function submitFullCupPredictionAction(data: {
       return cpId;
     });
 
-    revalidatePath(`/poll/leagues/${leagueId}`);
+    revalidatePath("/poll", "layout");
     return { error: null, cupPredictionId };
   } catch (e) {
     return { error: handlePredictionError(e), cupPredictionId: null };

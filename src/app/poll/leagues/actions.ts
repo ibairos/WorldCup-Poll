@@ -48,7 +48,7 @@ export async function createLeagueAction(
       },
     });
 
-    revalidatePath("/poll/leagues");
+    revalidatePath("/poll", "layout");
     return { error: null, leagueId: league.id };
   } catch (e) {
     return { error: handleActionError(e), leagueId: null };
@@ -101,8 +101,8 @@ export async function joinLeagueAction(
       },
     });
 
-    revalidatePath("/poll/leagues");
-    revalidatePath(`/poll/leagues/${leagueId}`);
+    revalidatePath("/poll", "layout");
+    
     return { error: null, success: true };
   } catch (e) {
     return { error: handleActionError(e), success: false };
@@ -142,8 +142,8 @@ export async function leaveLeagueAction(
       where: { id: membership.id },
     });
 
-    revalidatePath("/poll/leagues");
-    revalidatePath(`/poll/leagues/${leagueId}`);
+    revalidatePath("/poll", "layout");
+    
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };

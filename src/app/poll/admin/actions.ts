@@ -55,7 +55,7 @@ export async function enterMatchResultAction(data: {
 
     await scoreAllForCompetition(updatedMatch.competitionId);
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
@@ -85,7 +85,7 @@ export async function lockPredictionsAction(data: {
       data: { predictionsLockedAt: new Date() },
     });
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
@@ -115,7 +115,7 @@ export async function unlockPredictionsAction(data: {
       data: { predictionsLockedAt: null },
     });
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
@@ -159,7 +159,7 @@ export async function assignKnockoutTeamAction(data: {
       data: updateData,
     });
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
@@ -204,7 +204,7 @@ export async function setTournamentResultAction(data: {
     await scoreTournamentPredictions(competitionId, rules);
     await recalculateCupPredictionTotals(competitionId);
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
@@ -227,7 +227,7 @@ export async function rescoreCompetitionAction(data: {
 
     const result = await scoreAllForCompetition(data.competitionId);
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null, result };
   } catch (e) {
     return { error: handleActionError(e), result: null };
@@ -264,7 +264,7 @@ export async function enterGoalAction(data: {
       data: { matchId, playerId, minute, type },
     });
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
@@ -289,7 +289,7 @@ export async function deleteGoalAction(data: {
 
     await prisma.goal.delete({ where: { id: data.goalId } });
 
-    revalidatePath("/poll");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
@@ -314,8 +314,7 @@ export async function deleteLeagueAction(data: {
 
     await prisma.league.delete({ where: { id: data.leagueId } });
 
-    revalidatePath("/poll/leagues");
-    revalidatePath("/poll/admin/leagues");
+    revalidatePath("/poll", "layout");
     return { error: null };
   } catch (e) {
     return { error: handleActionError(e) };
