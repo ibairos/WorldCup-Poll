@@ -18,3 +18,9 @@ export const STAGE_LABELS: Record<string, string> = {
   THIRD_PLACE: "3rd Place",
   FINAL: "Final",
 };
+
+export const TOURNAMENT_PREDICTION_LABELS: Record<string, string> = {
+  CHAMPION: "Champion",
+  GOLDEN_BOOT: "Golden Boot",
+  GOLDEN_BALL: "Golden Ball",
+};

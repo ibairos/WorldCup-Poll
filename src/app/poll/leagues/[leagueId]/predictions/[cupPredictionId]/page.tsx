@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { viewCupPredictionAction } from "@/app/poll/predictions/actions";
-import { STAGE_LABELS, KNOCKOUT_STAGES } from "@/lib/constants";
+import { STAGE_LABELS, KNOCKOUT_STAGES, TOURNAMENT_PREDICTION_LABELS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -62,12 +62,19 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
           <CardContent className="space-y-2">
             {prediction.tournamentPredictions.map((tp) => (
               <div key={tp.type} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{tp.type.replaceAll("_", " ")}</span>
-                <Badge variant="secondary">
-                  {tp.type === "CHAMPION"
-                    ? (tp.team?.code ?? "—")
-                    : (tp.player?.name ?? "—")}
-                </Badge>
+                <span className="text-muted-foreground">
+                  {TOURNAMENT_PREDICTION_LABELS[tp.type] ?? tp.type}
+                </span>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary">
+                    {tp.type === "CHAMPION"
+                      ? (tp.team?.code ?? "—")
+                      : (tp.player?.name ?? "—")}
+                  </Badge>
+                  {tp.pointsEarned > 0 && (
+                    <Badge className="text-xs">{tp.pointsEarned}pts</Badge>
+                  )}
+                </div>
               </div>
             ))}
           </CardContent>
@@ -117,9 +124,14 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {prediction.groupPositionPredictions.map((gp) => (
                 <div key={gp.group}>
-                  <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                    Group {gp.group}
-                  </p>
+                  <div className="mb-1 flex items-center justify-between">
+                    <p className="text-xs font-semibold text-muted-foreground">
+                      Group {gp.group}
+                    </p>
+                    {gp.pointsEarned > 0 && (
+                      <Badge className="text-xs">{gp.pointsEarned}pts</Badge>
+                    )}
+                  </div>
                   <div className="space-y-1 text-sm">
                     <div className="flex items-center gap-2">
                       <span className="w-4 text-right font-bold text-muted-foreground">1</span>
