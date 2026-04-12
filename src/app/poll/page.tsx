@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, Users, Trophy, ArrowRight } from "lucide-react";
+import { Calendar, Users, Trophy, ArrowRight, Info, Check } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -32,7 +32,16 @@ export default async function PollDashboardPage() {
         </p>
       </div>
 
-      {competition && (
+      {!competition ? (
+        <Card>
+          <CardContent className="flex items-center gap-3 py-6">
+            <Info className="size-5 shrink-0 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              No competition has been set up yet. Contact an admin to get started.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
@@ -172,9 +181,9 @@ export default async function PollDashboardPage() {
       {!isLocked && myLeagues.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Make Your Predictions</CardTitle>
+            <CardTitle className="text-base">Your Predictions</CardTitle>
             <CardDescription>
-              Choose a league to start or continue your predictions.
+              Choose a league to make or edit your predictions.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -183,13 +192,22 @@ export default async function PollDashboardPage() {
                 <Link
                   key={league.leagueId}
                   href={`/poll/leagues/${league.leagueId}/predict`}
-                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                  className={cn(
+                    buttonVariants({ variant: league.cupPredictionId ? "secondary" : "outline", size: "sm" }),
+                    "gap-1.5"
+                  )}
                 >
+                  {league.cupPredictionId && <Check className="size-3" />}
                   {league.leagueName}
-                  <ArrowRight className="ml-1 size-3" />
+                  {!league.cupPredictionId && <ArrowRight className="ml-1 size-3" />}
                 </Link>
               ))}
             </div>
+            {myLeagues.some((l) => l.cupPredictionId) && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Leagues with ✓ already have submitted predictions. Click to edit them.
+              </p>
+            )}
           </CardContent>
         </Card>
       )}
