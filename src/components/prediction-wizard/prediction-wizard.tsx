@@ -109,7 +109,7 @@ export function PredictionWizard({
     setKnockoutAdvancer,
     goToStep,
     setPlayerPick,
-  } = useWizardState(leagueId, matches, initialPrediction);
+  } = useWizardState(leagueId, competitionId, matches, initialPrediction);
 
   useEffect(() => {
     if (state.touchedMatches.length === 0) return;

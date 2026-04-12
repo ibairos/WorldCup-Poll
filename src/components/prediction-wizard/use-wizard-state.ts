@@ -84,12 +84,13 @@ function clearDownstreamAdvancers(
   }
 }
 
-function getInitialState(leagueId: string, matches: MatchData[], initialPrediction?: InitialPrediction): WizardState {
-  const saved = loadState(leagueId);
+function getInitialState(leagueId: string, competitionId: string, matches: MatchData[], initialPrediction?: InitialPrediction): WizardState {
+  const saved = loadState(leagueId, competitionId);
   if (saved) {
     if (!saved.knockoutAdvancers) {
       saved.knockoutAdvancers = {};
     }
+    saved.competitionId = competitionId;
     return saved;
   }
 
@@ -103,6 +104,7 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
       }
     }
     return {
+      competitionId,
       currentStep: 1,
       matchScores,
       knockoutAdvancers: initialPrediction.knockoutAdvancers ?? {},
@@ -118,6 +120,7 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
   }
 
   return {
+    competitionId,
     currentStep: 1,
     matchScores,
     knockoutAdvancers: {},
@@ -127,8 +130,8 @@ function getInitialState(leagueId: string, matches: MatchData[], initialPredicti
   };
 }
 
-export function useWizardState(leagueId: string, matches: MatchData[], initialPrediction?: InitialPrediction) {
-  const [state, setState] = useState<WizardState>(() => getInitialState(leagueId, matches, initialPrediction));
+export function useWizardState(leagueId: string, competitionId: string, matches: MatchData[], initialPrediction?: InitialPrediction) {
+  const [state, setState] = useState<WizardState>(() => getInitialState(leagueId, competitionId, matches, initialPrediction));
 
   const groupMatches = useMemo(
     () => matches.filter((m) => m.stage === "GROUP"),
@@ -215,18 +218,25 @@ export function useWizardState(leagueId: string, matches: MatchData[], initialPr
   const setKnockoutAdvancer = useCallback(
     (matchId: string, teamId: string) => {
       setState((prev) => {
+        const newAdvancers = {
+          ...prev.knockoutAdvancers,
+          [matchId]: teamId,
+        };
+
+        const match = matches.find((m) => m.id === matchId);
+        if (match) {
+          clearDownstreamAdvancers(match.matchNumber, matches, newAdvancers);
+        }
+
         const next: WizardState = {
           ...prev,
-          knockoutAdvancers: {
-            ...prev.knockoutAdvancers,
-            [matchId]: teamId,
-          },
+          knockoutAdvancers: newAdvancers,
         };
         saveState(leagueId, next);
         return next;
       });
     },
-    [leagueId]
+    [leagueId, matches]
   );
 
   const goToStep = useCallback(
