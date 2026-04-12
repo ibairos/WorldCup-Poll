@@ -92,6 +92,14 @@ export async function joinLeagueAction(
       return { error: "You are already a member of this league.", success: false };
     }
 
+    const existingDisplayName = await prisma.leagueMembership.findFirst({
+      where: { leagueId, displayName },
+    });
+
+    if (existingDisplayName) {
+      return { error: "This display name is already taken in this league.", success: false };
+    }
+
     await prisma.leagueMembership.create({
       data: {
         userId: user.id,

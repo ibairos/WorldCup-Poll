@@ -53,6 +53,17 @@ export function ReviewStep({
   const totalTouched = touchedGroupCount + touchedKnockoutCount;
   const totalMatches = groupMatches.length + knockoutMatches.length;
 
+  const knockoutDrawsMissingAdvancer = knockoutMatches.filter((m) => {
+    const score = matchScores[m.id];
+    if (!score || !touchedSet.has(m.id)) return false;
+    const home = getKnockoutTeamForMatch(m, "home");
+    const away = getKnockoutTeamForMatch(m, "away");
+    if (!home || !away) return false;
+    return score.homeScore === score.awayScore && !knockoutAdvancers[m.id];
+  });
+
+  const canSubmit = totalTouched >= totalMatches && knockoutDrawsMissingAdvancer.length === 0;
+
   const finalMatch = matches.find((m) => m.stage === "FINAL");
   let champion = "TBD";
   if (finalMatch) {
@@ -73,6 +84,14 @@ export function ReviewStep({
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           <strong>Incomplete:</strong> {totalMatches - totalTouched} of {totalMatches} matches
           still need scores. Fill in all match predictions before submitting.
+        </div>
+      )}
+
+      {knockoutDrawsMissingAdvancer.length > 0 && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
+          <strong>Penalty picks needed:</strong> {knockoutDrawsMissingAdvancer.length} knockout{" "}
+          {knockoutDrawsMissingAdvancer.length === 1 ? "match is" : "matches are"} drawn but no
+          penalty winner has been selected. Go back and pick who advances.
         </div>
       )}
 
@@ -114,7 +133,7 @@ export function ReviewStep({
 
       <Button
         onClick={onSubmit}
-        disabled={isPending || totalTouched < totalMatches}
+        disabled={isPending || !canSubmit}
         className="w-full"
         size="lg"
       >
@@ -125,6 +144,8 @@ export function ReviewStep({
           </>
         ) : totalTouched < totalMatches ? (
           `Complete all matches to submit (${totalTouched}/${totalMatches})`
+        ) : knockoutDrawsMissingAdvancer.length > 0 ? (
+          `Pick penalty winners for ${knockoutDrawsMissingAdvancer.length} drawn match${knockoutDrawsMissingAdvancer.length === 1 ? "" : "es"}`
         ) : (
           "Submit All Predictions"
         )}

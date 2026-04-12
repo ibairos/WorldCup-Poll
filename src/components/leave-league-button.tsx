@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { leaveLeagueAction } from "@/app/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,8 +22,18 @@ interface LeaveLeagueButtonProps {
 }
 
 export function LeaveLeagueButton({ leagueId, leagueName }: LeaveLeagueButtonProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const hasRedirected = useRef(false);
   const [state, formAction, pending] = useActionState(leaveLeagueAction, { error: null });
+
+  useEffect(() => {
+    if (state && !state.error && !pending && !hasRedirected.current) {
+      hasRedirected.current = true;
+      toast.success(`Left ${leagueName ?? "the league"}.`);
+      router.push("/poll/leagues");
+    }
+  }, [state, pending, leagueName, router]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

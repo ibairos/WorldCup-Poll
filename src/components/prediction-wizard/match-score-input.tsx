@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Input } from "@/components/ui/input";
 
 interface MatchScoreInputProps {
@@ -20,6 +21,7 @@ export function MatchScoreInput({
   disabled = false,
 }: MatchScoreInputProps) {
   const isTouched = homeScore !== undefined && awayScore !== undefined;
+  const awayRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="flex items-center gap-2">
@@ -33,22 +35,36 @@ export function MatchScoreInput({
         value={isTouched ? homeScore : ""}
         placeholder="–"
         onChange={(e) => {
-          const newHome = Math.max(0, parseInt(e.target.value) || 0);
-          onChange(newHome, awayScore ?? 0);
+          const raw = e.target.value;
+          if (raw === "") return;
+          const newHome = Math.max(0, parseInt(raw) || 0);
+          if (!isTouched) {
+            onChange(newHome, 0);
+            setTimeout(() => awayRef.current?.focus(), 0);
+          } else {
+            onChange(newHome, awayScore ?? 0);
+          }
         }}
         className="w-14 text-center"
         disabled={disabled}
       />
       <span className="text-sm text-muted-foreground">–</span>
       <Input
+        ref={awayRef}
         type="number"
         min={0}
         max={20}
         value={isTouched ? awayScore : ""}
         placeholder="–"
         onChange={(e) => {
-          const newAway = Math.max(0, parseInt(e.target.value) || 0);
-          onChange(homeScore ?? 0, newAway);
+          const raw = e.target.value;
+          if (raw === "") return;
+          const newAway = Math.max(0, parseInt(raw) || 0);
+          if (!isTouched) {
+            onChange(0, newAway);
+          } else {
+            onChange(homeScore ?? 0, newAway);
+          }
         }}
         className="w-14 text-center"
         disabled={disabled}

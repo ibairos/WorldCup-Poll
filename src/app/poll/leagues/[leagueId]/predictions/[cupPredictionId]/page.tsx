@@ -90,20 +90,26 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
           <CardContent>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {KNOCKOUT_STAGES.filter((s) => s !== "THIRD_PLACE").map((stage) => {
-                const stageTeams = prediction.advancementPredictions
-                  .filter((ap) => ap.stage === stage)
-                  .map((ap) => ap.team);
-                if (stageTeams.length === 0) return null;
+                const stagePredictions = prediction.advancementPredictions
+                  .filter((ap) => ap.stage === stage);
+                if (stagePredictions.length === 0) return null;
+
+                const stagePoints = stagePredictions.reduce((sum, ap) => sum + ap.pointsEarned, 0);
 
                 return (
                   <div key={stage}>
-                    <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                      {STAGE_LABELS[stage]} ({stageTeams.length} teams)
-                    </p>
+                    <div className="mb-1 flex items-center justify-between">
+                      <p className="text-xs font-semibold text-muted-foreground">
+                        {STAGE_LABELS[stage]} ({stagePredictions.length} teams)
+                      </p>
+                      {stagePoints > 0 && (
+                        <Badge className="text-xs">{stagePoints}pts</Badge>
+                      )}
+                    </div>
                     <div className="flex flex-wrap gap-1">
-                      {stageTeams.map((team) => (
-                        <Badge key={team.id} variant="secondary" className="text-xs">
-                          {team.code}
+                      {stagePredictions.map((ap) => (
+                        <Badge key={ap.team.id} variant="secondary" className="text-xs">
+                          {ap.team.code}
                         </Badge>
                       ))}
                     </div>

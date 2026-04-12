@@ -1,8 +1,13 @@
+import { cache } from "react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
+const getSession = cache(async () => {
+  return await auth();
+});
+
 export async function getUserRoleAction(): Promise<{ isAdmin: boolean }> {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user?.id) return { isAdmin: false };
 
   const dbUser = await prisma.user.findUnique({
@@ -14,7 +19,7 @@ export async function getUserRoleAction(): Promise<{ isAdmin: boolean }> {
 }
 
 export async function requireAuth() {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");
   }

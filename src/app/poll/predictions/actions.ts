@@ -191,12 +191,14 @@ export async function viewCupPredictionAction(cupPredictionId: string, leagueId?
       return { error: "Prediction does not belong to this league.", data: null };
     }
 
-    const viewerMembership = await prisma.leagueMembership.findUnique({
-      where: { userId_leagueId: { userId: user.id, leagueId: predictionLeagueId } },
-    });
+    if (!isCompetitionLocked(cupPrediction.competition)) {
+      const viewerMembership = await prisma.leagueMembership.findUnique({
+        where: { userId_leagueId: { userId: user.id, leagueId: predictionLeagueId } },
+      });
 
-    if (!viewerMembership) {
-      return { error: "You must be a member of this league to view predictions.", data: null };
+      if (!viewerMembership) {
+        return { error: "You must be a member of this league to view predictions.", data: null };
+      }
     }
 
     return { error: null, data: cupPrediction };
