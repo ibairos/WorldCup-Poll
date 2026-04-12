@@ -8,17 +8,21 @@ export default async function AdminResultsPage() {
   const competition = await getCompetitionAction();
   const matches = await getMatchesAction(competition?.id);
 
-  const matchOptions = matches.map((m) => ({
-    id: m.id,
-    matchNumber: m.matchNumber,
-    stage: m.stage,
-    group: m.group,
-    homeLabel: m.homeTeam?.code ?? m.placeholderHome ?? "TBD",
-    awayLabel: m.awayTeam?.code ?? m.placeholderAway ?? "TBD",
-    homeScore: m.homeScore,
-    awayScore: m.awayScore,
-    hasTeams: m.stage === "GROUP" || (!!m.homeTeamId && !!m.awayTeamId),
-  }));
+  const matchOptions = matches
+    .map((m) => ({
+      id: m.id,
+      matchNumber: m.matchNumber,
+      stage: m.stage,
+      group: m.group,
+      datetime: m.datetime.toISOString(),
+      homeLabel: m.homeTeam?.code ?? m.placeholderHome ?? "TBD",
+      awayLabel: m.awayTeam?.code ?? m.placeholderAway ?? "TBD",
+      homeScore: m.homeScore,
+      awayScore: m.awayScore,
+      hasTeams: m.stage === "GROUP" || (!!m.homeTeamId && !!m.awayTeamId),
+      hasResult: m.homeScore !== null,
+    }))
+    .sort((a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime());
 
   return (
     <div className="flex flex-col gap-6">

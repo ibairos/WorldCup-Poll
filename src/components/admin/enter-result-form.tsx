@@ -15,11 +15,13 @@ interface MatchOption {
   matchNumber: number;
   stage: string;
   group: string | null;
+  datetime: string;
   homeLabel: string;
   awayLabel: string;
   homeScore: number | null;
   awayScore: number | null;
   hasTeams: boolean;
+  hasResult: boolean;
 }
 
 interface EnterResultFormProps {
@@ -81,13 +83,27 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
           }}
         >
           <option value="">Choose a match...</option>
-          {matches.map((m) => (
-            <option key={m.id} value={m.id} disabled={!m.hasTeams}>
-              #{m.matchNumber} ({m.stage}{m.group ? ` ${m.group}` : ""}) — {m.homeLabel} vs {m.awayLabel}
-              {!m.hasTeams ? " [Teams not assigned]" : ""}
-              {m.homeScore !== null ? ` [${m.homeScore}-${m.awayScore}]` : ""}
-            </option>
-          ))}
+          <optgroup label="Needs Result">
+            {matches.filter((m) => !m.hasResult).map((m) => {
+              const date = new Date(m.datetime).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
+              return (
+                <option key={m.id} value={m.id} disabled={!m.hasTeams}>
+                  {date} · #{m.matchNumber} ({m.stage}{m.group ? ` ${m.group}` : ""}) — {m.homeLabel} vs {m.awayLabel}
+                  {!m.hasTeams ? " [Teams not assigned]" : ""}
+                </option>
+              );
+            })}
+          </optgroup>
+          <optgroup label="✓ Completed">
+            {matches.filter((m) => m.hasResult).map((m) => {
+              const date = new Date(m.datetime).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
+              return (
+                <option key={m.id} value={m.id}>
+                  {date} · #{m.matchNumber} ({m.stage}{m.group ? ` ${m.group}` : ""}) — {m.homeLabel} {m.homeScore}-{m.awayScore} {m.awayLabel}
+                </option>
+              );
+            })}
+          </optgroup>
         </NativeSelect>
       </div>
 
