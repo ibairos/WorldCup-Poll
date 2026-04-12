@@ -12,7 +12,11 @@ export const matchPredictionItemSchema = z.object({
   predictedAdvancingTeamId: z.string().min(1).optional(),
   predictedHomeTeamId: z.string().min(1).optional(),
   predictedAwayTeamId: z.string().min(1).optional(),
-});
+}).refine((data) => {
+  if (!data.predictedAdvancingTeamId) return true;
+  return data.predictedAdvancingTeamId === data.predictedHomeTeamId ||
+    data.predictedAdvancingTeamId === data.predictedAwayTeamId;
+}, { message: "Advancing team must be one of the match participants" });
 
 export const submitMatchPredictionsSchema = z.object({
   cupPredictionId: z.string().min(1),
@@ -56,7 +60,7 @@ export const submitTournamentPredictionsSchema = z.object({
 export const submitFullCupPredictionSchema = z.object({
   leagueId: z.string().min(1),
   competitionId: z.string().min(1),
-  matchPredictions: z.array(matchPredictionItemSchema).min(1),
+  matchPredictions: z.array(matchPredictionItemSchema).min(104, "All 104 matches (72 group + 32 knockout) must be predicted"),
   groupPositionPredictions: z.array(groupPositionPredictionItemSchema).min(1).max(12),
   advancementPredictions: z.array(advancementPredictionItemSchema),
   tournamentPredictions: z.array(tournamentPredictionItemSchema).max(3),
