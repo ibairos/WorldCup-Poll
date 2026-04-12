@@ -1,9 +1,11 @@
-import { Trophy } from "lucide-react";
+import Link from "next/link";
+import { Trophy, ArrowRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { getCompetitionAction } from "@/app/poll/actions";
 import { getLeaderboardAction } from "@/app/poll/leaderboard/actions";
+import { isCompetitionLocked } from "@/lib/action-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +15,8 @@ export default async function LeaderboardPage() {
   const leaderboard = competition
     ? await getLeaderboardAction(competition.id)
     : { data: [] };
+
+  const isLocked = isCompetitionLocked(competition);
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,6 +50,7 @@ export default async function LeaderboardPage() {
                   <TableHead>Player</TableHead>
                   <TableHead>League</TableHead>
                   <TableHead className="w-24 text-right">Points</TableHead>
+                  {isLocked && <TableHead className="w-16" />}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -67,6 +72,16 @@ export default async function LeaderboardPage() {
                     <TableCell className="text-right font-mono">
                       {entry.totalPoints} pts
                     </TableCell>
+                    {isLocked && (
+                      <TableCell>
+                        <Link
+                          href={`/poll/leagues/${entry.leagueId}/predictions/${entry.cupPredictionId}`}
+                          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          View <ArrowRight className="size-3" />
+                        </Link>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>
