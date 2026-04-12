@@ -86,7 +86,18 @@ function clearDownstreamAdvancers(
 
 function getInitialState(leagueId: string, competitionId: string, matches: MatchData[], initialPrediction?: InitialPrediction): WizardState {
   const saved = loadState(leagueId, competitionId);
-  if (saved) {
+
+  if (saved && initialPrediction) {
+    if (!saved.knockoutAdvancers) {
+      saved.knockoutAdvancers = {};
+    }
+    saved.competitionId = competitionId;
+    const dbTouchedCount = Object.keys(initialPrediction.matchScores).length;
+    const localTouchedCount = saved.touchedMatches?.length ?? 0;
+    if (localTouchedCount >= dbTouchedCount) {
+      return saved;
+    }
+  } else if (saved) {
     if (!saved.knockoutAdvancers) {
       saved.knockoutAdvancers = {};
     }
@@ -98,8 +109,8 @@ function getInitialState(leagueId: string, competitionId: string, matches: Match
     const matchScores: Record<string, MatchScoreEntry> = {};
     const touchedMatches: string[] = [];
     for (const m of matches) {
-      matchScores[m.id] = initialPrediction.matchScores[m.id] ?? { homeScore: 0, awayScore: 0 };
       if (initialPrediction.matchScores[m.id]) {
+        matchScores[m.id] = initialPrediction.matchScores[m.id];
         touchedMatches.push(m.id);
       }
     }
