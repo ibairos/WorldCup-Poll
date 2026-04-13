@@ -22,8 +22,6 @@ export function LocaleSwitcher() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const currentLocale = localeConfig.find((l) => l.code === locale);
-
   function handleChange(newLocale: string) {
     router.replace(pathname, { locale: newLocale });
   }
@@ -37,7 +35,7 @@ export function LocaleSwitcher() {
         {localeConfig.map((loc) => (
           <DropdownMenuItem
             key={loc.code}
-            onSelect={() => handleChange(loc.code)}
+            onClick={() => handleChange(loc.code)}
             className={loc.code === locale ? "bg-muted" : undefined}
           >
             <span className="mr-2">{loc.flag}</span>
