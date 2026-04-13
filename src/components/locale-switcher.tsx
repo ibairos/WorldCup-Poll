@@ -15,9 +15,9 @@ function Ikurrina({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 14" className={className} aria-hidden="true">
       <rect width="20" height="14" fill="#D52B1E" />
-      <path d="M0 0h20v1H0zM0 13h20v1H0zM0 6.5h20v1H0z" fill="#009B48" />
-      <path d="M9.5 0v14h1V0z" fill="#009B48" />
-      <path d="M0 0L20 14M20 0L0 14" stroke="#fff" strokeWidth="1.8" />
+      <path d="M0 0L20 14M20 0L0 14" stroke="#009B48" strokeWidth="1.8" />
+      <path d="M0 6.5h20v1H0z" fill="#fff" />
+      <path d="M9.5 0v14h1V0z" fill="#fff" />
     </svg>
   );
 }
