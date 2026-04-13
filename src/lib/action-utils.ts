@@ -12,22 +12,22 @@ export async function assertNotLocked(competitionId: string): Promise<void> {
   });
 
   if (!competition) {
-    throw new Error("Competition not found.");
+    throw new Error("COMPETITION_NOT_FOUND");
   }
 
   if (isCompetitionLocked(competition)) {
-    throw new Error("Predictions are locked for this competition.");
+    throw new Error("PREDICTIONS_LOCKED");
   }
 }
 
 export function handleActionError(e: unknown): string {
   if (e instanceof Error) {
     if (e.message === "Forbidden") {
-      return "You do not have permission to perform this action.";
+      return "FORBIDDEN";
     }
     if (e.message === "Unauthorized") {
-      return "You must be signed in.";
+      return "UNAUTHORIZED";
     }
   }
-  return "Something went wrong.";
+  return "UNKNOWN_ERROR";
 }
