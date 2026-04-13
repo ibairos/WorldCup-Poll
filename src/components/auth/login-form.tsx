@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { loginSchema } from "@/lib/validation/auth";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -21,12 +22,14 @@ const initialState = { error: null as string | null };
 
 export default function LoginForm({ action, oauthError }: LoginFormProps) {
   const [state, formAction] = useActionState(action, initialState);
+  const t = useTranslations("auth");
+  const te = useTranslations("errors");
 
   useEffect(() => {
     if (state.error) {
-      toast.error(state.error);
+      toast.error(te(state.error));
     }
-  }, [state.error]);
+  }, [state.error, te]);
 
   useEffect(() => {
     if (!oauthError) {
@@ -34,19 +37,19 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
     }
     const error = Array.isArray(oauthError) ? oauthError[0] : oauthError;
     if (error === "google_not_verified") {
-      toast.error("Google account email is not verified.");
+      toast.error(t("googleNotVerified"));
       return;
     }
     if (error === "CredentialsSignin") {
-      toast.error("Invalid credentials.");
+      toast.error(t("invalidCredentials"));
       return;
     }
     if (error === "OAuthAccountNotLinked") {
-      toast.error("Use the same sign-in method you used originally.");
+      toast.error(t("oauthNotLinked"));
       return;
     }
-    toast.error("Authentication failed. Please try again.");
-  }, [oauthError]);
+    toast.error(t("authFailed"));
+  }, [oauthError, t]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const formData = new FormData(event.currentTarget);
@@ -56,7 +59,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
     });
     if (!parsed.success) {
       event.preventDefault();
-      toast.error("Please enter a valid email and password.");
+      toast.error(t("validationError"));
     }
   };
 
@@ -67,7 +70,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
       className="flex w-full flex-col gap-4"
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t("email")}</Label>
         <Input
           id="email"
           name="email"
@@ -78,7 +81,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">{t("password")}</Label>
         <PasswordInput
           id="password"
           name="password"
@@ -88,7 +91,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
         />
       </div>
       <Button type="submit" size="lg" className="h-11 w-full">
-        Sign In
+        {t("signIn")}
       </Button>
       <Button
         type="button"
@@ -97,7 +100,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
         className="h-11 w-full"
         onClick={() => signIn("google", { redirectTo: "/poll" })}
       >
-        Continue with Google
+        {t("continueWithGoogle")}
       </Button>
     </form>
   );

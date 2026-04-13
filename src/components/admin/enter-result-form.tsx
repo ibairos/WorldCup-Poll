@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { enterMatchResultAction } from "@/app/poll/admin/actions";
+import { enterMatchResultAction } from "@/app/[locale]/poll/admin/actions";
 
 interface MatchOption {
   id: string;
@@ -36,13 +37,14 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
   const [homePenalty, setHomePenalty] = useState<number | undefined>(undefined);
   const [awayPenalty, setAwayPenalty] = useState<number | undefined>(undefined);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("admin");
+  const te = useTranslations("errors");
 
   const selectedMatch = matches.find((m) => m.id === selectedMatchId);
   const isKnockout = selectedMatch && selectedMatch.stage !== "GROUP";
 
   function handleSubmit() {
     if (!selectedMatchId) return;
-
     startTransition(async () => {
       const result = await enterMatchResultAction({
         matchId: selectedMatchId,
@@ -51,11 +53,10 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         homePenaltyScore: isKnockout ? homePenalty : undefined,
         awayPenaltyScore: isKnockout ? awayPenalty : undefined,
       });
-
       if (result.error) {
-        toast.error(result.error);
+        toast.error(te(result.error));
       } else {
-        toast.success("Match result saved and scores updated.");
+        toast.success(t("resultSaved"));
         setSelectedMatchId("");
         setHomeScore(0);
         setAwayScore(0);
@@ -69,7 +70,7 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="matchSelect">Select Match</Label>
+        <Label htmlFor="matchSelect">{t("selectMatch")}</Label>
         <NativeSelect
           id="matchSelect"
           value={selectedMatchId}
@@ -82,19 +83,19 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
             else setAwayScore(0);
           }}
         >
-          <option value="">Choose a match...</option>
-          <optgroup label="Needs Result">
+          <option value="">{t("chooseMatch")}</option>
+          <optgroup label={t("needsResult")}>
             {matches.filter((m) => !m.hasResult).map((m) => {
               const date = new Date(m.datetime).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
               return (
                 <option key={m.id} value={m.id} disabled={!m.hasTeams}>
                   {date} · #{m.matchNumber} ({m.stage}{m.group ? ` ${m.group}` : ""}) — {m.homeLabel} vs {m.awayLabel}
-                  {!m.hasTeams ? " [Teams not assigned]" : ""}
+                  {!m.hasTeams ? ` ${t("teamsNotAssigned")}` : ""}
                 </option>
               );
             })}
           </optgroup>
-          <optgroup label="✓ Completed">
+          <optgroup label={t("completed")}>
             {matches.filter((m) => m.hasResult).map((m) => {
               const date = new Date(m.datetime).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
               return (
@@ -111,59 +112,28 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         <>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>{selectedMatch.homeLabel} Score</Label>
-              <Input
-                type="number"
-                min={0}
-                value={homeScore}
-                onChange={(e) => setHomeScore(Math.max(0, parseInt(e.target.value) || 0))}
-              />
+              <Label>{t("score", { team: selectedMatch.homeLabel })}</Label>
+              <Input type="number" min={0} value={homeScore} onChange={(e) => setHomeScore(Math.max(0, parseInt(e.target.value) || 0))} />
             </div>
             <div className="space-y-1.5">
-              <Label>{selectedMatch.awayLabel} Score</Label>
-              <Input
-                type="number"
-                min={0}
-                value={awayScore}
-                onChange={(e) => setAwayScore(Math.max(0, parseInt(e.target.value) || 0))}
-              />
+              <Label>{t("score", { team: selectedMatch.awayLabel })}</Label>
+              <Input type="number" min={0} value={awayScore} onChange={(e) => setAwayScore(Math.max(0, parseInt(e.target.value) || 0))} />
             </div>
           </div>
-
           {isKnockout && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Penalty Score (optional)</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={homePenalty ?? ""}
-                  placeholder="—"
-                  onChange={(e) => setHomePenalty(e.target.value ? parseInt(e.target.value) || 0 : undefined)}
-                />
+                <Label>{t("penaltyScore")}</Label>
+                <Input type="number" min={0} value={homePenalty ?? ""} placeholder="—" onChange={(e) => setHomePenalty(e.target.value ? parseInt(e.target.value) || 0 : undefined)} />
               </div>
               <div className="space-y-1.5">
-                <Label>Penalty Score (optional)</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={awayPenalty ?? ""}
-                  placeholder="—"
-                  onChange={(e) => setAwayPenalty(e.target.value ? parseInt(e.target.value) || 0 : undefined)}
-                />
+                <Label>{t("penaltyScore")}</Label>
+                <Input type="number" min={0} value={awayPenalty ?? ""} placeholder="—" onChange={(e) => setAwayPenalty(e.target.value ? parseInt(e.target.value) || 0 : undefined)} />
               </div>
             </div>
           )}
-
           <Button onClick={handleSubmit} disabled={isPending}>
-            {isPending ? (
-              <>
-                <Loader2 className="mr-2 size-4 animate-spin" />
-                Saving…
-              </>
-            ) : (
-              "Save Result"
-            )}
+            {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("saving")}</>) : t("saveResult")}
           </Button>
         </>
       )}

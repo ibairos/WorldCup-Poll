@@ -1,12 +1,15 @@
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
-import { signOutAction } from "@/app/poll/auth-actions";
+import { signOutAction } from "@/app/[locale]/poll/auth-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
+import { LocaleSwitcher } from "@/components/locale-switcher";
 
 export async function PollHeader() {
   const session = await auth();
   const user = session?.user;
+  const t = await getTranslations("common");
 
   if (!user) {
     return null;
@@ -26,6 +29,7 @@ export async function PollHeader() {
       <div className="md:hidden" />
 
       <div className="ml-auto flex items-center gap-3">
+        <LocaleSwitcher />
         <div className="text-right">
           <p className="text-sm font-medium leading-none">{displayName}</p>
           {user.email && (
@@ -37,7 +41,7 @@ export async function PollHeader() {
           <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
         <form action={signOutAction}>
-          <Button type="submit" variant="ghost" size="icon-sm" aria-label="Sign out">
+          <Button type="submit" variant="ghost" size="icon-sm" aria-label={t("signOut")}>
             <LogOut className="size-4" />
           </Button>
         </form>

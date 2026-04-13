@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,11 +22,8 @@ interface ReviewStepProps {
 }
 
 function getWinner(
-  homeTeamId: string,
-  awayTeamId: string,
-  score: MatchScoreEntry,
-  knockoutAdvancers: Record<string, string>,
-  matchId: string
+  homeTeamId: string, awayTeamId: string, score: MatchScoreEntry,
+  knockoutAdvancers: Record<string, string>, matchId: string
 ): string | null {
   if (score.homeScore > score.awayScore) return homeTeamId;
   if (score.awayScore > score.homeScore) return awayTeamId;
@@ -33,20 +31,12 @@ function getWinner(
 }
 
 export function ReviewStep({
-  matches,
-  groupMatches,
-  knockoutMatches,
-  players,
-  matchScores,
-  knockoutAdvancers,
-  touchedMatches,
-  goldenBootPlayerId,
-  goldenBallPlayerId,
-  teamName,
-  getKnockoutTeamForMatch,
-  onSubmit,
-  isPending,
+  matches, groupMatches, knockoutMatches, players, matchScores, knockoutAdvancers,
+  touchedMatches, goldenBootPlayerId, goldenBallPlayerId, teamName,
+  getKnockoutTeamForMatch, onSubmit, isPending,
 }: ReviewStepProps) {
+  const t = useTranslations("wizard");
+
   const touchedSet = new Set(touchedMatches);
   const touchedGroupCount = groupMatches.filter((m) => touchedSet.has(m.id)).length;
   const touchedKnockoutCount = knockoutMatches.filter((m) => touchedSet.has(m.id)).length;
@@ -82,72 +72,66 @@ export function ReviewStep({
     <div className="space-y-4">
       {totalTouched < totalMatches && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-          <strong>Incomplete:</strong> {totalMatches - totalTouched} of {totalMatches} matches
-          still need scores. Fill in all match predictions before submitting.
+          <strong>{t("incomplete")}</strong> {t("incompleteDetail", { remaining: totalMatches - totalTouched, total: totalMatches })}
         </div>
       )}
 
       {knockoutDrawsMissingAdvancer.length > 0 && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
-          <strong>Penalty picks needed:</strong> {knockoutDrawsMissingAdvancer.length} knockout{" "}
-          {knockoutDrawsMissingAdvancer.length === 1 ? "match is" : "matches are"} drawn but no
-          penalty winner has been selected. Go back and pick who advances.
+          <strong>{t("penaltyPicksNeeded")}</strong>{" "}
+          {knockoutDrawsMissingAdvancer.length === 1
+            ? t("penaltyPicksDetailSingular", { count: knockoutDrawsMissingAdvancer.length })
+            : t("penaltyPicksDetailPlural", { count: knockoutDrawsMissingAdvancer.length })}
         </div>
       )}
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Prediction Summary</CardTitle>
+          <CardTitle className="text-sm">{t("predictionSummary")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span>Group stage matches</span>
+            <span>{t("groupStageMatches")}</span>
             <Badge variant={touchedGroupCount < groupMatches.length ? "outline" : "secondary"}>
-              {touchedGroupCount}/{groupMatches.length} filled
+              {touchedGroupCount}/{groupMatches.length}
             </Badge>
           </div>
           <div className="flex justify-between">
-            <span>Knockout matches</span>
+            <span>{t("knockoutMatches")}</span>
             <Badge variant={touchedKnockoutCount < knockoutMatches.length ? "outline" : "secondary"}>
-              {touchedKnockoutCount}/{knockoutMatches.length} filled
+              {touchedKnockoutCount}/{knockoutMatches.length}
             </Badge>
           </div>
           <div className="flex justify-between">
-            <span>Champion</span>
+            <span>{t("champion")}</span>
             <Badge>{champion}</Badge>
           </div>
           <div className="flex justify-between">
-            <span>Golden Boot</span>
+            <span>{t("goldenBootLabel")}</span>
             <Badge variant="secondary">
-              {goldenBootPlayer ? `${goldenBootPlayer.name} (${goldenBootPlayer.team.code})` : "Not selected"}
+              {goldenBootPlayer ? `${goldenBootPlayer.name} (${goldenBootPlayer.team.code})` : t("notSelected")}
             </Badge>
           </div>
           <div className="flex justify-between">
-            <span>Golden Ball</span>
+            <span>{t("goldenBallLabel")}</span>
             <Badge variant="secondary">
-              {goldenBallPlayer ? `${goldenBallPlayer.name} (${goldenBallPlayer.team.code})` : "Not selected"}
+              {goldenBallPlayer ? `${goldenBallPlayer.name} (${goldenBallPlayer.team.code})` : t("notSelected")}
             </Badge>
           </div>
         </CardContent>
       </Card>
 
-      <Button
-        onClick={onSubmit}
-        disabled={isPending || !canSubmit}
-        className="w-full"
-        size="lg"
-      >
+      <Button onClick={onSubmit} disabled={isPending || !canSubmit} className="w-full" size="lg">
         {isPending ? (
-          <>
-            <Loader2 className="mr-2 size-4 animate-spin" />
-            Submitting…
-          </>
+          <><Loader2 className="mr-2 size-4 animate-spin" />{t("submitting")}</>
         ) : totalTouched < totalMatches ? (
-          `Complete all matches to submit (${totalTouched}/${totalMatches})`
+          t("completeToSubmit", { count: totalTouched, total: totalMatches })
         ) : knockoutDrawsMissingAdvancer.length > 0 ? (
-          `Pick penalty winners for ${knockoutDrawsMissingAdvancer.length} drawn match${knockoutDrawsMissingAdvancer.length === 1 ? "" : "es"}`
+          knockoutDrawsMissingAdvancer.length === 1
+            ? t("pickPenaltyWinnersSingular", { count: knockoutDrawsMissingAdvancer.length })
+            : t("pickPenaltyWinnersPlural", { count: knockoutDrawsMissingAdvancer.length })
         ) : (
-          "Submit All Predictions"
+          t("submitAllPredictions")
         )}
       </Button>
     </div>

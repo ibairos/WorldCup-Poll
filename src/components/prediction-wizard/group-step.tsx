@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { GROUPS } from "@/lib/prediction-utils";
@@ -16,14 +17,10 @@ interface GroupStepProps {
 }
 
 export function GroupStep({
-  groupIndex,
-  groupMatches,
-  matchScores,
-  groupStandings,
-  touchedMatches,
-  teamName,
-  updateMatchScore,
+  groupIndex, groupMatches, matchScores, groupStandings, touchedMatches, teamName, updateMatchScore,
 }: GroupStepProps) {
+  const t = useTranslations("wizard");
+
   const groupLetter = GROUPS[groupIndex];
   const groupMatchList = groupMatches.filter((m) => m.group === groupLetter);
   const standings = groupStandings.get(groupLetter) ?? [];
@@ -47,7 +44,7 @@ export function GroupStep({
       {hasTouchedGroup && standings.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Group {groupLetter} Standings</CardTitle>
+            <CardTitle className="text-sm">{t("groupStandings", { letter: groupLetter })}</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -55,7 +52,7 @@ export function GroupStep({
                 <TableRow>
                   <TableHead className="w-8">#</TableHead>
                   <TableHead>Team</TableHead>
-                  <TableHead className="w-10 text-center">Pts</TableHead>
+                  <TableHead className="w-10 text-center">{t("pts")}</TableHead>
                   <TableHead className="w-10 text-center">GD</TableHead>
                   <TableHead className="w-10 text-center">GF</TableHead>
                 </TableRow>
@@ -78,11 +75,11 @@ export function GroupStep({
             <div className="mt-2 flex gap-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <span className="inline-block size-2 rounded-full bg-green-400" />
-                Qualified (Top 2)
+                {t("qualifiedTop2")}
               </span>
               <span className="flex items-center gap-1">
                 <span className="inline-block size-2 rounded-full bg-yellow-400" />
-                Potential 3rd (Best 8)
+                {t("potentialThird")}
               </span>
             </div>
           </CardContent>

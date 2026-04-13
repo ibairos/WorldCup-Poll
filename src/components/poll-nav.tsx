@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import {
   LayoutDashboard,
   Users,
@@ -16,18 +17,18 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 interface NavItem {
-  label: string;
+  labelKey: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   adminOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/poll", icon: LayoutDashboard },
-  { label: "Leagues", href: "/poll/leagues", icon: Users },
-  { label: "Matches", href: "/poll/matches", icon: Calendar },
-  { label: "Leaderboard", href: "/poll/leaderboard", icon: Trophy },
-  { label: "Admin", href: "/poll/admin", icon: Shield, adminOnly: true },
+  { labelKey: "dashboard", href: "/poll", icon: LayoutDashboard },
+  { labelKey: "leagues", href: "/poll/leagues", icon: Users },
+  { labelKey: "matches", href: "/poll/matches", icon: Calendar },
+  { labelKey: "leaderboard", href: "/poll/leaderboard", icon: Trophy },
+  { labelKey: "admin", href: "/poll/admin", icon: Shield, adminOnly: true },
 ];
 
 interface PollNavProps {
@@ -37,6 +38,8 @@ interface PollNavProps {
 export function PollNav({ isAdmin }: PollNavProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const t = useTranslations("nav");
+  const tc = useTranslations("common");
 
   const filteredItems = navItems.filter(
     (item) => !item.adminOnly || isAdmin
@@ -56,7 +59,7 @@ export function PollNav({ isAdmin }: PollNavProps) {
         size="icon"
         className="fixed top-4 left-4 z-50 md:hidden"
         onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+        aria-label={mobileOpen ? t("closeNavigation") : t("openNavigation")}
       >
         {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
       </Button>
@@ -76,7 +79,7 @@ export function PollNav({ isAdmin }: PollNavProps) {
       >
         <div className="flex h-14 items-center gap-2 border-b border-border px-4">
           <Trophy className="size-5 text-primary" />
-          <span className="text-sm font-bold tracking-tight">WC 2026 Poll</span>
+          <span className="text-sm font-bold tracking-tight">{tc("appName")}</span>
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 p-3">
@@ -96,7 +99,7 @@ export function PollNav({ isAdmin }: PollNavProps) {
                 )}
               >
                 <Icon className="size-4" />
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             );
           })}

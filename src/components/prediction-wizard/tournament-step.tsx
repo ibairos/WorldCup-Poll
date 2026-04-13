@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -17,11 +18,8 @@ interface TournamentStepProps {
 }
 
 function getWinner(
-  homeTeamId: string,
-  awayTeamId: string,
-  score: MatchScoreEntry,
-  knockoutAdvancers: Record<string, string>,
-  matchId: string
+  homeTeamId: string, awayTeamId: string, score: MatchScoreEntry,
+  knockoutAdvancers: Record<string, string>, matchId: string
 ): string | null {
   if (score.homeScore > score.awayScore) return homeTeamId;
   if (score.awayScore > score.homeScore) return awayTeamId;
@@ -29,16 +27,11 @@ function getWinner(
 }
 
 export function TournamentStep({
-  matches,
-  players,
-  matchScores,
-  knockoutAdvancers,
-  goldenBootPlayerId,
-  goldenBallPlayerId,
-  teamName,
-  getKnockoutTeamForMatch,
-  setPlayerPick,
+  matches, players, matchScores, knockoutAdvancers,
+  goldenBootPlayerId, goldenBallPlayerId, teamName, getKnockoutTeamForMatch, setPlayerPick,
 }: TournamentStepProps) {
+  const t = useTranslations("wizard");
+
   const finalMatch = matches.find((m) => m.stage === "FINAL");
   let champion = "TBD";
   if (finalMatch) {
@@ -54,7 +47,7 @@ export function TournamentStep({
     <div className="space-y-6">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Champion (auto-derived from Final)</CardTitle>
+          <CardTitle className="text-sm">{t("championAuto")}</CardTitle>
         </CardHeader>
         <CardContent>
           <Badge variant="default" className="text-base">{champion}</Badge>
@@ -63,22 +56,17 @@ export function TournamentStep({
 
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <Label>Golden Boot (Top Scorer)</Label>
+          <Label>{t("goldenBoot")}</Label>
           <PlayerCombobox
-            players={players}
-            value={goldenBootPlayerId}
+            players={players} value={goldenBootPlayerId}
             onSelect={(id) => setPlayerPick("goldenBootPlayerId", id)}
-            placeholder="Search for a player..."
           />
         </div>
-
         <div className="space-y-1.5">
-          <Label>Golden Ball (Best Player)</Label>
+          <Label>{t("goldenBall")}</Label>
           <PlayerCombobox
-            players={players}
-            value={goldenBallPlayerId}
+            players={players} value={goldenBallPlayerId}
             onSelect={(id) => setPlayerPick("goldenBallPlayerId", id)}
-            placeholder="Search for a player..."
           />
         </div>
       </div>

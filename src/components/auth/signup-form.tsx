@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { signupSchema } from "@/lib/validation/auth";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -20,12 +21,14 @@ const initialState = { error: null as string | null };
 
 export default function SignupForm({ action }: SignupFormProps) {
   const [state, formAction] = useActionState(action, initialState);
+  const t = useTranslations("auth");
+  const te = useTranslations("errors");
 
   useEffect(() => {
     if (state.error) {
-      toast.error(state.error);
+      toast.error(te(state.error));
     }
-  }, [state.error]);
+  }, [state.error, te]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const formData = new FormData(event.currentTarget);
@@ -37,8 +40,7 @@ export default function SignupForm({ action }: SignupFormProps) {
     });
     if (!parsed.success) {
       event.preventDefault();
-      const firstError = parsed.error.issues[0]?.message ?? "Please enter valid sign up details.";
-      toast.error(firstError);
+      toast.error(t("signupValidationError"));
     }
   };
 
@@ -49,7 +51,7 @@ export default function SignupForm({ action }: SignupFormProps) {
       className="flex w-full flex-col gap-4"
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="name">Name</Label>
+        <Label htmlFor="name">{t("name")}</Label>
         <Input
           id="name"
           name="name"
@@ -60,7 +62,7 @@ export default function SignupForm({ action }: SignupFormProps) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t("email")}</Label>
         <Input
           id="email"
           name="email"
@@ -71,7 +73,7 @@ export default function SignupForm({ action }: SignupFormProps) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">{t("password")}</Label>
         <PasswordInput
           id="password"
           name="password"
@@ -82,7 +84,7 @@ export default function SignupForm({ action }: SignupFormProps) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="confirmPassword">Confirm Password</Label>
+        <Label htmlFor="confirmPassword">{t("confirmPassword")}</Label>
         <PasswordInput
           id="confirmPassword"
           name="confirmPassword"
@@ -93,7 +95,7 @@ export default function SignupForm({ action }: SignupFormProps) {
         />
       </div>
       <Button type="submit" size="lg" className="h-11 w-full">
-        Create Account
+        {t("createAccountButton")}
       </Button>
       <Button
         type="button"
@@ -102,7 +104,7 @@ export default function SignupForm({ action }: SignupFormProps) {
         className="h-11 w-full"
         onClick={() => signIn("google", { redirectTo: "/poll" })}
       >
-        Continue with Google
+        {t("continueWithGoogle")}
       </Button>
     </form>
   );

@@ -3,7 +3,8 @@
 import { useActionState, useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
-import { joinLeagueAction } from "@/app/poll/leagues/actions";
+import { useTranslations } from "next-intl";
+import { joinLeagueAction } from "@/app/[locale]/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -20,19 +21,21 @@ export function JoinLeagueForm({ leagueId, leagueName }: JoinLeagueFormProps) {
     success: false,
   });
   const formRef = useRef<HTMLFormElement>(null);
+  const t = useTranslations("leagues");
+  const te = useTranslations("errors");
 
   useEffect(() => {
     if (state?.success) {
-      toast.success(`Joined ${leagueName}!`);
+      toast.success(t("joinedSuccess", { league: leagueName }));
       formRef.current?.reset();
     }
-  }, [state?.success, leagueName]);
+  }, [state?.success, leagueName, t]);
 
   if (state?.success) {
     return (
       <div className="flex items-center gap-2 py-2 text-sm text-green-700 dark:text-green-400">
         <Check className="size-4" />
-        <span>Joined successfully! Refreshing…</span>
+        <span>{t("joinedSuccessMessage")}</span>
       </div>
     );
   }
@@ -41,31 +44,31 @@ export function JoinLeagueForm({ leagueId, leagueName }: JoinLeagueFormProps) {
     <form ref={formRef} action={formAction} className="space-y-3">
       <input type="hidden" name="leagueId" value={leagueId} />
       <div className="space-y-1.5">
-        <Label htmlFor={`displayName-${leagueId}`}>Display Name</Label>
+        <Label htmlFor={`displayName-${leagueId}`}>{t("displayName")}</Label>
         <Input
           id={`displayName-${leagueId}`}
           name="displayName"
-          placeholder="Your name in this league"
+          placeholder={t("displayNamePlaceholder")}
           required
           minLength={2}
           maxLength={30}
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={`password-${leagueId}`}>League Password</Label>
+        <Label htmlFor={`password-${leagueId}`}>{t("leaguePassword")}</Label>
         <PasswordInput
           id={`password-${leagueId}`}
           name="password"
-          placeholder={`Password for ${leagueName}`}
+          placeholder={t("leaguePasswordPlaceholder", { league: leagueName })}
           required
           minLength={8}
         />
       </div>
       {state?.error && (
-        <p className="text-sm text-destructive">{state.error}</p>
+        <p className="text-sm text-destructive">{te(state.error)}</p>
       )}
       <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Joining…" : "Join League"}
+        {pending ? t("joining") : t("joinLeagueButton")}
       </Button>
     </form>
   );

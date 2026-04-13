@@ -2,9 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useActionState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { leaveLeagueAction } from "@/app/poll/leagues/actions";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { leaveLeagueAction } from "@/app/[locale]/poll/leagues/actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,39 +27,42 @@ export function LeaveLeagueButton({ leagueId, leagueName }: LeaveLeagueButtonPro
   const [open, setOpen] = useState(false);
   const hasRedirected = useRef(false);
   const [state, formAction, pending] = useActionState(leaveLeagueAction, { error: null });
+  const t = useTranslations("leagues");
+  const te = useTranslations("errors");
+  const tc = useTranslations("common");
 
   useEffect(() => {
     if (state && !state.error && !pending && !hasRedirected.current) {
       hasRedirected.current = true;
-      toast.success(`Left ${leagueName ?? "the league"}.`);
+      toast.success(t("leftSuccess", { league: leagueName ?? "" }));
       router.push("/poll/leagues");
     }
-  }, [state, pending, leagueName, router]);
+  }, [state, pending, leagueName, router, t]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        Leave League
+        {t("leaveLeague")}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Leave league?</DialogTitle>
+          <DialogTitle>{t("leaveLeagueTitle")}</DialogTitle>
           <DialogDescription>
-            Are you sure you want to leave {leagueName ?? "this league"}?{" "}
-            <strong className="text-destructive">All your predictions for this league will be permanently deleted.</strong>
+            {t("leaveLeagueDescription", { league: leagueName ?? "" })}{" "}
+            <strong className="text-destructive">{t("leaveLeagueWarning")}</strong>
           </DialogDescription>
         </DialogHeader>
         {state?.error && (
-          <p className="text-sm text-destructive">{state.error}</p>
+          <p className="text-sm text-destructive">{te(state.error)}</p>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {tc("cancel")}
           </Button>
           <form action={formAction}>
             <input type="hidden" name="leagueId" value={leagueId} />
             <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Leaving…" : "Leave League"}
+              {pending ? t("leaving") : t("leaveLeague")}
             </Button>
           </form>
         </DialogFooter>
