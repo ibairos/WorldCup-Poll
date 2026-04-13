@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { teamDisplayName } from "@/lib/team-display";
 import type { PlayerData } from "./types";
 
 interface PlayerComboboxProps {
@@ -21,14 +22,14 @@ export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps
 
   const selectedPlayer = players.find((p) => p.id === value);
 
-  const teamGroups = new Map<string, PlayerData[]>();
+  const teamGroups = new Map<string, { name: string; code: string; players: PlayerData[] }>();
   for (const p of players) {
     const key = p.team.code;
-    if (!teamGroups.has(key)) teamGroups.set(key, []);
-    teamGroups.get(key)!.push(p);
+    if (!teamGroups.has(key)) teamGroups.set(key, { name: p.team.name, code: p.team.code, players: [] });
+    teamGroups.get(key)!.players.push(p);
   }
 
-  const sortedTeams = Array.from(teamGroups.entries()).sort(([a], [b]) => a.localeCompare(b));
+  const sortedTeams = Array.from(teamGroups.values()).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -38,7 +39,7 @@ export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps
         }
       >
         {selectedPlayer
-          ? `${selectedPlayer.name} (${selectedPlayer.team.code})`
+          ? `${selectedPlayer.name} (${teamDisplayName(selectedPlayer.team.name, selectedPlayer.team.code)})`
           : t("searchPlayer")}
         <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
       </PopoverTrigger>
@@ -47,12 +48,12 @@ export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps
           <CommandInput placeholder={t("searchPlayerOrTeam")} />
           <CommandList>
             <CommandEmpty>{t("noPlayerFound")}</CommandEmpty>
-            {sortedTeams.map(([teamCode, teamPlayers]) => (
-              <CommandGroup key={teamCode} heading={teamCode}>
-                {teamPlayers.map((player) => (
+            {sortedTeams.map((teamGroup) => (
+              <CommandGroup key={teamGroup.code} heading={teamDisplayName(teamGroup.name, teamGroup.code)}>
+                {teamGroup.players.map((player) => (
                   <CommandItem
                     key={player.id}
-                    value={`${player.name} ${player.team.code}`}
+                    value={`${player.name} ${player.team.name} ${player.team.code}`}
                     onSelect={() => { onSelect(player.id === value ? "" : player.id); setOpen(false); }}
                     data-checked={value === player.id}
                   >

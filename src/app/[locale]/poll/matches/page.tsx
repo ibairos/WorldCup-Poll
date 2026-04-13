@@ -7,6 +7,7 @@ import { getCompetitionAction, getMatchesAction, getTeamsAction } from "@/app/[l
 import { GROUPS, KNOCKOUT_STAGES } from "@/lib/constants";
 import { computeGroupStandingsFromScores } from "@/lib/prediction-utils";
 import type { MatchScore } from "@/lib/prediction-utils";
+import { teamDisplayName } from "@/lib/team-display";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export default async function MatchesPage() {
   function teamLabel(teamId: string | null, placeholder?: string | null): string {
     if (teamId) {
       const team = teamMap.get(teamId);
-      return team ? `${team.code}` : tc("tbd");
+      return team ? teamDisplayName(team.name, team.code) : tc("tbd");
     }
     return placeholder ?? tc("tbd");
   }

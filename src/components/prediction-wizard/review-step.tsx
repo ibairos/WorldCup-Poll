@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { teamDisplayName } from "@/lib/team-display";
 import type { MatchData, PlayerData, MatchScoreEntry } from "./types";
 
 interface ReviewStepProps {
@@ -109,13 +110,13 @@ export function ReviewStep({
           <div className="flex justify-between">
             <span>{t("goldenBootLabel")}</span>
             <Badge variant="secondary">
-              {goldenBootPlayer ? `${goldenBootPlayer.name} (${goldenBootPlayer.team.code})` : t("notSelected")}
+              {goldenBootPlayer ? `${goldenBootPlayer.name} (${teamDisplayName(goldenBootPlayer.team.name, goldenBootPlayer.team.code)})` : t("notSelected")}
             </Badge>
           </div>
           <div className="flex justify-between">
             <span>{t("goldenBallLabel")}</span>
             <Badge variant="secondary">
-              {goldenBallPlayer ? `${goldenBallPlayer.name} (${goldenBallPlayer.team.code})` : t("notSelected")}
+              {goldenBallPlayer ? `${goldenBallPlayer.name} (${teamDisplayName(goldenBallPlayer.team.name, goldenBallPlayer.team.code)})` : t("notSelected")}
             </Badge>
           </div>
         </CardContent>

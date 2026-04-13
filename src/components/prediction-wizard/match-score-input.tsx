@@ -25,7 +25,7 @@ export function MatchScoreInput({
 
   return (
     <div className="flex items-center gap-2">
-      <span className="w-20 truncate text-right text-sm font-medium" title={homeLabel}>
+      <span className="min-w-[5rem] flex-1 truncate text-right text-sm font-medium" title={homeLabel}>
         {homeLabel}
       </span>
       <Input
@@ -69,7 +69,7 @@ export function MatchScoreInput({
         className="w-14 text-center"
         disabled={disabled}
       />
-      <span className="w-20 truncate text-sm font-medium" title={awayLabel}>
+      <span className="min-w-[5rem] flex-1 truncate text-sm font-medium" title={awayLabel}>
         {awayLabel}
       </span>
     </div>

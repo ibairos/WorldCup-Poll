@@ -17,11 +17,12 @@ type GoalType = "NORMAL" | "OWN_GOAL" | "PENALTY" | "PENALTY_SHOOTOUT";
 interface MatchOption {
   id: string; matchNumber: number; stage: string;
   homeTeamCode: string | null; awayTeamCode: string | null;
+  homeTeamLabel: string | null; awayTeamLabel: string | null;
   homeScore: number | null; awayScore: number | null;
 }
 
 interface PlayerOption {
-  id: string; name: string; number: number; teamId: string; teamCode: string;
+  id: string; name: string; number: number; teamId: string; teamCode: string; teamLabel: string;
 }
 
 interface GoalEntry {
@@ -105,7 +106,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
           <option value="">{t("selectCompletedMatch")}</option>
           {completedMatches.map((m) => (
             <option key={m.id} value={m.id}>
-              #{m.matchNumber} — {m.homeTeamCode ?? "TBD"} {m.homeScore}–{m.awayScore} {m.awayTeamCode ?? "TBD"} ({m.stage})
+              #{m.matchNumber} — {m.homeTeamLabel ?? "TBD"} {m.homeScore}–{m.awayScore} {m.awayTeamLabel ?? "TBD"} ({m.stage})
             </option>
           ))}
         </NativeSelect>
@@ -120,7 +121,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
                 <Label htmlFor="player-select">{t("player")}</Label>
                 <NativeSelect id="player-select" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}>
                   <option value="">{t("selectPlayer")}</option>
-                  {eligiblePlayers.map((p) => (<option key={p.id} value={p.id}>{p.teamCode} — #{p.number} {p.name}</option>))}
+                  {eligiblePlayers.map((p) => (<option key={p.id} value={p.id}>{p.teamLabel} — #{p.number} {p.name}</option>))}
                 </NativeSelect>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -155,7 +156,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
                     <div key={goal.id} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-muted-foreground">{goal.minute}&apos;</span>
-                        <span className="font-medium">{goal.player.team.code} #{goal.player.number} {goal.player.name}</span>
+                        <span className="font-medium">#{goal.player.number} {goal.player.name}</span>
                         <Badge variant="secondary">{tg(goal.type as GoalType)}</Badge>
                       </div>
                       <Button variant="ghost" size="icon-xs" onClick={() => handleDeleteGoal(goal.id)} disabled={isPending}>

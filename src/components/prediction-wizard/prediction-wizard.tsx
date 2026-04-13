@@ -16,6 +16,7 @@ import { GroupStep } from "./group-step";
 import { KnockoutStep } from "./knockout-step";
 import { TournamentStep } from "./tournament-step";
 import { ReviewStep } from "./review-step";
+import { teamDisplayName } from "@/lib/team-display";
 import type { MatchData, TeamData, PlayerData, InitialPrediction, MatchScoreEntry } from "./types";
 import { TOTAL_STEPS, THIRD_PLACE_AND_FINAL, STEP_LABEL_KEYS } from "./types";
 
@@ -105,7 +106,9 @@ export function PredictionWizard({
   const teamName = useCallback(
     (teamId: string | null): string => {
       if (!teamId) return tc("tbd");
-      return teamMap.get(teamId)?.code ?? tc("tbd");
+      const team = teamMap.get(teamId);
+      if (!team) return tc("tbd");
+      return teamDisplayName(team.name, team.code);
     },
     [teamMap, tc]
   );

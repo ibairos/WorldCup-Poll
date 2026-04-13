@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { getMatchesAction, getPlayersAction, getCompetitionAction } from "@/app/[locale]/poll/actions";
+import { teamDisplayName } from "@/lib/team-display";
 import { EnterGoalsForm } from "@/components/admin/enter-goals-form";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,8 @@ export default async function GoalsPage() {
     stage: m.stage,
     homeTeamCode: m.homeTeam?.code ?? null,
     awayTeamCode: m.awayTeam?.code ?? null,
+    homeTeamLabel: m.homeTeam ? teamDisplayName(m.homeTeam.name, m.homeTeam.code) : null,
+    awayTeamLabel: m.awayTeam ? teamDisplayName(m.awayTeam.name, m.awayTeam.code) : null,
     homeScore: m.homeScore,
     awayScore: m.awayScore,
   }));
@@ -30,6 +33,7 @@ export default async function GoalsPage() {
     number: p.number,
     teamId: p.teamId,
     teamCode: p.team.code,
+    teamLabel: teamDisplayName(p.team.name, p.team.code),
   }));
 
   return (

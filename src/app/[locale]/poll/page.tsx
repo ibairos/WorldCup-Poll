@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { getCompetitionAction, getMyLeaguesAction, getTodayMatchesAction } from "@/app/[locale]/poll/actions";
 import { getLeaderboardAction } from "@/app/[locale]/poll/leaderboard/actions";
 import { isCompetitionLocked } from "@/lib/action-utils";
+import { teamDisplayName } from "@/lib/team-display";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +76,7 @@ export default async function PollDashboardPage() {
                 {todayMatches.slice(0, 4).map((match) => (
                   <div key={match.id} className="flex items-center justify-between text-sm">
                     <span className="font-medium">
-                      {match.homeTeam?.code ?? match.placeholderHome ?? tc("tbd")}
+                      {match.homeTeam ? teamDisplayName(match.homeTeam.name, match.homeTeam.code) : (match.placeholderHome ?? tc("tbd"))}
                     </span>
                     <span className="text-muted-foreground">
                       {match.homeScore !== null && match.awayScore !== null
@@ -83,7 +84,7 @@ export default async function PollDashboardPage() {
                         : tc("vs")}
                     </span>
                     <span className="font-medium">
-                      {match.awayTeam?.code ?? match.placeholderAway ?? tc("tbd")}
+                      {match.awayTeam ? teamDisplayName(match.awayTeam.name, match.awayTeam.code) : (match.placeholderAway ?? tc("tbd"))}
                     </span>
                   </div>
                 ))}

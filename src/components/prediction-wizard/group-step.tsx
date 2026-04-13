@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { GROUPS } from "@/lib/prediction-utils";
 import type { TeamGroupStats } from "@/lib/prediction-utils";
+import { teamDisplayName } from "@/lib/team-display";
 import { MatchScoreInput } from "./match-score-input";
 import type { MatchData, MatchScoreEntry } from "./types";
 
@@ -32,8 +33,8 @@ export function GroupStep({
         {groupMatchList.map((match) => (
           <MatchScoreInput
             key={match.id}
-            homeLabel={match.homeTeam?.code ?? "TBD"}
-            awayLabel={match.awayTeam?.code ?? "TBD"}
+            homeLabel={match.homeTeam ? teamDisplayName(match.homeTeam.name, match.homeTeam.code) : "TBD"}
+            awayLabel={match.awayTeam ? teamDisplayName(match.awayTeam.name, match.awayTeam.code) : "TBD"}
             homeScore={matchScores[match.id]?.homeScore}
             awayScore={matchScores[match.id]?.awayScore}
             onChange={(h, a) => updateMatchScore(match.id, h, a)}

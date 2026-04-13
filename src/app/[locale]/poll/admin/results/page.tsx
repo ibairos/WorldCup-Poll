@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCompetitionAction, getMatchesAction } from "@/app/[locale]/poll/actions";
+import { teamDisplayName } from "@/lib/team-display";
 import { EnterResultForm } from "@/components/admin/enter-result-form";
 
 export const dynamic = "force-dynamic";
@@ -18,8 +19,8 @@ export default async function AdminResultsPage() {
       stage: m.stage,
       group: m.group,
       datetime: m.datetime.toISOString(),
-      homeLabel: m.homeTeam?.code ?? m.placeholderHome ?? "TBD",
-      awayLabel: m.awayTeam?.code ?? m.placeholderAway ?? "TBD",
+      homeLabel: m.homeTeam ? teamDisplayName(m.homeTeam.name, m.homeTeam.code) : (m.placeholderHome ?? "TBD"),
+      awayLabel: m.awayTeam ? teamDisplayName(m.awayTeam.name, m.awayTeam.code) : (m.placeholderAway ?? "TBD"),
       homeScore: m.homeScore,
       awayScore: m.awayScore,
       hasTeams: m.stage === "GROUP" || (!!m.homeTeamId && !!m.awayTeamId),

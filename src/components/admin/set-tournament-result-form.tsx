@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { setTournamentResultAction } from "@/app/[locale]/poll/admin/actions";
+import { teamDisplayName } from "@/lib/team-display";
 
 interface Team { id: string; name: string; code: string; group: string; }
 interface Player { id: string; name: string; position: string; number: number; teamId: string; team: { name: string; code: string }; }
@@ -82,7 +83,7 @@ function ResultSection({
                 <option value="">{t("chooseTeam")}</option>
                 {Object.entries(groupedTeams).sort(([a], [b]) => a.localeCompare(b)).map(([group, groupTeams]) => (
                   <optgroup key={group} label={`Group ${group}`}>
-                    {groupTeams.map((team) => (<option key={team.id} value={team.id}>{team.name} ({team.code})</option>))}
+                    {groupTeams.map((team) => (<option key={team.id} value={team.id}>{teamDisplayName(team.name, team.code)}</option>))}
                   </optgroup>
                 ))}
               </NativeSelect>
@@ -90,7 +91,7 @@ function ResultSection({
               <NativeSelect id={`select-${type}`} value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
                 <option value="">{t("choosePlayer")}</option>
                 {Object.entries(groupedPlayers).sort(([a], [b]) => a.localeCompare(b)).map(([teamName, teamPlayers]) => (
-                  <optgroup key={teamName} label={teamName}>
+                  <optgroup key={teamName} label={teamPlayers[0] ? teamDisplayName(teamName, teamPlayers[0].team.code) : teamName}>
                     {teamPlayers.map((player) => (<option key={player.id} value={player.id}>{player.name} (#{player.number})</option>))}
                   </optgroup>
                 ))}
