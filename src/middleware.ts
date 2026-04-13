@@ -1,20 +1,21 @@
-import { NextResponse, type NextRequest } from "next/server";
+import createMiddleware from "next-intl/middleware";
+import { type NextRequest } from "next/server";
+import { routing } from "@/i18n/routing";
+
+const intlMiddleware = createMiddleware(routing);
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Paths that are only for non-authenticated users
-  // Note: pathname includes the basePath in middleware when deployed
+  const response = intlMiddleware(req);
+
   if (pathname.includes("/login") || pathname.includes("/signup")) {
-    // Prevent browser caching of login/signup pages so "Back" button forces a reload/check
-    const response = NextResponse.next();
     response.headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
-    return response;
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
-  matcher: ["/poll/:path*", "/login", "/signup"],
+  matcher: ["/", "/(es|en|eu)/:path*"],
 };
