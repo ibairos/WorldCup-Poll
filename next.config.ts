@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   skipProxyUrlNormalize: true,
   skipTrailingSlashRedirect: true,
   images: {
