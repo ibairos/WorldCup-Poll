@@ -65,7 +65,10 @@ export function computeGroupStandingsFromScores(
   return result;
 }
 
-export function deriveR32Teams(standings: Map<string, TeamGroupStats[]>): string[] {
+export function deriveR32Teams(
+  standings: Map<string, TeamGroupStats[]>,
+  thirdPlaceSlotCount?: number
+): string[] {
   const r32Teams: string[] = [];
   const thirdPlacedTeams: TeamGroupStats[] = [];
 
@@ -80,8 +83,9 @@ export function deriveR32Teams(standings: Map<string, TeamGroupStats[]>): string
   }
 
   thirdPlacedTeams.sort(sortByStandingCriteria);
-  const best8 = thirdPlacedTeams.slice(0, 8);
-  for (const team of best8) {
+  const qualifyCount = thirdPlaceSlotCount ?? thirdPlacedTeams.length;
+  const bestThirds = thirdPlacedTeams.slice(0, qualifyCount);
+  for (const team of bestThirds) {
     r32Teams.push(team.teamId);
   }
 
@@ -93,7 +97,8 @@ interface ThirdPlaceTeamWithGroup extends TeamGroupStats {
 }
 
 function getQualifyingThirdPlaceGroups(
-  standings: Map<string, TeamGroupStats[]>
+  standings: Map<string, TeamGroupStats[]>,
+  slotCount: number
 ): ThirdPlaceTeamWithGroup[] {
   const thirdPlaced: ThirdPlaceTeamWithGroup[] = [];
 
@@ -104,7 +109,7 @@ function getQualifyingThirdPlaceGroups(
   }
 
   thirdPlaced.sort(sortByStandingCriteria);
-  return thirdPlaced.slice(0, 8);
+  return thirdPlaced.slice(0, slotCount);
 }
 
 function parseThirdPlaceSlotGroups(placeholder: string): string[] {
@@ -162,14 +167,6 @@ export function buildR32PlaceholderMapping(
     }
   }
 
-  const qualifyingThirdPlace = getQualifyingThirdPlaceGroups(standings);
-  const qualifyingGroups = qualifyingThirdPlace.map((t) => t.group);
-
-  const thirdPlaceGroupMap = new Map<string, string>();
-  for (const t of qualifyingThirdPlace) {
-    thirdPlaceGroupMap.set(t.group, t.teamId);
-  }
-
   const thirdPlaceSlots: { placeholder: string; acceptedGroups: string[] }[] = [];
   const seenPlaceholders = new Set<string>();
 
@@ -185,9 +182,17 @@ export function buildR32PlaceholderMapping(
     }
   }
 
+  const qualifyingThirdPlace = getQualifyingThirdPlaceGroups(standings, thirdPlaceSlots.length);
+  const qualifyingGroups = qualifyingThirdPlace.map((t) => t.group);
+
+  const thirdPlaceGroupMap = new Map<string, string>();
+  for (const t of qualifyingThirdPlace) {
+    thirdPlaceGroupMap.set(t.group, t.teamId);
+  }
+
   const slotAssignment = assignThirdPlaceToSlots(qualifyingGroups, thirdPlaceSlots);
 
-  if (slotAssignment.size < thirdPlaceSlots.length && qualifyingGroups.length === 8) {
+  if (slotAssignment.size < thirdPlaceSlots.length && qualifyingGroups.length === thirdPlaceSlots.length) {
     console.warn(
       `Third-place slot assignment incomplete: ${slotAssignment.size}/${thirdPlaceSlots.length} slots filled.`,
       `Qualifying groups: ${qualifyingGroups.join(", ")}`
