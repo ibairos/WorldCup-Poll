@@ -1,11 +1,15 @@
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Separator } from "@/components/ui/separator";
 import { GROUPS } from "@/lib/prediction-utils";
 import type { TeamGroupStats } from "@/lib/prediction-utils";
 import { teamDisplayName } from "@/lib/team-display";
 import { MatchScoreInput } from "./match-score-input";
 import type { MatchData, MatchScoreEntry } from "./types";
+
+const MATCHES_PER_DAY = 2;
 
 interface GroupStepProps {
   groupIndex: number;
@@ -24,22 +28,44 @@ export function GroupStep({
   const tTeams = useTranslations("teams");
 
   const groupLetter = GROUPS[groupIndex];
-  const groupMatchList = groupMatches.filter((m) => m.group === groupLetter);
+  const groupMatchList = useMemo(
+    () => groupMatches.filter((m) => m.group === groupLetter).sort((a, b) => a.matchNumber - b.matchNumber),
+    [groupMatches, groupLetter]
+  );
   const standings = groupStandings.get(groupLetter) ?? [];
   const hasTouchedGroup = groupMatchList.some((m) => touchedMatches.includes(m.id));
 
+  const matchDays = useMemo(() => {
+    const days: MatchData[][] = [];
+    for (let i = 0; i < groupMatchList.length; i += MATCHES_PER_DAY) {
+      days.push(groupMatchList.slice(i, i + MATCHES_PER_DAY));
+    }
+    return days;
+  }, [groupMatchList]);
+
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        {groupMatchList.map((match) => (
-          <MatchScoreInput
-            key={match.id}
-            homeLabel={match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : "TBD"}
-            awayLabel={match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : "TBD"}
-            homeScore={matchScores[match.id]?.homeScore}
-            awayScore={matchScores[match.id]?.awayScore}
-            onChange={(h, a) => updateMatchScore(match.id, h, a)}
-          />
+      <div className="space-y-5">
+        {matchDays.map((dayMatches, dayIndex) => (
+          <div key={dayIndex} className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Separator className="flex-1" />
+              <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t("matchDay", { number: dayIndex + 1 })}
+              </span>
+              <Separator className="flex-1" />
+            </div>
+            {dayMatches.map((match) => (
+              <MatchScoreInput
+                key={match.id}
+                homeLabel={match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : "TBD"}
+                awayLabel={match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : "TBD"}
+                homeScore={matchScores[match.id]?.homeScore}
+                awayScore={matchScores[match.id]?.awayScore}
+                onChange={(h, a) => updateMatchScore(match.id, h, a)}
+              />
+            ))}
+          </div>
         ))}
       </div>
 

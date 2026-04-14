@@ -140,6 +140,7 @@
   "wizard": {
     "step": "Paso {current}/{total}: {label}",
     "autoSaved": "Tu progreso se guarda automáticamente en tu navegador.",
+    "matchDay": "Jornada {number}",
     "groupStandings": "Clasificación Grupo {letter}",
     "pts": "Pts",
     "qualifiedTop2": "Clasificados (Top 2)",

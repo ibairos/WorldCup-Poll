@@ -1,4 +1,4 @@
-h{
+{
   "common": {
     "appName": "WC 2026 Poll",
     "signOut": "Sign out",
@@ -140,6 +140,7 @@ h{
   "wizard": {
     "step": "Step {current}/{total}: {label}",
     "autoSaved": "Your progress is auto-saved locally in your browser.",
+    "matchDay": "Match Day {number}",
     "groupStandings": "Group {letter} Standings",
     "pts": "Pts",
     "qualifiedTop2": "Qualified (Top 2)",

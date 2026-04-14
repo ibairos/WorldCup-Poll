@@ -140,6 +140,7 @@
   "wizard": {
     "step": "{current}/{total} pausoa: {label}",
     "autoSaved": "Zure aurrerapena automatikoki gordetzen da nabigatzailean.",
+    "matchDay": "{number}. jardunaldia",
     "groupStandings": "{letter} Taldearen Sailkapena",
     "pts": "Ptu",
     "qualifiedTop2": "Sailkatuta (Top 2)",
