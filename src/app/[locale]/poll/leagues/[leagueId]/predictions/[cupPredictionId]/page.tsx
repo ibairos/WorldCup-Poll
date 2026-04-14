@@ -24,14 +24,40 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
   const tt = await getTranslations("tournaments");
   const tc = await getTranslations("common");
   const tTeams = await getTranslations("teams");
+  const tMatches = await getTranslations("matches");
 
   const result = await viewCupPredictionAction(cupPredictionId, leagueId);
+
+  if (result.error === "PREDICTIONS_NOT_LOCKED_YET") {
+    const te = await getTranslations("errors");
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-16">
+        <h1 className="text-xl font-bold">{te("PREDICTIONS_NOT_LOCKED_YET")}</h1>
+        <Link href={`/poll/leagues/${leagueId}`} className={cn(buttonVariants())}>
+          {tc("previous")}
+        </Link>
+      </div>
+    );
+  }
+
+  if (result.error === "MUST_BE_MEMBER") {
+    const te = await getTranslations("errors");
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-16">
+        <h1 className="text-xl font-bold">{te("MUST_BE_MEMBER")}</h1>
+        <Link href="/poll/leagues" className={cn(buttonVariants())}>
+          {t("browseLeagues")}
+        </Link>
+      </div>
+    );
+  }
+
   if (result.error || !result.data) { notFound(); }
 
   const prediction = result.data;
   const groupMatchPredictions = prediction.matchPredictions.filter((mp) => mp.match.stage === "GROUP");
   const knockoutMatchPredictions = prediction.matchPredictions.filter((mp) => mp.match.stage !== "GROUP");
-  const groups = [...new Set(groupMatchPredictions.map((mp) => mp.match.group).filter(Boolean))].sort();
+  const groups = [...new Set(groupMatchPredictions.map((mp) => mp.match.group).filter((g): g is string => g !== null))].sort();
 
   return (
     <div className="flex flex-col gap-6">
@@ -107,7 +133,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
               {prediction.groupPositionPredictions.map((gp) => (
                 <div key={gp.group}>
                   <div className="mb-1 flex items-center justify-between">
-                    <p className="text-xs font-semibold text-muted-foreground">Group {gp.group}</p>
+                    <p className="text-xs font-semibold text-muted-foreground">{tMatches("group", { letter: gp.group })}</p>
                     {gp.pointsEarned > 0 && <Badge className="text-xs">{gp.pointsEarned}pts</Badge>}
                   </div>
                   <div className="space-y-1 text-sm">
@@ -137,7 +163,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                 const gMatches = groupMatchPredictions.filter((mp) => mp.match.group === group);
                 return (
                   <div key={group}>
-                    <p className="mb-1 text-xs font-semibold text-muted-foreground">Group {group}</p>
+                    <p className="mb-1 text-xs font-semibold text-muted-foreground">{tMatches("group", { letter: group })}</p>
                     <div className="space-y-1">
                       {gMatches.map((mp) => (
                         <div key={mp.id} className="flex items-center justify-between text-xs">
