@@ -77,7 +77,7 @@ export function KnockoutStep({
             {isDraw && homeTeamId && awayTeamId && (
               <div className="flex flex-col items-center gap-1.5">
                 <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">
-                  {t("drawWhoAdvances")}
+                  {t("drawWhoAdvancesET")}
                 </Badge>
                 <div className="flex gap-2">
                   <Button type="button" size="sm" variant={currentAdvancer === homeTeamId ? "default" : "outline"}

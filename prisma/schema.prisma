@@ -283,6 +283,7 @@ model Team {
   predictedHomePredictions    MatchPrediction[]         @relation("PredictedHomeTeam")
   predictedAwayPredictions    MatchPrediction[]         @relation("PredictedAwayTeam")
   tournamentTeamPredictions   TournamentPrediction[]    @relation("TournamentTeam")
+  advancingMatches            Match[]                   @relation("AdvancingTeam")
   tournamentResultTeams       TournamentResult[]        @relation("TournamentResultTeam")
 
   @@index([group])
@@ -322,6 +323,8 @@ model Match {
   awayScore        Int?
   homePenaltyScore Int?
   awayPenaltyScore Int?
+  advancingTeamId  String?
+  advancingTeam    Team?             @relation("AdvancingTeam", fields: [advancingTeamId], references: [id])
   goals            Goal[]
   lineups          MatchLineup[]
   matchPredictions MatchPrediction[]

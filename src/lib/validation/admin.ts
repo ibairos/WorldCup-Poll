@@ -6,6 +6,7 @@ export const enterMatchResultSchema = z.object({
   awayScore: z.number().int().min(0),
   homePenaltyScore: z.number().int().min(0).optional(),
   awayPenaltyScore: z.number().int().min(0).optional(),
+  advancingTeamId: z.string().min(1).optional(),
 });
 
 export const lockPredictionsSchema = z.object({

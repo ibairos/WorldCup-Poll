@@ -147,7 +147,7 @@
     "potentialThird": "Posible 3º (Mejores 8)",
     "cantDetermineYet": "Algunos partidos no se pueden determinar aún. Completa primero las predicciones de la fase de grupos.",
     "teamsNotDetermined": "Equipos aún no determinados. Ajusta las predicciones de grupo para resolver este partido.",
-    "drawWhoAdvances": "Empate — ¿quién avanza en penaltis?",
+    "drawWhoAdvancesET": "Empate — ¿quién avanza? (Prórroga / Penaltis)",
     "final": "Final",
     "thirdPlace": "3er Puesto",
     "championAuto": "Campeón (derivado automáticamente de la Final)",
@@ -165,12 +165,12 @@
     "notSelected": "No seleccionado",
     "incomplete": "Incompleto:",
     "incompleteDetail": "{remaining} de {total} partidos aún necesitan resultados. Completa todas las predicciones antes de enviar.",
-    "penaltyPicksNeeded": "Selección de penaltis necesaria:",
-    "penaltyPicksDetailSingular": "{count} partido de eliminatorias está empatado pero no se ha seleccionado ganador en penaltis. Vuelve atrás y elige quién avanza.",
-    "penaltyPicksDetailPlural": "{count} partidos de eliminatorias están empatados pero no se ha seleccionado ganador en penaltis. Vuelve atrás y elige quién avanza.",
+    "advancementPicksNeeded": "Selección de avance necesaria:",
+    "advancementPicksDetailSingular": "{count} partido de eliminatorias está empatado pero no se ha seleccionado qué equipo avanza. Vuelve atrás y elige quién avanza.",
+    "advancementPicksDetailPlural": "{count} partidos de eliminatorias están empatados pero no se ha seleccionado qué equipo avanza. Vuelve atrás y elige quién avanza.",
     "completeToSubmit": "Completa todos los partidos para enviar ({count}/{total})",
-    "pickPenaltyWinnersSingular": "Elige ganador en penaltis para {count} partido empatado",
-    "pickPenaltyWinnersPlural": "Elige ganador en penaltis para {count} partidos empatados",
+    "pickAdvancersSingular": "Elige quién avanza en {count} partido empatado",
+    "pickAdvancersPlural": "Elige quién avanza en {count} partidos empatados",
     "submitAllPredictions": "Enviar Todas las Predicciones",
     "submitting": "Enviando…",
     "submitSuccess": "¡Predicciones enviadas con éxito!",
@@ -317,6 +317,7 @@
     "kicking": "Expulsando…",
     "kickMemberButton": "Expulsar Miembro",
     "memberKicked": "{member} ha sido expulsado de {league}.",
+    "whoAdvanced": "¿Quién avanzó? (Prórroga / Penaltis)",
     "resultUpdated": "{title} actualizado con éxito."
   },
   "errors": {
@@ -358,6 +359,7 @@
     "CANNOT_KICK_ADMIN": "No se puede expulsar a un administrador de liga.",
     "FORBIDDEN": "No tienes permiso para realizar esta acción.",
     "UNAUTHORIZED": "Debes iniciar sesión.",
+    "ADVANCING_TEAM_REQUIRED": "Debes seleccionar qué equipo avanzó cuando el marcador a los 90 minutos es empate.",
     "UNKNOWN_ERROR": "Algo salió mal."
   },
   "stages": {

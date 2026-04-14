@@ -147,7 +147,7 @@
     "potentialThird": "Baliteke 3. (Onenak 8)",
     "cantDetermineYet": "Partida batzuk ezin dira oraindik zehaztu. Osatu lehenik taldeen faseko aurreikuspenak.",
     "teamsNotDetermined": "Taldeak oraindik zehazteke. Doitu taldeen aurreikuspenak partida hau ebazteko.",
-    "drawWhoAdvances": "Berdinketa — nork aurrera egiten du penaltietan?",
+    "drawWhoAdvancesET": "Berdinketa — nork aurrera egiten du? (Luzapena / Penaltiak)",
     "final": "Finala",
     "thirdPlace": "3. Postua",
     "championAuto": "Txapelduna (Finaletik automatikoki eratortzen da)",
@@ -165,12 +165,12 @@
     "notSelected": "Hautatu gabe",
     "incomplete": "Osatu gabe:",
     "incompleteDetail": "{total}-tik {remaining} partidak oraindik emaitzak behar dituzte. Osatu aurreikuspen guztiak bidali aurretik.",
-    "penaltyPicksNeeded": "Penaltien hautapena behar da:",
-    "penaltyPicksDetailSingular": "Kanporaketako {count} partida berdinduta dago baina ez da penaltietako irabazlerik hautatu. Atzera joan eta aukeratu nork aurrera egiten duen.",
-    "penaltyPicksDetailPlural": "Kanporaketako {count} partida berdinduta daude baina ez da penaltietako irabazlerik hautatu. Atzera joan eta aukeratu nork aurrera egiten duen.",
+    "advancementPicksNeeded": "Aurrerapen hautapena behar da:",
+    "advancementPicksDetailSingular": "Kanporaketako {count} partida berdinduta dago baina ez da aurrera egingo duen talderik hautatu. Atzera joan eta aukeratu nork aurrera egiten duen.",
+    "advancementPicksDetailPlural": "Kanporaketako {count} partida berdinduta daude baina ez da aurrera egingo duen talderik hautatu. Atzera joan eta aukeratu nork aurrera egiten duen.",
     "completeToSubmit": "Osatu partida guztiak bidaltzeko ({count}/{total})",
-    "pickPenaltyWinnersSingular": "Aukeratu penaltietako irabazlea berdindutako {count} partidarako",
-    "pickPenaltyWinnersPlural": "Aukeratu penaltietako irabazleak berdindutako {count} partidetarako",
+    "pickAdvancersSingular": "Aukeratu nork aurrera egiten duen berdindutako {count} partidarako",
+    "pickAdvancersPlural": "Aukeratu nork aurrera egiten duen berdindutako {count} partidetarako",
     "submitAllPredictions": "Aurreikuspen Guztiak Bidali",
     "submitting": "Bidaltzen…",
     "submitSuccess": "Aurreikuspenak arrakastaz bidali dira!",
@@ -317,6 +317,7 @@
     "kicking": "Kanporatzen…",
     "kickMemberButton": "Kidea Kanporatu",
     "memberKicked": "{member} {league}-tik kanporatua izan da.",
+    "whoAdvanced": "Nork aurrera egin du? (Luzapena / Penaltiak)",
     "resultUpdated": "{title} arrakastaz eguneratuta."
   },
   "errors": {
@@ -358,6 +359,7 @@
     "CANNOT_KICK_ADMIN": "Ezin da liga administratzaile bat kanporatu.",
     "FORBIDDEN": "Ez duzu ekintza hau egiteko baimenik.",
     "UNAUTHORIZED": "Saioa hasi behar duzu.",
+    "ADVANCING_TEAM_REQUIRED": "90 minutuko emaitza berdinketa denean, aurrera egin duen taldea hautatu behar duzu.",
     "UNKNOWN_ERROR": "Zerbait gaizki joan da."
   },
   "stages": {

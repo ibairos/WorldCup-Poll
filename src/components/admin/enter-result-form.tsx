@@ -21,6 +21,8 @@ interface MatchOption {
   awayLabel: string;
   homeScore: number | null;
   awayScore: number | null;
+  homeTeamId: string | null;
+  awayTeamId: string | null;
   hasTeams: boolean;
   hasResult: boolean;
 }
@@ -36,12 +38,14 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
   const [awayScore, setAwayScore] = useState(0);
   const [homePenalty, setHomePenalty] = useState<number | undefined>(undefined);
   const [awayPenalty, setAwayPenalty] = useState<number | undefined>(undefined);
+  const [advancingTeamId, setAdvancingTeamId] = useState<string | undefined>(undefined);
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("admin");
   const te = useTranslations("errors");
 
   const selectedMatch = matches.find((m) => m.id === selectedMatchId);
   const isKnockout = selectedMatch && selectedMatch.stage !== "GROUP";
+  const isKnockoutDraw = isKnockout && homeScore === awayScore;
 
   function handleSubmit() {
     if (!selectedMatchId) return;
@@ -52,6 +56,7 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         awayScore,
         homePenaltyScore: isKnockout ? homePenalty : undefined,
         awayPenaltyScore: isKnockout ? awayPenalty : undefined,
+        advancingTeamId: isKnockoutDraw ? advancingTeamId : undefined,
       });
       if (result.error) {
         toast.error(te(result.error));
@@ -62,6 +67,7 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         setAwayScore(0);
         setHomePenalty(undefined);
         setAwayPenalty(undefined);
+        setAdvancingTeamId(undefined);
         router.refresh();
       }
     });
@@ -132,7 +138,22 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
               </div>
             </div>
           )}
-          <Button onClick={handleSubmit} disabled={isPending}>
+          {isKnockoutDraw && selectedMatch.homeTeamId && selectedMatch.awayTeamId && (
+            <div className="space-y-1.5">
+              <Label>{t("whoAdvanced")}</Label>
+              <div className="flex gap-2">
+                <Button type="button" size="sm" variant={advancingTeamId === selectedMatch.homeTeamId ? "default" : "outline"}
+                  onClick={() => setAdvancingTeamId(selectedMatch.homeTeamId!)} className="flex-1">
+                  {selectedMatch.homeLabel}
+                </Button>
+                <Button type="button" size="sm" variant={advancingTeamId === selectedMatch.awayTeamId ? "default" : "outline"}
+                  onClick={() => setAdvancingTeamId(selectedMatch.awayTeamId!)} className="flex-1">
+                  {selectedMatch.awayLabel}
+                </Button>
+              </div>
+            </div>
+          )}
+          <Button onClick={handleSubmit} disabled={isPending || (isKnockoutDraw && !advancingTeamId)}>
             {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("saving")}</>) : t("saveResult")}
           </Button>
         </>

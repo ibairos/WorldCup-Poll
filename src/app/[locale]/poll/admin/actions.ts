@@ -22,6 +22,7 @@ export async function enterMatchResultAction(data: {
   awayScore: number;
   homePenaltyScore?: number;
   awayPenaltyScore?: number;
+  advancingTeamId?: string;
 }): Promise<{ error: string | null }> {
   try {
     await requireAdmin();
@@ -31,7 +32,7 @@ export async function enterMatchResultAction(data: {
       return { error: "INVALID_INPUT" };
     }
 
-    const { matchId, homeScore, awayScore, homePenaltyScore, awayPenaltyScore } = parsed.data;
+    const { matchId, homeScore, awayScore, homePenaltyScore, awayPenaltyScore, advancingTeamId } = parsed.data;
 
     const match = await prisma.match.findUnique({ where: { id: matchId } });
     if (!match) {
@@ -42,7 +43,14 @@ export async function enterMatchResultAction(data: {
       if (!match.homeTeamId || !match.awayTeamId) {
         return { error: "TEAMS_NOT_ASSIGNED" };
       }
+      if (homeScore === awayScore && !advancingTeamId) {
+        return { error: "ADVANCING_TEAM_REQUIRED" };
+      }
     }
+
+    const resolvedAdvancingTeamId = match.stage !== "GROUP" && homeScore === awayScore
+      ? (advancingTeamId ?? null)
+      : null;
 
     const updatedMatch = await prisma.match.update({
       where: { id: matchId },
@@ -51,6 +59,7 @@ export async function enterMatchResultAction(data: {
         awayScore,
         homePenaltyScore: homePenaltyScore ?? null,
         awayPenaltyScore: awayPenaltyScore ?? null,
+        advancingTeamId: resolvedAdvancingTeamId,
       },
     });
 

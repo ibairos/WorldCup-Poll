@@ -147,7 +147,7 @@
     "potentialThird": "Potential 3rd (Best 8)",
     "cantDetermineYet": "Some matches can't be determined yet. Complete the group stage predictions first.",
     "teamsNotDetermined": "Teams not yet determined. Adjust group predictions to resolve this match.",
-    "drawWhoAdvances": "Draw — who advances on penalties?",
+    "drawWhoAdvancesET": "Draw — who advances? (Extra time / Penalties)",
     "final": "Final",
     "thirdPlace": "3rd Place",
     "championAuto": "Champion (auto-derived from Final)",
@@ -165,12 +165,12 @@
     "notSelected": "Not selected",
     "incomplete": "Incomplete:",
     "incompleteDetail": "{remaining} of {total} matches still need scores. Fill in all match predictions before submitting.",
-    "penaltyPicksNeeded": "Penalty picks needed:",
-    "penaltyPicksDetailSingular": "{count} knockout match is drawn but no penalty winner has been selected. Go back and pick who advances.",
-    "penaltyPicksDetailPlural": "{count} knockout matches are drawn but no penalty winner has been selected. Go back and pick who advances.",
+    "advancementPicksNeeded": "Advancement picks needed:",
+    "advancementPicksDetailSingular": "{count} knockout match is drawn but no advancing team has been selected. Go back and pick who advances.",
+    "advancementPicksDetailPlural": "{count} knockout matches are drawn but no advancing team has been selected. Go back and pick who advances.",
     "completeToSubmit": "Complete all matches to submit ({count}/{total})",
-    "pickPenaltyWinnersSingular": "Pick penalty winners for {count} drawn match",
-    "pickPenaltyWinnersPlural": "Pick penalty winners for {count} drawn matches",
+    "pickAdvancersSingular": "Pick who advances for {count} drawn match",
+    "pickAdvancersPlural": "Pick who advances for {count} drawn matches",
     "submitAllPredictions": "Submit All Predictions",
     "submitting": "Submitting…",
     "submitSuccess": "Predictions submitted successfully!",
@@ -317,6 +317,7 @@
     "kicking": "Removing…",
     "kickMemberButton": "Kick Member",
     "memberKicked": "{member} has been removed from {league}.",
+    "whoAdvanced": "Who advanced? (Extra time / Penalties)",
     "resultUpdated": "{title} updated successfully."
   },
   "errors": {
@@ -358,6 +359,7 @@
     "CANNOT_KICK_ADMIN": "Cannot kick a league administrator.",
     "FORBIDDEN": "You do not have permission to perform this action.",
     "UNAUTHORIZED": "You must be signed in.",
+    "ADVANCING_TEAM_REQUIRED": "You must select which team advanced when the 90-minute score is a draw.",
     "UNKNOWN_ERROR": "Something went wrong."
   },
   "stages": {

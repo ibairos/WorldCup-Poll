@@ -24,6 +24,8 @@ export default async function AdminResultsPage() {
       awayLabel: m.awayTeam ? teamDisplayName(tTeams(m.awayTeam.code), m.awayTeam.code) : (m.placeholderAway ?? "TBD"),
       homeScore: m.homeScore,
       awayScore: m.awayScore,
+      homeTeamId: m.homeTeamId,
+      awayTeamId: m.awayTeamId,
       hasTeams: m.stage === "GROUP" || (!!m.homeTeamId && !!m.awayTeamId),
       hasResult: m.homeScore !== null,
     }))

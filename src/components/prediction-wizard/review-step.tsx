@@ -80,10 +80,10 @@ export function ReviewStep({
 
       {knockoutDrawsMissingAdvancer.length > 0 && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
-          <strong>{t("penaltyPicksNeeded")}</strong>{" "}
+          <strong>{t("advancementPicksNeeded")}</strong>{" "}
           {knockoutDrawsMissingAdvancer.length === 1
-            ? t("penaltyPicksDetailSingular", { count: knockoutDrawsMissingAdvancer.length })
-            : t("penaltyPicksDetailPlural", { count: knockoutDrawsMissingAdvancer.length })}
+            ? t("advancementPicksDetailSingular", { count: knockoutDrawsMissingAdvancer.length })
+            : t("advancementPicksDetailPlural", { count: knockoutDrawsMissingAdvancer.length })}
         </div>
       )}
 
@@ -130,8 +130,8 @@ export function ReviewStep({
           t("completeToSubmit", { count: totalTouched, total: totalMatches })
         ) : knockoutDrawsMissingAdvancer.length > 0 ? (
           knockoutDrawsMissingAdvancer.length === 1
-            ? t("pickPenaltyWinnersSingular", { count: knockoutDrawsMissingAdvancer.length })
-            : t("pickPenaltyWinnersPlural", { count: knockoutDrawsMissingAdvancer.length })
+            ? t("pickAdvancersSingular", { count: knockoutDrawsMissingAdvancer.length })
+            : t("pickAdvancersPlural", { count: knockoutDrawsMissingAdvancer.length })
         ) : (
           t("submitAllPredictions")
         )}
