@@ -77,9 +77,9 @@ export default async function MatchesPage() {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm">{t("group", { letter: group })}</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-2">
+                  <CardContent className="divide-y divide-border">
                     {gMatches.map((match) => (
-                      <div key={match.id} className="space-y-0.5">
+                      <div key={match.id} className="py-2.5 first:pt-0 last:pb-0">
                         <div className="flex items-center justify-between text-sm">
                           <span className="w-12 text-right font-medium">
                             {teamLabel(match.homeTeamId)}
@@ -97,7 +97,7 @@ export default async function MatchesPage() {
                             {teamLabel(match.awayTeamId)}
                           </span>
                         </div>
-                        <p className="text-center text-xs text-muted-foreground">
+                        <p className="mt-0.5 text-center text-xs text-muted-foreground">
                           {formatMatchDate(match.datetime)} · {formatMatchTime(match.datetime)}
                         </p>
                       </div>
@@ -182,9 +182,9 @@ export default async function MatchesPage() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm">{ts(stage)}</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
+                <CardContent className="divide-y divide-border">
                   {stageMatches.map((match) => (
-                    <div key={match.id} className="space-y-0.5">
+                    <div key={match.id} className="py-2.5 first:pt-0 last:pb-0">
                       <div className="flex items-center justify-between text-sm">
                         <span className="w-28 truncate text-right font-medium">
                           {teamLabel(match.homeTeamId, match.placeholderHome)}
@@ -207,7 +207,7 @@ export default async function MatchesPage() {
                           {teamLabel(match.awayTeamId, match.placeholderAway)}
                         </span>
                       </div>
-                      <p className="text-center text-xs text-muted-foreground">
+                      <p className="mt-0.5 text-center text-xs text-muted-foreground">
                         {formatMatchDate(match.datetime)} · {formatMatchTime(match.datetime)}
                       </p>
                     </div>
