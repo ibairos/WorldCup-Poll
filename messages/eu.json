@@ -307,6 +307,15 @@
     "chooseTeam": "Aukeratu talde bat...",
     "choosePlayer": "Aukeratu jokalari bat...",
     "setResult": "Emaitza Ezarri",
+    "manageMembers": "Kideak",
+    "noMembers": "Ez dago kiderik liga honetan.",
+    "kickMember": "Kidea kanporatu",
+    "kickMemberTitle": "Kidea kanporatu?",
+    "kickMemberDescription": "Ziur zaude {member} {league}-tik kanporatu nahi duzula?",
+    "kickMemberWarning": "Liga honetarako bere aurreikuspen guztiak betirako ezabatuko dira.",
+    "kicking": "Kanporatzen…",
+    "kickMemberButton": "Kidea Kanporatu",
+    "memberKicked": "{member} {league}-tik kanporatua izan da.",
     "resultUpdated": "{title} arrakastaz eguneratuta."
   },
   "errors": {
@@ -344,6 +353,8 @@
     "PREDICTIONS_NOT_LOCKED_YET": "Aurreikuspenak oraindik ez daude blokeatuta. Ezin dituzu besteen aurreikuspenak ikusi.",
     "PREDICTION_WRONG_LEAGUE": "Aurreikuspena ez da liga honetakoa.",
     "MUST_BE_MEMBER": "Liga honetako kidea izan behar duzu aurreikuspenak ikusteko.",
+    "MEMBER_NOT_FOUND": "Kidea ez da aurkitu.",
+    "CANNOT_KICK_ADMIN": "Ezin da liga administratzaile bat kanporatu.",
     "FORBIDDEN": "Ez duzu ekintza hau egiteko baimenik.",
     "UNAUTHORIZED": "Saioa hasi behar duzu.",
     "UNKNOWN_ERROR": "Zerbait gaizki joan da."

@@ -5,21 +5,31 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Link } from "@/i18n/navigation";
-import { Loader2, Trash2, ExternalLink } from "lucide-react";
+import { Loader2, Trash2, ExternalLink, ChevronDown, ChevronUp, UserMinus, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
-import { deleteLeagueAction } from "@/app/[locale]/poll/admin/actions";
+import { deleteLeagueAction, getLeagueMembersAction, kickMemberAction } from "@/app/[locale]/poll/admin/actions";
 
 interface LeagueAdminCardProps {
   league: { id: string; name: string; memberCount: number };
 }
 
+type Member = {
+  id: string;
+  displayName: string;
+  role: string;
+  user: { email: string | null };
+};
+
 export function LeagueAdminCard({ league }: LeagueAdminCardProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("admin");
   const te = useTranslations("errors");
@@ -32,42 +42,164 @@ export function LeagueAdminCard({ league }: LeagueAdminCardProps) {
         toast.error(te(result.error));
       } else {
         toast.success(t("leagueDeleted", { league: league.name }));
-        setOpen(false);
+        setDeleteOpen(false);
         router.refresh();
       }
     });
   }
 
+  async function handleToggleMembers() {
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
+
+    setLoadingMembers(true);
+    try {
+      const result = await getLeagueMembersAction(league.id);
+      setMembers(result);
+      setExpanded(true);
+    } catch {
+      toast.error(te("UNKNOWN_ERROR"));
+    } finally {
+      setLoadingMembers(false);
+    }
+  }
+
   return (
-    <div className="flex items-center justify-between rounded-md border border-border p-3">
-      <div className="flex items-center gap-3">
-        <span className="text-sm font-medium">{league.name}</span>
-        <Badge variant="secondary">{tc("members", { count: league.memberCount })}</Badge>
+    <div className="rounded-md border border-border">
+      <div className="flex items-center justify-between p-3">
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium">{league.name}</span>
+          <Badge variant="secondary">{tc("members", { count: league.memberCount })}</Badge>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={handleToggleMembers}
+            disabled={loadingMembers}
+            aria-label={t("manageMembers")}
+          >
+            {loadingMembers ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : expanded ? (
+              <ChevronUp className="size-3.5" />
+            ) : (
+              <ChevronDown className="size-3.5" />
+            )}
+          </Button>
+          <Link href={`/poll/leagues/${league.id}`} className="text-xs text-muted-foreground hover:text-foreground">
+            <ExternalLink className="size-3.5" />
+          </Link>
+          <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+            <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("deleteLeague")} />}>
+              <Trash2 className="size-3.5 text-destructive" />
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("deleteLeagueTitle")}</DialogTitle>
+                <DialogDescription>
+                  {t("deleteLeagueDescription", { league: league.name })}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setDeleteOpen(false)}>{tc("cancel")}</Button>
+                <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
+                  {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("deleting")}</>) : t("deleteLeagueButton")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
+
+      {expanded && (
+        <div className="border-t border-border px-3 py-2">
+          <p className="mb-2 text-xs font-medium text-muted-foreground">{t("manageMembers")}</p>
+          {members.length === 0 ? (
+            <p className="text-xs text-muted-foreground">{t("noMembers")}</p>
+          ) : (
+            <div className="space-y-1">
+              {members.map((member) => (
+                <MemberRow
+                  key={member.id}
+                  member={member}
+                  leagueName={league.name}
+                  onKicked={(id) => setMembers((prev) => prev.filter((m) => m.id !== id))}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MemberRow({
+  member,
+  leagueName,
+  onKicked,
+}: {
+  member: Member;
+  leagueName: string;
+  onKicked: (id: string) => void;
+}) {
+  const [kickOpen, setKickOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const t = useTranslations("admin");
+  const te = useTranslations("errors");
+  const tc = useTranslations("common");
+
+  function handleKick() {
+    startTransition(async () => {
+      const result = await kickMemberAction({ membershipId: member.id });
+      if (result.error) {
+        toast.error(te(result.error));
+      } else {
+        toast.success(t("memberKicked", { member: member.displayName, league: leagueName }));
+        setKickOpen(false);
+        onKicked(member.id);
+      }
+    });
+  }
+
+  const isAdmin = member.role === "ADMIN";
+
+  return (
+    <div className="flex items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted/50">
       <div className="flex items-center gap-2">
-        <Link href={`/poll/leagues/${league.id}`} className="text-xs text-muted-foreground hover:text-foreground">
-          <ExternalLink className="size-3.5" />
-        </Link>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("deleteLeague")} />}>
-            <Trash2 className="size-3.5 text-destructive" />
-          </DialogTrigger>
+        {isAdmin && <Shield className="size-3 text-muted-foreground" />}
+        <span>{member.displayName}</span>
+        {member.user.email && (
+          <span className="text-xs text-muted-foreground">({member.user.email})</span>
+        )}
+      </div>
+      {!isAdmin && (
+        <Dialog open={kickOpen} onOpenChange={setKickOpen}>
+          <DialogTrigger render={
+            <Button variant="ghost" size="icon-sm" aria-label={t("kickMember")}>
+              <UserMinus className="size-3.5 text-destructive" />
+            </Button>
+          } />
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{t("deleteLeagueTitle")}</DialogTitle>
+              <DialogTitle>{t("kickMemberTitle")}</DialogTitle>
               <DialogDescription>
-                {t("deleteLeagueDescription", { league: league.name })}
+                {t("kickMemberDescription", { member: member.displayName, league: leagueName })}{" "}
+                <strong className="text-destructive">{t("kickMemberWarning")}</strong>
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-              <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-                {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("deleting")}</>) : t("deleteLeagueButton")}
+              <Button variant="outline" onClick={() => setKickOpen(false)}>{tc("cancel")}</Button>
+              <Button variant="destructive" onClick={handleKick} disabled={isPending}>
+                {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("kicking")}</>) : t("kickMemberButton")}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </div>
+      )}
     </div>
   );
 }

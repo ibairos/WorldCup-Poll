@@ -307,6 +307,15 @@
     "chooseTeam": "Choose a team...",
     "choosePlayer": "Choose a player...",
     "setResult": "Set Result",
+    "manageMembers": "Members",
+    "noMembers": "No members in this league.",
+    "kickMember": "Kick member",
+    "kickMemberTitle": "Kick member?",
+    "kickMemberDescription": "Are you sure you want to remove {member} from {league}?",
+    "kickMemberWarning": "All their predictions for this league will be permanently deleted.",
+    "kicking": "Removing…",
+    "kickMemberButton": "Kick Member",
+    "memberKicked": "{member} has been removed from {league}.",
     "resultUpdated": "{title} updated successfully."
   },
   "errors": {
@@ -344,6 +353,8 @@
     "PREDICTIONS_NOT_LOCKED_YET": "Predictions are not yet locked. You cannot view others' predictions.",
     "PREDICTION_WRONG_LEAGUE": "Prediction does not belong to this league.",
     "MUST_BE_MEMBER": "You must be a member of this league to view predictions.",
+    "MEMBER_NOT_FOUND": "Member not found.",
+    "CANNOT_KICK_ADMIN": "Cannot kick a league administrator.",
     "FORBIDDEN": "You do not have permission to perform this action.",
     "UNAUTHORIZED": "You must be signed in.",
     "UNKNOWN_ERROR": "Something went wrong."

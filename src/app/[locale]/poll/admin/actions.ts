@@ -11,6 +11,7 @@ import {
   enterGoalSchema,
   deleteGoalSchema,
   deleteLeagueSchema,
+  kickMemberSchema,
 } from "@/lib/validation/admin";
 import { revalidatePath } from "next/cache";
 import { loadScoringRules, recalculateCupPredictionTotals, scoreAllForCompetition, scoreTournamentPredictions } from "@/lib/scoring";
@@ -319,6 +320,57 @@ export async function deleteLeagueAction(data: {
   } catch (e) {
     return { error: handleActionError(e) };
   }
+}
+
+export async function kickMemberAction(data: {
+  membershipId: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = kickMemberSchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: "INVALID_INPUT" };
+    }
+
+    const membership = await prisma.leagueMembership.findUnique({
+      where: { id: data.membershipId },
+    });
+
+    if (!membership) {
+      return { error: "MEMBER_NOT_FOUND" };
+    }
+
+    if (membership.role === "ADMIN") {
+      return { error: "CANNOT_KICK_ADMIN" };
+    }
+
+    await prisma.leagueMembership.delete({
+      where: { id: data.membershipId },
+    });
+
+    revalidatePath("/poll", "layout");
+    return { error: null };
+  } catch (e) {
+    return { error: handleActionError(e) };
+  }
+}
+
+export async function getLeagueMembersAction(leagueId: string) {
+  await requireAdmin();
+
+  const members = await prisma.leagueMembership.findMany({
+    where: { leagueId },
+    select: {
+      id: true,
+      displayName: true,
+      role: true,
+      user: { select: { email: true } },
+    },
+    orderBy: { joinedAt: "asc" },
+  });
+
+  return members;
 }
 
 export async function getGoalsForMatchAction(matchId: string) {

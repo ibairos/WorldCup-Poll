@@ -307,6 +307,15 @@
     "chooseTeam": "Elige un equipo...",
     "choosePlayer": "Elige un jugador...",
     "setResult": "Establecer Resultado",
+    "manageMembers": "Miembros",
+    "noMembers": "No hay miembros en esta liga.",
+    "kickMember": "Expulsar miembro",
+    "kickMemberTitle": "¿Expulsar miembro?",
+    "kickMemberDescription": "¿Seguro que quieres expulsar a {member} de {league}?",
+    "kickMemberWarning": "Todas sus predicciones para esta liga se eliminarán permanentemente.",
+    "kicking": "Expulsando…",
+    "kickMemberButton": "Expulsar Miembro",
+    "memberKicked": "{member} ha sido expulsado de {league}.",
     "resultUpdated": "{title} actualizado con éxito."
   },
   "errors": {
@@ -344,6 +353,8 @@
     "PREDICTIONS_NOT_LOCKED_YET": "Las predicciones aún no están bloqueadas. No puedes ver las predicciones de otros.",
     "PREDICTION_WRONG_LEAGUE": "La predicción no pertenece a esta liga.",
     "MUST_BE_MEMBER": "Debes ser miembro de esta liga para ver predicciones.",
+    "MEMBER_NOT_FOUND": "Miembro no encontrado.",
+    "CANNOT_KICK_ADMIN": "No se puede expulsar a un administrador de liga.",
     "FORBIDDEN": "No tienes permiso para realizar esta acción.",
     "UNAUTHORIZED": "Debes iniciar sesión.",
     "UNKNOWN_ERROR": "Algo salió mal."
