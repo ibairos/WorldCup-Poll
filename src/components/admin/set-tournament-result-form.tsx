@@ -32,6 +32,7 @@ function ResultSection({
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("admin");
   const te = useTranslations("errors");
+  const tTeams = useTranslations("teams");
 
   const currentLabel = isTeamType ? existingResult?.team?.name : existingResult?.player?.name;
 
@@ -83,7 +84,7 @@ function ResultSection({
                 <option value="">{t("chooseTeam")}</option>
                 {Object.entries(groupedTeams).sort(([a], [b]) => a.localeCompare(b)).map(([group, groupTeams]) => (
                   <optgroup key={group} label={`Group ${group}`}>
-                    {groupTeams.map((team) => (<option key={team.id} value={team.id}>{teamDisplayName(team.name, team.code)}</option>))}
+                    {groupTeams.map((team) => (<option key={team.id} value={team.id}>{teamDisplayName(tTeams(team.code), team.code)}</option>))}
                   </optgroup>
                 ))}
               </NativeSelect>
@@ -91,7 +92,7 @@ function ResultSection({
               <NativeSelect id={`select-${type}`} value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
                 <option value="">{t("choosePlayer")}</option>
                 {Object.entries(groupedPlayers).sort(([a], [b]) => a.localeCompare(b)).map(([teamName, teamPlayers]) => (
-                  <optgroup key={teamName} label={teamPlayers[0] ? teamDisplayName(teamName, teamPlayers[0].team.code) : teamName}>
+                  <optgroup key={teamName} label={teamPlayers[0] ? teamDisplayName(tTeams(teamPlayers[0].team.code), teamPlayers[0].team.code) : teamName}>
                     {teamPlayers.map((player) => (<option key={player.id} value={player.id}>{player.name} (#{player.number})</option>))}
                   </optgroup>
                 ))}

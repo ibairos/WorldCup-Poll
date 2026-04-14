@@ -15,6 +15,7 @@ export default async function MatchesPage() {
   const t = await getTranslations("matches");
   const ts = await getTranslations("stages");
   const tc = await getTranslations("common");
+  const tTeams = await getTranslations("teams");
 
   const competition = await getCompetitionAction();
 
@@ -31,7 +32,7 @@ export default async function MatchesPage() {
   function teamLabel(teamId: string | null, placeholder?: string | null): string {
     if (teamId) {
       const team = teamMap.get(teamId);
-      return team ? teamDisplayName(team.name, team.code) : tc("tbd");
+      return team ? teamDisplayName(tTeams(team.code), team.code) : tc("tbd");
     }
     return placeholder ?? tc("tbd");
   }

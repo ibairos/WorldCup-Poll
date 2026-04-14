@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function PollDashboardPage() {
   const t = await getTranslations("dashboard");
   const tc = await getTranslations("common");
+  const tTeams = await getTranslations("teams");
 
   const [competition, myLeagues, todayMatches] = await Promise.all([
     getCompetitionAction(),
@@ -76,7 +77,7 @@ export default async function PollDashboardPage() {
                 {todayMatches.slice(0, 4).map((match) => (
                   <div key={match.id} className="flex items-center justify-between text-sm">
                     <span className="font-medium">
-                      {match.homeTeam ? teamDisplayName(match.homeTeam.name, match.homeTeam.code) : (match.placeholderHome ?? tc("tbd"))}
+                      {match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : (match.placeholderHome ?? tc("tbd"))}
                     </span>
                     <span className="text-muted-foreground">
                       {match.homeScore !== null && match.awayScore !== null
@@ -84,7 +85,7 @@ export default async function PollDashboardPage() {
                         : tc("vs")}
                     </span>
                     <span className="font-medium">
-                      {match.awayTeam ? teamDisplayName(match.awayTeam.name, match.awayTeam.code) : (match.placeholderAway ?? tc("tbd"))}
+                      {match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : (match.placeholderAway ?? tc("tbd"))}
                     </span>
                   </div>
                 ))}

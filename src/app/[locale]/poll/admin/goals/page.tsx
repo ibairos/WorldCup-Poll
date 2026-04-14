@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function GoalsPage() {
   const t = await getTranslations("admin");
+  const tTeams = await getTranslations("teams");
 
   const competition = await getCompetitionAction();
 
@@ -21,8 +22,8 @@ export default async function GoalsPage() {
     stage: m.stage,
     homeTeamCode: m.homeTeam?.code ?? null,
     awayTeamCode: m.awayTeam?.code ?? null,
-    homeTeamLabel: m.homeTeam ? teamDisplayName(m.homeTeam.name, m.homeTeam.code) : null,
-    awayTeamLabel: m.awayTeam ? teamDisplayName(m.awayTeam.name, m.awayTeam.code) : null,
+    homeTeamLabel: m.homeTeam ? teamDisplayName(tTeams(m.homeTeam.code), m.homeTeam.code) : null,
+    awayTeamLabel: m.awayTeam ? teamDisplayName(tTeams(m.awayTeam.code), m.awayTeam.code) : null,
     homeScore: m.homeScore,
     awayScore: m.awayScore,
   }));
@@ -33,7 +34,7 @@ export default async function GoalsPage() {
     number: p.number,
     teamId: p.teamId,
     teamCode: p.team.code,
-    teamLabel: teamDisplayName(p.team.name, p.team.code),
+    teamLabel: teamDisplayName(tTeams(p.team.code), p.team.code),
   }));
 
   return (

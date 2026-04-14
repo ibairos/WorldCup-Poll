@@ -23,6 +23,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
   const ts = await getTranslations("stages");
   const tt = await getTranslations("tournaments");
   const tc = await getTranslations("common");
+  const tTeams = await getTranslations("teams");
 
   const result = await viewCupPredictionAction(cupPredictionId, leagueId);
   if (result.error || !result.data) { notFound(); }
@@ -55,7 +56,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                 <span className="text-muted-foreground">{tt(tp.type)}</span>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary">
-                    {tp.type === "CHAMPION" ? (tp.team ? teamDisplayName(tp.team.name, tp.team.code) : "—") : (tp.player?.name ?? "—")}
+                    {tp.type === "CHAMPION" ? (tp.team ? teamDisplayName(tTeams(tp.team.code), tp.team.code) : "—") : (tp.player?.name ?? "—")}
                   </Badge>
                   {tp.pointsEarned > 0 && <Badge className="text-xs">{tp.pointsEarned}pts</Badge>}
                 </div>
@@ -87,7 +88,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {stagePredictions.map((ap) => (
-                        <Badge key={ap.team.id} variant="secondary" className="text-xs">{teamDisplayName(ap.team.name, ap.team.code)}</Badge>
+                        <Badge key={ap.team.id} variant="secondary" className="text-xs">{teamDisplayName(tTeams(ap.team.code), ap.team.code)}</Badge>
                       ))}
                     </div>
                   </div>
@@ -113,7 +114,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                     {[gp.firstPlaceTeam, gp.secondPlaceTeam, gp.thirdPlaceTeam, gp.fourthPlaceTeam].map((team, i) => (
                       <div key={i} className="flex items-center gap-2">
                         <span className="w-4 text-right font-bold text-muted-foreground">{i + 1}</span>
-                        <span>{teamDisplayName(team.name, team.code)}</span>
+                        <span>{teamDisplayName(tTeams(team.code), team.code)}</span>
                       </div>
                     ))}
                   </div>
@@ -140,9 +141,9 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                     <div className="space-y-1">
                       {gMatches.map((mp) => (
                         <div key={mp.id} className="flex items-center justify-between text-xs">
-                          <span className="min-w-[4rem] text-right font-medium">{mp.match.homeTeam ? teamDisplayName(mp.match.homeTeam.name, mp.match.homeTeam.code) : tc("tbd")}</span>
+                          <span className="min-w-[4rem] text-right font-medium">{mp.match.homeTeam ? teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code) : tc("tbd")}</span>
                           <Badge variant="secondary" className="text-xs">{mp.predictedHomeScore} – {mp.predictedAwayScore}</Badge>
-                          <span className="min-w-[4rem] font-medium">{mp.match.awayTeam ? teamDisplayName(mp.match.awayTeam.name, mp.match.awayTeam.code) : tc("tbd")}</span>
+                          <span className="min-w-[4rem] font-medium">{mp.match.awayTeam ? teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code) : tc("tbd")}</span>
                           {mp.pointsEarned > 0 && <Badge className="ml-1 text-xs">{mp.pointsEarned}pts</Badge>}
                         </div>
                       ))}
@@ -176,8 +177,8 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                   const predHome = mp.predictedHomeTeam as { id: string; name: string; code: string } | null;
                   const predAway = mp.predictedAwayTeam as { id: string; name: string; code: string } | null;
                   const predAdvancer = mp.predictedAdvancingTeam as { id: string; name: string; code: string } | null;
-                  const homeLabel = predHome ? teamDisplayName(predHome.name, predHome.code) : (mp.match.homeTeam ? teamDisplayName(mp.match.homeTeam.name, mp.match.homeTeam.code) : (mp.match.placeholderHome ?? tc("tbd")));
-                  const awayLabel = predAway ? teamDisplayName(predAway.name, predAway.code) : (mp.match.awayTeam ? teamDisplayName(mp.match.awayTeam.name, mp.match.awayTeam.code) : (mp.match.placeholderAway ?? tc("tbd")));
+                  const homeLabel = predHome ? teamDisplayName(tTeams(predHome.code), predHome.code) : (mp.match.homeTeam ? teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code) : (mp.match.placeholderHome ?? tc("tbd")));
+                  const awayLabel = predAway ? teamDisplayName(tTeams(predAway.code), predAway.code) : (mp.match.awayTeam ? teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code) : (mp.match.placeholderAway ?? tc("tbd")));
                   return (
                     <TableRow key={mp.id}>
                       <TableCell className="text-xs text-muted-foreground">{mp.match.matchNumber}</TableCell>
@@ -187,7 +188,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                         <Badge variant="secondary" className="text-xs">{mp.predictedHomeScore} – {mp.predictedAwayScore}</Badge>{" "}
                         <span className="font-medium">{awayLabel}</span>
                         {predAdvancer && mp.predictedHomeScore === mp.predictedAwayScore && (
-                          <span className="ml-1 text-xs text-muted-foreground">{tc("onPens", { team: teamDisplayName(predAdvancer.name, predAdvancer.code) })}</span>
+                          <span className="ml-1 text-xs text-muted-foreground">{tc("onPens", { team: teamDisplayName(tTeams(predAdvancer.code), predAdvancer.code) })}</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs">{mp.pointsEarned > 0 ? `${mp.pointsEarned}` : "—"}</TableCell>

@@ -37,6 +37,7 @@ export function ReviewStep({
   getKnockoutTeamForMatch, onSubmit, isPending,
 }: ReviewStepProps) {
   const t = useTranslations("wizard");
+  const tTeams = useTranslations("teams");
 
   const touchedSet = new Set(touchedMatches);
   const touchedGroupCount = groupMatches.filter((m) => touchedSet.has(m.id)).length;
@@ -110,13 +111,13 @@ export function ReviewStep({
           <div className="flex justify-between">
             <span>{t("goldenBootLabel")}</span>
             <Badge variant="secondary">
-              {goldenBootPlayer ? `${goldenBootPlayer.name} (${teamDisplayName(goldenBootPlayer.team.name, goldenBootPlayer.team.code)})` : t("notSelected")}
+              {goldenBootPlayer ? `${goldenBootPlayer.name} (${teamDisplayName(tTeams(goldenBootPlayer.team.code), goldenBootPlayer.team.code)})` : t("notSelected")}
             </Badge>
           </div>
           <div className="flex justify-between">
             <span>{t("goldenBallLabel")}</span>
             <Badge variant="secondary">
-              {goldenBallPlayer ? `${goldenBallPlayer.name} (${teamDisplayName(goldenBallPlayer.team.name, goldenBallPlayer.team.code)})` : t("notSelected")}
+              {goldenBallPlayer ? `${goldenBallPlayer.name} (${teamDisplayName(tTeams(goldenBallPlayer.team.code), goldenBallPlayer.team.code)})` : t("notSelected")}
             </Badge>
           </div>
         </CardContent>

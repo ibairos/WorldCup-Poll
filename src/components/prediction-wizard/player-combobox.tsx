@@ -19,6 +19,7 @@ interface PlayerComboboxProps {
 export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("wizard");
+  const tTeams = useTranslations("teams");
 
   const selectedPlayer = players.find((p) => p.id === value);
 
@@ -39,7 +40,7 @@ export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps
         }
       >
         {selectedPlayer
-          ? `${selectedPlayer.name} (${teamDisplayName(selectedPlayer.team.name, selectedPlayer.team.code)})`
+          ? `${selectedPlayer.name} (${teamDisplayName(tTeams(selectedPlayer.team.code), selectedPlayer.team.code)})`
           : t("searchPlayer")}
         <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
       </PopoverTrigger>
@@ -49,7 +50,7 @@ export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps
           <CommandList>
             <CommandEmpty>{t("noPlayerFound")}</CommandEmpty>
             {sortedTeams.map((teamGroup) => (
-              <CommandGroup key={teamGroup.code} heading={teamDisplayName(teamGroup.name, teamGroup.code)}>
+              <CommandGroup key={teamGroup.code} heading={teamDisplayName(tTeams(teamGroup.code), teamGroup.code)}>
                 {teamGroup.players.map((player) => (
                   <CommandItem
                     key={player.id}

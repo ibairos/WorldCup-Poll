@@ -84,6 +84,7 @@ export function PredictionWizard({
   const t = useTranslations("wizard");
   const tc = useTranslations("common");
   const te = useTranslations("errors");
+  const tTeams = useTranslations("teams");
 
   const {
     state, groupMatches, knockoutMatches, groupStandings, r32TeamIds,
@@ -108,9 +109,9 @@ export function PredictionWizard({
       if (!teamId) return tc("tbd");
       const team = teamMap.get(teamId);
       if (!team) return tc("tbd");
-      return teamDisplayName(team.name, team.code);
+      return teamDisplayName(tTeams(team.code), team.code);
     },
-    [teamMap, tc]
+    [teamMap, tc, tTeams]
   );
 
   const stepLabel = useCallback(
