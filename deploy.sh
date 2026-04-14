@@ -76,8 +76,9 @@ if [ "${1:-}" = "--setup-backups" ] || [ "${2:-}" = "--setup-backups" ]; then
 elif ! crontab -l 2>/dev/null | grep -q 'worldcup-poll-backup'; then
   echo ""
   echo "💡 To set up automated hourly backups with remote sync:"
-  echo "   1. Edit scripts/backup.env with your settings"
-  echo "   2. Run: bash scripts/setup-backup-cron.sh"
+  echo "   1. cp scripts/backup.env.example scripts/backup.env"
+  echo "   2. Edit scripts/backup.env with your settings"
+  echo "   3. Run: bash scripts/setup-backup-cron.sh"
   echo "   (or re-run: ./deploy.sh --setup-backups)"
 fi
 

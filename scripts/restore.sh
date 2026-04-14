@@ -11,6 +11,14 @@ set -euo pipefail
 #   ./restore.sh --list                    # List available local backups
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [ ! -f "${SCRIPT_DIR}/backup.env" ]; then
+  echo "ERROR: ${SCRIPT_DIR}/backup.env not found."
+  echo "Create it from the template:  cp ${SCRIPT_DIR}/backup.env.example ${SCRIPT_DIR}/backup.env"
+  echo "Then edit it with your settings."
+  exit 1
+fi
+
 source "${SCRIPT_DIR}/backup.env"
 
 SSH_OPTS="-i ${SSH_KEY_PATH} -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10"

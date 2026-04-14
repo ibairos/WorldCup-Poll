@@ -6,6 +6,17 @@ set -euo pipefail
 # and remote sync. Idempotent — safe to run multiple times.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [ ! -f "${SCRIPT_DIR}/backup.env" ]; then
+  echo "❌ ${SCRIPT_DIR}/backup.env not found."
+  echo ""
+  echo "Create it from the template:"
+  echo "  cp ${SCRIPT_DIR}/backup.env.example ${SCRIPT_DIR}/backup.env"
+  echo ""
+  echo "Then edit it with your actual values (backup dir, remote host, etc.)."
+  exit 1
+fi
+
 source "${SCRIPT_DIR}/backup.env"
 
 BACKUP_SCRIPT="${SCRIPT_DIR}/backup.sh"
