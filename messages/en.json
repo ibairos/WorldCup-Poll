@@ -1,4 +1,4 @@
-{
+h{
   "common": {
     "appName": "WC 2026 Poll",
     "signOut": "Sign out",
@@ -35,7 +35,7 @@
   },
   "home": {
     "description": "Predict all 104 matches of the 2026 FIFA World Cup and compete with your friends to see who knows football best.",
-    "getStarted": "Get Started",
+    "getStarted": "Log In",
     "enterPoll": "Enter Poll",
     "signUp": "Sign Up"
   },

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Trophy } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,6 +10,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const session = await auth();
+  if (session) {
+    redirect("/poll");
+  }
   const t = await getTranslations("home");
   const tc = await getTranslations("common");
 
