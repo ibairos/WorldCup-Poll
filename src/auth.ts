@@ -81,7 +81,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             (linked) => linked.provider === "google"
           );
           if (!alreadyLinked) {
-            return true;
+            return "/login?error=oauth_not_linked";
           }
         }
       }

@@ -3,7 +3,8 @@
 import { useActionState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { loginSchema } from "@/lib/validation/auth";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,8 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
   const [state, formAction] = useActionState(action, initialState);
   const t = useTranslations("auth");
   const te = useTranslations("errors");
+  const locale = useLocale();
+  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
 
   useEffect(() => {
     if (state.error) {
@@ -44,7 +47,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
       toast.error(t("invalidCredentials"));
       return;
     }
-    if (error === "OAuthAccountNotLinked") {
+    if (error === "OAuthAccountNotLinked" || error === "oauth_not_linked") {
       toast.error(t("oauthNotLinked"));
       return;
     }
@@ -98,7 +101,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
         variant="outline"
         size="lg"
         className="h-11 w-full"
-        onClick={() => signIn("google", { redirectTo: "/poll" })}
+        onClick={() => signIn("google", { redirectTo: `${prefix}/poll` })}
       >
         {t("continueWithGoogle")}
       </Button>
