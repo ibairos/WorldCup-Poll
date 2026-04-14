@@ -73,13 +73,15 @@ export function PollNav({ isAdmin }: PollNavProps) {
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-56 flex-col border-r border-border bg-card transition-transform duration-200 md:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-56 flex-col bg-sidebar transition-transform duration-200 md:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex h-14 items-center gap-2 border-b border-border px-4">
-          <Trophy className="size-5 text-primary" />
-          <span className="text-sm font-bold tracking-tight">{tc("appName")}</span>
+        <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-4">
+          <div className="flex size-7 items-center justify-center rounded-md bg-sidebar-primary/15">
+            <Trophy className="size-4 text-sidebar-primary" />
+          </div>
+          <span className="text-sm font-bold tracking-tight text-sidebar-foreground">{tc("appName")}</span>
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 p-3">
@@ -94,8 +96,8 @@ export function PollNav({ isAdmin }: PollNavProps) {
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                 )}
               >
                 <Icon className="size-4" />
@@ -104,6 +106,12 @@ export function PollNav({ isAdmin }: PollNavProps) {
             );
           })}
         </nav>
+
+        <div className="border-t border-sidebar-border p-4">
+          <p className="text-[10px] uppercase tracking-widest text-sidebar-foreground/30">
+            FIFA World Cup 2026™
+          </p>
+        </div>
       </aside>
     </>
   );

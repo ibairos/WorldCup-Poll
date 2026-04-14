@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D4A2E"/>
+      <stop offset="100%" stop-color="#1B5E20"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD54F"/>
+      <stop offset="100%" stop-color="#F9A825"/>
+    </linearGradient>
+    <linearGradient id="ball" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E8E8E8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="256" fill="url(#bg)"/>
+  <rect x="216" y="370" width="80" height="16" rx="4" fill="url(#gold)"/>
+  <rect x="228" y="340" width="56" height="34" rx="2" fill="url(#gold)"/>
+  <path d="M196 140 h120 v60 c0 66-26 100-60 120 c-34-20-60-54-60-120z" fill="url(#gold)"/>
+  <path d="M19<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <liok  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100% 0    <li50      <stop offset="0%" stop-color="#0D4A2E"/>
+      <stop offsid      <stop offset="100%" stop-color="#1B5E20="    </linearGradient>
+    <linearGradient id="g#1    <linearGradient "2      <stop offset="95 l10 7.5 l-3.5 11.5 h-13 l-3.5-11.5z" fill="#      <stop offset="100%" stop-color="#F9A8251.    </linearGradient>
+    <linearGradient id="b"M    <linearGradient 5       <stop offset="0%" stop-color=""/>
+  <path d="M248 140 l10 7.5      <stop offset="100%" stop-color="#E8E8E8>
+    </linearGradient>
+  </defs>
+  <circle cx="2.5  </defs>
+  <circle 0"  <circlly  <rect x="216" y="370" width="80" height="16" rx="46   <rect x0,72 240,64 252,64" fill="url(#gold)"/>
+</svg>
