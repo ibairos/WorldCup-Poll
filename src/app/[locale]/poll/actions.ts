@@ -5,7 +5,7 @@ export { getCompetitionAction } from "./competition-actions";
 export { getTeamsAction, getPlayersAction } from "./team-actions";
 export { getMatchesAction, getTodayMatchesAction } from "./match-actions";
 
-export async function getMyLeaguesAction() {
+export async function getMyLeaguesAction(competitionId?: string) {
   const user = await requireAuth();
 
   const memberships = await prisma.leagueMembership.findMany({
@@ -19,7 +19,10 @@ export async function getMyLeaguesAction() {
         },
       },
       cupPredictions: {
+        where: competitionId ? { competitionId } : undefined,
         select: { id: true, competitionId: true },
+        orderBy: { createdAt: "desc" },
+        take: 1,
       },
     },
     orderBy: { joinedAt: "asc" },

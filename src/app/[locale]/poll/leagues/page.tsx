@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
-import { getMyLeaguesAction, getAllLeaguesAction } from "@/app/[locale]/poll/actions";
+import { getCompetitionAction, getMyLeaguesAction, getAllLeaguesAction } from "@/app/[locale]/poll/actions";
 import { JoinLeagueForm } from "@/components/join-league-form";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +14,10 @@ export const dynamic = "force-dynamic";
 export default async function LeaguesPage() {
   const t = await getTranslations("leagues");
 
+  const competition = await getCompetitionAction();
+
   const [myLeagues, allLeagues] = await Promise.all([
-    getMyLeaguesAction(),
+    getMyLeaguesAction(competition?.id),
     getAllLeaguesAction(),
   ]);
 

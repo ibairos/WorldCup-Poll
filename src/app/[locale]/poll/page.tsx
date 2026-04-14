@@ -17,15 +17,13 @@ export default async function PollDashboardPage() {
   const tc = await getTranslations("common");
   const tTeams = await getTranslations("teams");
 
-  const [competition, myLeagues, todayMatches] = await Promise.all([
-    getCompetitionAction(),
-    getMyLeaguesAction(),
-    getTodayMatchesAction(),
-  ]);
+  const competition = await getCompetitionAction();
 
-  const leaderboard = competition
-    ? await getLeaderboardAction(competition.id)
-    : { data: [] };
+  const [myLeagues, todayMatches, leaderboard] = await Promise.all([
+    getMyLeaguesAction(competition?.id),
+    getTodayMatchesAction(),
+    competition ? getLeaderboardAction(competition.id) : Promise.resolve({ data: [] }),
+  ]);
 
   const isLocked = isCompetitionLocked(competition);
 
