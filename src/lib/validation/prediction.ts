@@ -14,6 +14,7 @@ export const matchPredictionItemSchema = z.object({
   predictedAwayTeamId: z.string().min(1).optional(),
 }).refine((data) => {
   if (!data.predictedAdvancingTeamId) return true;
+  if (!data.predictedHomeTeamId || !data.predictedAwayTeamId) return true;
   return data.predictedAdvancingTeamId === data.predictedHomeTeamId ||
     data.predictedAdvancingTeamId === data.predictedAwayTeamId;
 }, { message: "Advancing team must be one of the match participants" });
