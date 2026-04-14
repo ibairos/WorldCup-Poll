@@ -17,5 +17,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/(es|en|eu)/:path*"],
+  matcher: ["/((?!api|_next|.*\\..*).*)" ],
 };
