@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getCompetitionAction, getMatchesAction } from "@/app/[locale]/poll/actions";
+import { getCompetitionAction, getMatchesAction, getTeamsAction } from "@/app/[locale]/poll/actions";
 import { teamDisplayName } from "@/lib/team-display";
 import { EnterResultForm } from "@/components/admin/enter-result-form";
 
@@ -11,7 +11,16 @@ export default async function AdminResultsPage() {
   const tTeams = await getTranslations("teams");
 
   const competition = await getCompetitionAction();
-  const matches = await getMatchesAction(competition?.id);
+  const [matches, allTeams] = await Promise.all([
+    getMatchesAction(competition?.id),
+    getTeamsAction(),
+  ]);
+
+  const teamOptions = allTeams.map((team) => ({
+    id: team.id,
+    label: teamDisplayName(tTeams(team.code), team.code),
+    code: team.code,
+  }));
 
   const matchOptions = matches
     .map((m) => ({
@@ -44,7 +53,7 @@ export default async function AdminResultsPage() {
           <CardDescription>{t("chooseMatchDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <EnterResultForm matches={matchOptions} />
+          <EnterResultForm matches={matchOptions} teams={teamOptions} />
         </CardContent>
       </Card>
     </div>

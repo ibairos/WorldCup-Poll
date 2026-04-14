@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { enterMatchResultAction } from "@/app/[locale]/poll/admin/actions";
+import { enterMatchResultAction, assignKnockoutTeamAction } from "@/app/[locale]/poll/admin/actions";
 
 interface MatchOption {
   id: string;
@@ -27,11 +27,18 @@ interface MatchOption {
   hasResult: boolean;
 }
 
-interface EnterResultFormProps {
-  matches: MatchOption[];
+interface TeamOption {
+  id: string;
+  label: string;
+  code: string;
 }
 
-export function EnterResultForm({ matches }: EnterResultFormProps) {
+interface EnterResultFormProps {
+  matches: MatchOption[];
+  teams: TeamOption[];
+}
+
+export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
   const router = useRouter();
   const [selectedMatchId, setSelectedMatchId] = useState("");
   const [homeScore, setHomeScore] = useState(0);
@@ -39,17 +46,60 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
   const [homePenalty, setHomePenalty] = useState<number | undefined>(undefined);
   const [awayPenalty, setAwayPenalty] = useState<number | undefined>(undefined);
   const [advancingTeamId, setAdvancingTeamId] = useState<string | undefined>(undefined);
+  const [assignHomeTeamId, setAssignHomeTeamId] = useState("");
+  const [assignAwayTeamId, setAssignAwayTeamId] = useState("");
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("admin");
   const te = useTranslations("errors");
 
   const selectedMatch = matches.find((m) => m.id === selectedMatchId);
   const isKnockout = selectedMatch && selectedMatch.stage !== "GROUP";
+  const needsTeamAssignment = isKnockout && !selectedMatch.hasTeams;
+  const effectiveHomeTeamId = needsTeamAssignment ? assignHomeTeamId : selectedMatch?.homeTeamId;
+  const effectiveAwayTeamId = needsTeamAssignment ? assignAwayTeamId : selectedMatch?.awayTeamId;
   const isKnockoutDraw = isKnockout && homeScore === awayScore;
 
+  const effectiveHomeLabel = needsTeamAssignment
+    ? (teams.find((t) => t.id === assignHomeTeamId)?.label ?? selectedMatch?.homeLabel ?? "")
+    : (selectedMatch?.homeLabel ?? "");
+  const effectiveAwayLabel = needsTeamAssignment
+    ? (teams.find((t) => t.id === assignAwayTeamId)?.label ?? selectedMatch?.awayLabel ?? "")
+    : (selectedMatch?.awayLabel ?? "");
+
+  const canSubmit =
+    !!selectedMatchId &&
+    (!needsTeamAssignment || (!!assignHomeTeamId && !!assignAwayTeamId && assignHomeTeamId !== assignAwayTeamId)) &&
+    (!isKnockoutDraw || !!advancingTeamId);
+
+  function handleMatchSelect(matchId: string) {
+    setSelectedMatchId(matchId);
+    setAssignHomeTeamId("");
+    setAssignAwayTeamId("");
+    setAdvancingTeamId(undefined);
+    const match = matches.find((m) => m.id === matchId);
+    if (match?.homeScore !== null && match?.homeScore !== undefined) setHomeScore(match.homeScore);
+    else setHomeScore(0);
+    if (match?.awayScore !== null && match?.awayScore !== undefined) setAwayScore(match.awayScore);
+    else setAwayScore(0);
+    setHomePenalty(undefined);
+    setAwayPenalty(undefined);
+  }
+
   function handleSubmit() {
-    if (!selectedMatchId) return;
+    if (!selectedMatchId || !canSubmit) return;
     startTransition(async () => {
+      if (needsTeamAssignment) {
+        const assignResult = await assignKnockoutTeamAction({
+          matchId: selectedMatchId,
+          homeTeamId: assignHomeTeamId,
+          awayTeamId: assignAwayTeamId,
+        });
+        if (assignResult.error) {
+          toast.error(te(assignResult.error));
+          return;
+        }
+      }
+
       const result = await enterMatchResultAction({
         matchId: selectedMatchId,
         homeScore,
@@ -68,6 +118,8 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         setHomePenalty(undefined);
         setAwayPenalty(undefined);
         setAdvancingTeamId(undefined);
+        setAssignHomeTeamId("");
+        setAssignAwayTeamId("");
         router.refresh();
       }
     });
@@ -80,21 +132,14 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
         <NativeSelect
           id="matchSelect"
           value={selectedMatchId}
-          onChange={(e) => {
-            setSelectedMatchId(e.target.value);
-            const match = matches.find((m) => m.id === e.target.value);
-            if (match?.homeScore !== null && match?.homeScore !== undefined) setHomeScore(match.homeScore);
-            else setHomeScore(0);
-            if (match?.awayScore !== null && match?.awayScore !== undefined) setAwayScore(match.awayScore);
-            else setAwayScore(0);
-          }}
+          onChange={(e) => handleMatchSelect(e.target.value)}
         >
           <option value="">{t("chooseMatch")}</option>
           <optgroup label={t("needsResult")}>
             {matches.filter((m) => !m.hasResult).map((m) => {
               const date = new Date(m.datetime).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
               return (
-                <option key={m.id} value={m.id} disabled={!m.hasTeams}>
+                <option key={m.id} value={m.id}>
                   {date} · #{m.matchNumber} ({m.stage}{m.group ? ` ${m.group}` : ""}) — {m.homeLabel} vs {m.awayLabel}
                   {!m.hasTeams ? ` ${t("teamsNotAssigned")}` : ""}
                 </option>
@@ -116,13 +161,47 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
 
       {selectedMatch && (
         <>
+          {needsTeamAssignment && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/30">
+              <p className="mb-3 text-sm font-medium text-amber-700 dark:text-amber-400">
+                {t("assignTeamsFirst")}
+              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label>{t("assignHomeTeam")}</Label>
+                  <NativeSelect value={assignHomeTeamId} onChange={(e) => setAssignHomeTeamId(e.target.value)}>
+                    <option value="">{t("chooseTeam")}</option>
+                    {teams.map((team) => (
+                      <option key={team.id} value={team.id} disabled={team.id === assignAwayTeamId}>
+                        {team.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                  <p className="text-xs text-muted-foreground">{selectedMatch.homeLabel}</p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>{t("assignAwayTeam")}</Label>
+                  <NativeSelect value={assignAwayTeamId} onChange={(e) => setAssignAwayTeamId(e.target.value)}>
+                    <option value="">{t("chooseTeam")}</option>
+                    {teams.map((team) => (
+                      <option key={team.id} value={team.id} disabled={team.id === assignHomeTeamId}>
+                        {team.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                  <p className="text-xs text-muted-foreground">{selectedMatch.awayLabel}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>{t("score", { team: selectedMatch.homeLabel })}</Label>
+              <Label>{t("score", { team: needsTeamAssignment ? effectiveHomeLabel || selectedMatch.homeLabel : selectedMatch.homeLabel })}</Label>
               <Input type="number" min={0} value={homeScore} onChange={(e) => setHomeScore(Math.max(0, parseInt(e.target.value) || 0))} />
             </div>
             <div className="space-y-1.5">
-              <Label>{t("score", { team: selectedMatch.awayLabel })}</Label>
+              <Label>{t("score", { team: needsTeamAssignment ? effectiveAwayLabel || selectedMatch.awayLabel : selectedMatch.awayLabel })}</Label>
               <Input type="number" min={0} value={awayScore} onChange={(e) => setAwayScore(Math.max(0, parseInt(e.target.value) || 0))} />
             </div>
           </div>
@@ -138,22 +217,22 @@ export function EnterResultForm({ matches }: EnterResultFormProps) {
               </div>
             </div>
           )}
-          {isKnockoutDraw && selectedMatch.homeTeamId && selectedMatch.awayTeamId && (
+          {isKnockoutDraw && effectiveHomeTeamId && effectiveAwayTeamId && (
             <div className="space-y-1.5">
               <Label>{t("whoAdvanced")}</Label>
               <div className="flex gap-2">
-                <Button type="button" size="sm" variant={advancingTeamId === selectedMatch.homeTeamId ? "default" : "outline"}
-                  onClick={() => setAdvancingTeamId(selectedMatch.homeTeamId!)} className="flex-1">
-                  {selectedMatch.homeLabel}
+                <Button type="button" size="sm" variant={advancingTeamId === effectiveHomeTeamId ? "default" : "outline"}
+                  onClick={() => setAdvancingTeamId(effectiveHomeTeamId!)} className="flex-1">
+                  {effectiveHomeLabel || selectedMatch.homeLabel}
                 </Button>
-                <Button type="button" size="sm" variant={advancingTeamId === selectedMatch.awayTeamId ? "default" : "outline"}
-                  onClick={() => setAdvancingTeamId(selectedMatch.awayTeamId!)} className="flex-1">
-                  {selectedMatch.awayLabel}
+                <Button type="button" size="sm" variant={advancingTeamId === effectiveAwayTeamId ? "default" : "outline"}
+                  onClick={() => setAdvancingTeamId(effectiveAwayTeamId!)} className="flex-1">
+                  {effectiveAwayLabel || selectedMatch.awayLabel}
                 </Button>
               </div>
             </div>
           )}
-          <Button onClick={handleSubmit} disabled={isPending || (isKnockoutDraw && !advancingTeamId)}>
+          <Button onClick={handleSubmit} disabled={isPending || !canSubmit}>
             {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("saving")}</>) : t("saveResult")}
           </Button>
         </>
