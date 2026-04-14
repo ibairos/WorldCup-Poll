@@ -15,8 +15,11 @@ function resolveKnockoutTeam(
   allMatches: MatchData[],
   matchScores: Record<string, MatchScoreEntry>,
   knockoutAdvancers: Record<string, string>,
-  r32PlaceholderMap: Map<string, string>
+  r32PlaceholderMap: Map<string, string>,
+  depth: number = 0
 ): string | null {
+  if (depth > 10) return null;
+
   const placeholder = side === "home" ? match.placeholderHome : match.placeholderAway;
 
   if (match.stage === "ROUND_OF_32") {
@@ -33,8 +36,8 @@ function resolveKnockoutTeam(
     const matchNum = parseInt(winnerMatch[1]);
     const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
     if (sourceMatch) {
-      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
-      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
+      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
+      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
       if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
         const { homeScore, awayScore } = matchScores[sourceMatch.id];
         if (homeScore > awayScore) return sourceHome;
@@ -49,8 +52,8 @@ function resolveKnockoutTeam(
     const matchNum = parseInt(loserMatch[1]);
     const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
     if (sourceMatch) {
-      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
-      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap);
+      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
+      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
       if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
         const { homeScore, awayScore } = matchScores[sourceMatch.id];
         if (homeScore > awayScore) return sourceAway;
