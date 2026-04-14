@@ -68,7 +68,20 @@ if [ "${1:-}" = "--seed" ]; then
   docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" exec -u root app node ./node_modules/prisma/build/index.js db seed
 fi
 
-# ── 7. Done ─────────────────────────────────────────────
+# ── 7. Backup setup (optional) ──────────────────────────
+if [ "${1:-}" = "--setup-backups" ] || [ "${2:-}" = "--setup-backups" ]; then
+  echo ""
+  echo "🗄️  Setting up automated backups..."
+  bash "$(dirname "$0")/scripts/setup-backup-cron.sh"
+elif ! crontab -l 2>/dev/null | grep -q 'worldcup-poll-backup'; then
+  echo ""
+  echo "💡 To set up automated hourly backups with remote sync:"
+  echo "   1. Edit scripts/backup.env with your settings"
+  echo "   2. Run: bash scripts/setup-backup-cron.sh"
+  echo "   (or re-run: ./deploy.sh --setup-backups)"
+fi
+
+# ── 8. Done ─────────────────────────────────────────────
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "🎉 Deployment complete!"
@@ -81,4 +94,10 @@ echo "   • Stop:          docker compose -f docker-compose.prod.yml --env-file
 echo "   • Restart:       docker compose -f docker-compose.prod.yml --env-file $ENV_FILE up -d"
 echo "   • Seed DB:       ./deploy.sh --seed"
 echo "   • DB shell:      docker compose -f docker-compose.prod.yml exec db psql -U postgres worldcup_poll"
+echo ""
+echo "   Backup commands:"
+echo "   • Setup backups: bash scripts/setup-backup-cron.sh"
+echo "   • Manual backup: bash scripts/backup.sh"
+echo "   • List backups:  bash scripts/restore.sh --list"
+echo "   • Restore:       bash scripts/restore.sh --latest"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
