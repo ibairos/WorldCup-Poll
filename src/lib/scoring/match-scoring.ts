@@ -19,12 +19,6 @@ function computeMatchPredictionPoints(
 
   if (correctOutcome) {
     points += rules.get(`${stage}_CORRECT_OUTCOME`) ?? 0;
-
-    const predictedGD = predictedHome - predictedAway;
-    const actualGD = actualHome - actualAway;
-    if (predictedGD === actualGD) {
-      points += rules.get(`${stage}_CORRECT_GOAL_DIFFERENCE`) ?? 0;
-    }
   }
 
   if (predictedHome === actualHome && predictedAway === actualAway) {

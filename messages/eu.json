@@ -277,7 +277,7 @@
     "fullRescore": "Guztia Birkalkulatu",
     "predictionsLocked": "Aurreikuspenak blokeatuta.",
     "predictionsUnlocked": "Aurreikuspenak desblokeatuta.",
-    "rescoreComplete": "Birkalkulazioa osatuta: {match} partida, {group} talde, {advancement} aurrerapen, {totals} guztira eguneratuta.",
+    "rescoreComplete": "Birkalkulazioa osatuta: {match} partida, {advancement} aurrerapen, {totals} guztira eguneratuta.",
     "noCompetition": "Ez da lehiaketarik aurkitu.",
     "goalsPageTitle": "Golak",
     "goalsPageSubtitle": "Erregistratu bukatutako partiden goleatzaileak. Urrezko Botaren puntuaziorako erabiltzen da.",

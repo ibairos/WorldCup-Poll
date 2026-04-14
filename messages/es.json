@@ -277,7 +277,7 @@
     "fullRescore": "Recalcular Todo",
     "predictionsLocked": "Predicciones bloqueadas.",
     "predictionsUnlocked": "Predicciones desbloqueadas.",
-    "rescoreComplete": "Recalculación completada: {match} partidos, {group} grupos, {advancement} avances, {totals} totales actualizados.",
+    "rescoreComplete": "Recalculación completada: {match} partidos, {advancement} avances, {totals} totales actualizados.",
     "noCompetition": "No se encontró competición.",
     "goalsPageTitle": "Goles",
     "goalsPageSubtitle": "Registrar goleadores de partidos completados. Se usa para la puntuación de la Bota de Oro.",

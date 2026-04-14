@@ -315,39 +315,27 @@ async function main() {
   // 2. Upsert Scoring Rules
   // ── Easy to modify: change point values here ──────────
   const scoringRules = [
-    // Match predictions — Group stage
+    // Match predictions — Group stage (max 3 per match)
     { name: "GROUP_CORRECT_OUTCOME", points: 1 },
-    { name: "GROUP_CORRECT_GOAL_DIFFERENCE", points: 1 },
-    { name: "GROUP_EXACT_SCORE", points: 1 },
-    // Match predictions — Round of 32
+    { name: "GROUP_EXACT_SCORE", points: 2 },
+    // Match predictions — Round of 32 (max 3 per match)
     { name: "ROUND_OF_32_CORRECT_OUTCOME", points: 1 },
-    { name: "ROUND_OF_32_CORRECT_GOAL_DIFFERENCE", points: 2 },
-    { name: "ROUND_OF_32_EXACT_SCORE", points: 3 },
-    // Match predictions — Round of 16
-    { name: "ROUND_OF_16_CORRECT_OUTCOME", points: 1 },
-    { name: "ROUND_OF_16_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    { name: "ROUND_OF_32_EXACT_SCORE", points: 2 },
+    // Match predictions — Round of 16 (max 5 per match)
+    { name: "ROUND_OF_16_CORRECT_OUTCOME", points: 2 },
     { name: "ROUND_OF_16_EXACT_SCORE", points: 3 },
-    // Match predictions — Quarter-finals
-    { name: "QUARTER_FINAL_CORRECT_OUTCOME", points: 1 },
-    { name: "QUARTER_FINAL_CORRECT_GOAL_DIFFERENCE", points: 2 },
-    { name: "QUARTER_FINAL_EXACT_SCORE", points: 3 },
-    // Match predictions — Semi-finals
-    { name: "SEMI_FINAL_CORRECT_OUTCOME", points: 1 },
-    { name: "SEMI_FINAL_CORRECT_GOAL_DIFFERENCE", points: 2 },
-    { name: "SEMI_FINAL_EXACT_SCORE", points: 3 },
-    // Match predictions — Third-place match
-    { name: "THIRD_PLACE_CORRECT_OUTCOME", points: 1 },
-    { name: "THIRD_PLACE_CORRECT_GOAL_DIFFERENCE", points: 2 },
+    // Match predictions — Quarter-finals (max 6 per match)
+    { name: "QUARTER_FINAL_CORRECT_OUTCOME", points: 2 },
+    { name: "QUARTER_FINAL_EXACT_SCORE", points: 4 },
+    // Match predictions — Semi-finals (max 7 per match)
+    { name: "SEMI_FINAL_CORRECT_OUTCOME", points: 3 },
+    { name: "SEMI_FINAL_EXACT_SCORE", points: 4 },
+    // Match predictions — Third-place match (max 5 per match)
+    { name: "THIRD_PLACE_CORRECT_OUTCOME", points: 2 },
     { name: "THIRD_PLACE_EXACT_SCORE", points: 3 },
-    // Match predictions — Final
-    { name: "FINAL_CORRECT_OUTCOME", points: 1 },
-    { name: "FINAL_CORRECT_GOAL_DIFFERENCE", points: 2 },
-    { name: "FINAL_EXACT_SCORE", points: 3 },
-    // Group position predictions (per correct pick)
-    { name: "GROUP_POSITION_FIRST", points: 1 },
-    { name: "GROUP_POSITION_SECOND", points: 1 },
-    { name: "GROUP_POSITION_THIRD", points: 1 },
-    { name: "GROUP_POSITION_FOURTH", points: 1 },
+    // Match predictions — Final (max 8 per match)
+    { name: "FINAL_CORRECT_OUTCOME", points: 3 },
+    { name: "FINAL_EXACT_SCORE", points: 5 },
     // Advancement predictions (per correct team, escalating)
     { name: "ADVANCEMENT_ROUND_OF_32", points: 1 },
     { name: "ADVANCEMENT_ROUND_OF_16", points: 2 },

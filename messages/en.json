@@ -277,7 +277,7 @@
     "fullRescore": "Full Rescore",
     "predictionsLocked": "Predictions locked.",
     "predictionsUnlocked": "Predictions unlocked.",
-    "rescoreComplete": "Rescore complete: {match} match, {group} group, {advancement} advancement, {totals} totals updated.",
+    "rescoreComplete": "Rescore complete: {match} match, {advancement} advancement, {totals} totals updated.",
     "noCompetition": "No competition found.",
     "goalsPageTitle": "Goals",
     "goalsPageSubtitle": "Record goal scorers for completed matches. Used for Golden Boot scoring.",
