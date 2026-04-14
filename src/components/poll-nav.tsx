@@ -9,6 +9,7 @@ import {
   Calendar,
   Shield,
   Trophy,
+  BookOpen,
   Menu,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const navItems: NavItem[] = [
   { labelKey: "leagues", href: "/poll/leagues", icon: Users },
   { labelKey: "matches", href: "/poll/matches", icon: Calendar },
   { labelKey: "leaderboard", href: "/poll/leaderboard", icon: Trophy },
+  { labelKey: "rules", href: "/poll/rules", icon: BookOpen },
   { labelKey: "admin", href: "/poll/admin", icon: Shield, adminOnly: true },
 ];
 
