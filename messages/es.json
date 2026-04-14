@@ -148,6 +148,7 @@
     "potentialThird": "Posible 3º (Mejores 8)",
     "cantDetermineYet": "Algunos partidos no se pueden determinar aún. Completa primero las predicciones de la fase de grupos.",
     "teamsNotDetermined": "Equipos aún no determinados. Ajusta las predicciones de grupo para resolver este partido.",
+    "thirdPlaceUnresolvable": "No se puede determinar el equipo tercero. Prueba a ajustar los marcadores de los grupos relacionados para cambiar qué equipos quedan terceros.",
     "drawWhoAdvancesET": "Empate — ¿quién avanza? (Prórroga / Penaltis)",
     "final": "Final",
     "thirdPlace": "3er Puesto",

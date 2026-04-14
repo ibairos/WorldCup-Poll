@@ -148,6 +148,7 @@
     "potentialThird": "Potential 3rd (Best 8)",
     "cantDetermineYet": "Some matches can't be determined yet. Complete the group stage predictions first.",
     "teamsNotDetermined": "Teams not yet determined. Adjust group predictions to resolve this match.",
+    "thirdPlaceUnresolvable": "Third-place team can't be resolved. Try adjusting scores in the related groups to change which teams finish 3rd.",
     "drawWhoAdvancesET": "Draw — who advances? (Extra time / Penalties)",
     "final": "Final",
     "thirdPlace": "3rd Place",

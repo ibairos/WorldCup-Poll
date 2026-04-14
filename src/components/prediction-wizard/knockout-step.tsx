@@ -71,7 +71,9 @@ export function KnockoutStep({
             />
             {!canPredict && (
               <p className="text-xs text-muted-foreground italic text-center">
-                {t("teamsNotDetermined")}
+                {(match.placeholderHome?.includes("3rd") || match.placeholderAway?.includes("3rd"))
+                  ? t("thirdPlaceUnresolvable")
+                  : t("teamsNotDetermined")}
               </p>
             )}
             {isDraw && homeTeamId && awayTeamId && (
