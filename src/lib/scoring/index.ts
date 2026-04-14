@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { scoreAllMatchPredictions } from "./match-scoring";
+import { scoreGroupPositionPredictions } from "./group-scoring";
 import { scoreAdvancementPredictions } from "./advancement-scoring";
 import { scoreTournamentPredictions } from "./tournament-scoring";
 
 export { scoreAllMatchPredictions } from "./match-scoring";
+export { scoreGroupPositionPredictions } from "./group-scoring";
 export { scoreAdvancementPredictions } from "./advancement-scoring";
 export { scoreTournamentPredictions } from "./tournament-scoring";
 
@@ -59,6 +61,7 @@ export async function recalculateCupPredictionTotals(competitionId: string): Pro
 
 export async function scoreAllForCompetition(competitionId: string): Promise<{
   matchPredictionsUpdated: number;
+  groupPositionUpdated: number;
   advancementUpdated: number;
   tournamentUpdated: number;
   totalsUpdated: number;
@@ -66,9 +69,10 @@ export async function scoreAllForCompetition(competitionId: string): Promise<{
   const rules = await loadScoringRules(competitionId);
 
   const matchPredictionsUpdated = await scoreAllMatchPredictions(competitionId, rules);
+  const groupPositionUpdated = await scoreGroupPositionPredictions(competitionId, rules);
   const advancementUpdated = await scoreAdvancementPredictions(competitionId, rules);
   const tournamentUpdated = await scoreTournamentPredictions(competitionId, rules);
   const totalsUpdated = await recalculateCupPredictionTotals(competitionId);
 
-  return { matchPredictionsUpdated, advancementUpdated, tournamentUpdated, totalsUpdated };
+  return { matchPredictionsUpdated, groupPositionUpdated, advancementUpdated, tournamentUpdated, totalsUpdated };
 }

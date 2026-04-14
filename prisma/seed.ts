@@ -342,6 +342,8 @@ async function main() {
     { name: "ADVANCEMENT_QUARTER_FINAL", points: 3 },
     { name: "ADVANCEMENT_SEMI_FINAL", points: 4 },
     { name: "ADVANCEMENT_FINAL", points: 5 },
+    // Group position predictions (per correct team-position pick)
+    { name: "GROUP_POSITION_CORRECT", points: 2 },
     // Tournament predictions
     { name: "CHAMPION", points: 15 },
     { name: "RUNNER_UP", points: 7 },

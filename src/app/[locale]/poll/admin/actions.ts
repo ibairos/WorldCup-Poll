@@ -226,7 +226,7 @@ export async function rescoreCompetitionAction(data: {
   competitionId: string;
 }): Promise<{
   error: string | null;
-  result: { matchPredictionsUpdated: number; advancementUpdated: number; tournamentUpdated: number; totalsUpdated: number } | null;
+  result: { matchPredictionsUpdated: number; groupPositionUpdated: number; advancementUpdated: number; tournamentUpdated: number; totalsUpdated: number } | null;
 }> {
   try {
     await requireAdmin();

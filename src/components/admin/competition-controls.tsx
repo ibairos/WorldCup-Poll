@@ -48,6 +48,7 @@ export function CompetitionControls({
         toast.success(
           t("rescoreComplete", {
             match: result.result.matchPredictionsUpdated,
+            group: result.result.groupPositionUpdated,
             advancement: result.result.advancementUpdated,
             totals: result.result.totalsUpdated,
           })
