@@ -343,7 +343,7 @@
     "LEAGUE_NAME_EXISTS": "Dagoeneko izen hau duen liga bat existitzen da.",
     "INVALID_LEAGUE_OR_PASSWORD": "Liga edo pasahitz okerra.",
     "ALREADY_MEMBER": "Dagoeneko liga honetako kidea zara.",
-    "DISPLAY_NAME_TAKEN": "Izen ikusgarri hau dagoeneko hartuta dago liga honetan.",
+    "DISPLAY_NAME_TAKEN": "Izen ikusgarri hau dagoeneko hartuta dago liga honetan. Mesedez, aukeratu beste bat.",
     "NOT_A_MEMBER": "Ez zara liga honetako kidea.",
     "ADMIN_CANNOT_LEAVE": "Liga administratzaileek ezin dute beren liga utzi.",
     "MATCH_NOT_FOUND": "Partida ez da aurkitu.",

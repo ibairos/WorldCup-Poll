@@ -343,7 +343,7 @@
     "LEAGUE_NAME_EXISTS": "A league with this name already exists.",
     "INVALID_LEAGUE_OR_PASSWORD": "Invalid league or password.",
     "ALREADY_MEMBER": "You are already a member of this league.",
-    "DISPLAY_NAME_TAKEN": "This display name is already taken in this league.",
+    "DISPLAY_NAME_TAKEN": "This display name is already taken in this league. Please choose a different one.",
     "NOT_A_MEMBER": "You are not a member of this league.",
     "ADMIN_CANNOT_LEAVE": "League administrators cannot leave their own league.",
     "MATCH_NOT_FOUND": "Match not found.",

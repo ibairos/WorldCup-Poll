@@ -343,7 +343,7 @@
     "LEAGUE_NAME_EXISTS": "Ya existe una liga con este nombre.",
     "INVALID_LEAGUE_OR_PASSWORD": "Liga o contraseña incorrectos.",
     "ALREADY_MEMBER": "Ya eres miembro de esta liga.",
-    "DISPLAY_NAME_TAKEN": "Este nombre visible ya está en uso en esta liga.",
+    "DISPLAY_NAME_TAKEN": "Este nombre visible ya está en uso en esta liga. Por favor, elige otro.",
     "NOT_A_MEMBER": "No eres miembro de esta liga.",
     "ADMIN_CANNOT_LEAVE": "Los administradores de liga no pueden abandonar su propia liga.",
     "MATCH_NOT_FOUND": "Partido no encontrado.",
