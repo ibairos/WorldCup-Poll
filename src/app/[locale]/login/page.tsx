@@ -1,8 +1,7 @@
-import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Trophy } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import LoginForm from "@/components/auth/login-form";
 import { loginAction } from "./actions";
 import { auth } from "@/auth";
@@ -19,11 +18,10 @@ export default async function LoginPage(props: LoginPageProps) {
   setRequestLocale(locale);
   const session = await auth();
   if (session?.user?.id) {
-    redirect("/poll");
+    redirect({ href: "/poll", locale });
   }
   const searchParams = await props.searchParams;
   const t = await getTranslations("auth");
-  const tc = await getTranslations("common");
 
   return (
     <div className="gradient-hero field-pattern flex min-h-screen items-center justify-center px-6 py-16">

@@ -3,6 +3,8 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { loginSchema } from "@/lib/validation/auth";
+import { getLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
 export async function loginAction(
   _prevState: { error?: string | null },
@@ -17,10 +19,12 @@ export async function loginAction(
     return { error: "INVALID_CREDENTIALS" };
   }
   try {
+    const locale = await getLocale();
+    const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirectTo: "/poll",
+      redirectTo: `${prefix}/poll`,
     });
     return { error: null };
   } catch (e) {

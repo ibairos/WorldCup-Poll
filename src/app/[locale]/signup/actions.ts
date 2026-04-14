@@ -5,6 +5,8 @@ import { AuthError } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { signupSchema } from "@/lib/validation/auth";
 import { signIn } from "@/auth";
+import { getLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
 export async function signupAction(
   _prevState: { error?: string | null },
@@ -39,10 +41,12 @@ export async function signupAction(
     },
   });
   try {
+    const locale = await getLocale();
+    const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
     await signIn("credentials", {
       email,
       password,
-      redirectTo: "/poll",
+      redirectTo: `${prefix}/poll`,
     });
     return { error: null };
   } catch (e) {

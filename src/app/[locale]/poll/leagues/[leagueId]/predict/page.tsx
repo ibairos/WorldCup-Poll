@@ -1,6 +1,6 @@
-import { redirect, notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { notFound } from "next/navigation";
+import { getTranslations, getLocale } from "next-intl/server";
+import { Link, redirect } from "@/i18n/navigation";
 import { requireAuth } from "@/lib/auth-utils";
 import { isCompetitionLocked } from "@/lib/action-utils";
 import { getCompetitionAction, getMatchesAction, getTeamsAction, getPlayersAction, getMembershipWithPredictionsAction } from "@/app/[locale]/poll/actions";
@@ -18,7 +18,7 @@ export default async function PredictPage({ params }: PredictPageProps) {
   const { leagueId } = await params;
   const t = await getTranslations("predictions");
 
-  try { await requireAuth(); } catch { redirect("/login"); }
+  try { await requireAuth(); } catch { const locale = await getLocale(); redirect({ href: "/login", locale }); }
 
   const membership = await getMembershipWithPredictionsAction(leagueId);
 
@@ -35,7 +35,10 @@ export default async function PredictPage({ params }: PredictPageProps) {
   const competition = await getCompetitionAction();
   if (!competition) { notFound(); }
 
-  if (isCompetitionLocked(competition)) { redirect(`/poll/leagues/${leagueId}`); }
+  if (isCompetitionLocked(competition)) {
+    const locale = await getLocale();
+    redirect({ href: `/poll/leagues/${leagueId}`, locale });
+  }
 
   const [matches, teams, players] = await Promise.all([
     getMatchesAction(competition.id), getTeamsAction(), getPlayersAction(),

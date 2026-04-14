@@ -1,8 +1,7 @@
-import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Trophy } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import SignupForm from "@/components/auth/signup-form";
 import { signupAction } from "./actions";
 import { auth } from "@/auth";
@@ -12,7 +11,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const session = await auth();
   if (session?.user?.id) {
-    redirect("/poll");
+    redirect({ href: "/poll", locale });
   }
 
   const t = await getTranslations("auth");

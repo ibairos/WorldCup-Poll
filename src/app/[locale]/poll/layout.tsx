@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { redirect } from "@/i18n/navigation";
+import { getLocale } from "next-intl/server";
 import { getUserRoleAction } from "@/lib/auth-utils";
 import { PollNav } from "@/components/poll-nav";
 import { PollHeader } from "@/components/poll-header";
@@ -12,7 +13,8 @@ export default async function PollLayout({
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login");
+    const locale = await getLocale();
+    redirect({ href: "/login", locale });
   }
 
   const { isAdmin } = await getUserRoleAction();
