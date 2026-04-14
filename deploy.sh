@@ -15,10 +15,11 @@ POSTGRES_USER=postgres
 POSTGRES_PASSWORD=CHANGE_ME_TO_A_STRONG_PASSWORD
 POSTGRES_DB=worldcup_poll
 
-# ── NextAuth ─────────────────────────────────────────────
+# ── Auth.js (NextAuth v5) ────────────────────────────────
 # Generate with: openssl rand -base64 32
-NEXTAUTH_SECRET=CHANGE_ME_GENERATE_A_SECRET
-NEXTAUTH_URL=http://YOUR_RASPBERRY_PI_IP:3000
+AUTH_SECRET=CHANGE_ME_GENERATE_A_SECRET
+AUTH_URL=http://YOUR_RASPBERRY_PI_IP:3000
+AUTH_TRUST_HOST=true
 
 # ── Google OAuth (optional) ──────────────────────────────
 AUTH_GOOGLE_ID=
@@ -37,8 +38,8 @@ if [ "${POSTGRES_PASSWORD:-}" = "CHANGE_ME_TO_A_STRONG_PASSWORD" ] || [ -z "${PO
   exit 1
 fi
 
-if [ "${NEXTAUTH_SECRET:-}" = "CHANGE_ME_GENERATE_A_SECRET" ] || [ -z "${NEXTAUTH_SECRET:-}" ]; then
-  echo "❌ NEXTAUTH_SECRET is not set in $ENV_FILE."
+if [ "${AUTH_SECRET:-}" = "CHANGE_ME_GENERATE_A_SECRET" ] || [ -z "${AUTH_SECRET:-}" ]; then
+  echo "❌ AUTH_SECRET is not set in $ENV_FILE."
   echo "   Generate one with: openssl rand -base64 32"
   exit 1
 fi
@@ -72,7 +73,7 @@ echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "🎉 Deployment complete!"
 echo ""
-echo "   App:  ${NEXTAUTH_URL:-http://localhost:3000}"
+echo "   App:  ${AUTH_URL:-http://localhost:3000}"
 echo ""
 echo "   Useful commands:"
 echo "   • View logs:     docker compose -f docker-compose.prod.yml logs -f app"

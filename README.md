@@ -113,10 +113,11 @@ See [`.env.example`](.env.example) for the full list:
 |----------|----------|-------------|
 | `DATABASE_URL` | Yes | PostgreSQL connection string (pooled) |
 | `DIRECT_URL` | Yes | PostgreSQL direct connection string |
-| `NEXTAUTH_SECRET` | Yes | Secret for NextAuth.js session signing |
-| `NEXTAUTH_URL` | Yes | Base URL of the app |
-| `GOOGLE_CLIENT_ID` | No | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret |
+| `AUTH_SECRET` | Yes | Secret for Auth.js session signing |
+| `AUTH_URL` | Yes | Base URL of the app |
+| `AUTH_TRUST_HOST` | Yes | Set to `true` behind a reverse proxy |
+| `AUTH_GOOGLE_ID` | No | Google OAuth client ID |
+| `AUTH_GOOGLE_SECRET` | No | Google OAuth client secret |
 
 ## License
 
