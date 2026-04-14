@@ -160,6 +160,8 @@
     "groupStageMatches": "Partidos fase de grupos",
     "knockoutMatches": "Partidos eliminatorias",
     "champion": "Campeón",
+    "runnerUpLabel": "Subcampeón",
+    "thirdPlaceLabel": "Tercer Puesto",
     "goldenBootLabel": "Bota de Oro",
     "goldenBallLabel": "Balón de Oro",
     "notSelected": "No seleccionado",
@@ -300,6 +302,10 @@
     "tournamentResultsSubtitle": "Establecer los ganadores del Campeón, Bota de Oro y Balón de Oro. La puntuación se activará automáticamente.",
     "championTitle": "Campeón",
     "championDescription": "Selecciona el equipo que ganó el torneo.",
+    "runnerUpTitle": "Subcampeón",
+    "runnerUpDescription": "Selecciona el equipo que quedó segundo (perdió la Final).",
+    "thirdPlaceTitle": "Tercer Puesto",
+    "thirdPlaceDescription": "Selecciona el equipo que ganó el partido por el tercer puesto.",
     "goldenBootTitle": "Bota de Oro",
     "goldenBootDescription": "Selecciona el jugador que marcó más goles.",
     "goldenBallTitle": "Balón de Oro",
@@ -373,6 +379,8 @@
   },
   "tournaments": {
     "CHAMPION": "Campeón",
+    "RUNNER_UP": "Subcampeón",
+    "THIRD_PLACE": "Tercer Puesto",
     "GOLDEN_BOOT": "Bota de Oro",
     "GOLDEN_BALL": "Balón de Oro"
   },

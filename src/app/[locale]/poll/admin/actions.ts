@@ -178,7 +178,7 @@ export async function assignKnockoutTeamAction(data: {
 
 export async function setTournamentResultAction(data: {
   competitionId: string;
-  type: "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL";
+  type: "CHAMPION" | "RUNNER_UP" | "THIRD_PLACE" | "GOLDEN_BOOT" | "GOLDEN_BALL";
   teamId?: string;
   playerId?: string;
 }): Promise<{ error: string | null }> {
@@ -197,7 +197,8 @@ export async function setTournamentResultAction(data: {
       return { error: "COMPETITION_NOT_FOUND" };
     }
 
-    if (type === "CHAMPION" && !teamId) {
+    const isTeamType = type === "CHAMPION" || type === "RUNNER_UP" || type === "THIRD_PLACE";
+    if (isTeamType && !teamId) {
       return { error: "CHAMPION_REQUIRES_TEAM" };
     }
     if ((type === "GOLDEN_BOOT" || type === "GOLDEN_BALL") && !playerId) {

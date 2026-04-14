@@ -343,7 +343,9 @@ async function main() {
     { name: "ADVANCEMENT_SEMI_FINAL", points: 4 },
     { name: "ADVANCEMENT_FINAL", points: 5 },
     // Tournament predictions
-    { name: "CHAMPION", points: 10 },
+    { name: "CHAMPION", points: 15 },
+    { name: "RUNNER_UP", points: 7 },
+    { name: "THIRD_PLACE", points: 3 },
     { name: "GOLDEN_BOOT", points: 5 },
     { name: "GOLDEN_BALL", points: 5 },
   ];

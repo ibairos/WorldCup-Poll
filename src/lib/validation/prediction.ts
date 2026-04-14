@@ -47,7 +47,7 @@ export const submitAdvancementPredictionsSchema = z.object({
 });
 
 export const tournamentPredictionItemSchema = z.object({
-  type: z.enum(["CHAMPION", "GOLDEN_BOOT", "GOLDEN_BALL"]),
+  type: z.enum(["CHAMPION", "RUNNER_UP", "THIRD_PLACE", "GOLDEN_BOOT", "GOLDEN_BALL"]),
   teamId: z.string().optional(),
   playerId: z.string().optional(),
 });
@@ -63,5 +63,5 @@ export const submitFullCupPredictionSchema = z.object({
   matchPredictions: z.array(matchPredictionItemSchema).min(104, "All 104 matches (72 group + 32 knockout) must be predicted"),
   groupPositionPredictions: z.array(groupPositionPredictionItemSchema).min(1).max(12),
   advancementPredictions: z.array(advancementPredictionItemSchema),
-  tournamentPredictions: z.array(tournamentPredictionItemSchema).max(3),
+  tournamentPredictions: z.array(tournamentPredictionItemSchema).max(5),
 });

@@ -58,12 +58,26 @@ export function ReviewStep({
 
   const finalMatch = matches.find((m) => m.stage === "FINAL");
   let champion = "TBD";
+  let runnerUp = "TBD";
   if (finalMatch) {
     const fHome = getKnockoutTeamForMatch(finalMatch, "home");
     const fAway = getKnockoutTeamForMatch(finalMatch, "away");
     if (fHome && fAway && matchScores[finalMatch.id]) {
       const winnerId = getWinner(fHome, fAway, matchScores[finalMatch.id], knockoutAdvancers, finalMatch.id);
       champion = winnerId ? teamName(winnerId) : "TBD";
+      const loserId = winnerId === fHome ? fAway : winnerId === fAway ? fHome : null;
+      runnerUp = loserId ? teamName(loserId) : "TBD";
+    }
+  }
+
+  const thirdPlaceMatch = matches.find((m) => m.stage === "THIRD_PLACE");
+  let thirdPlace = "TBD";
+  if (thirdPlaceMatch) {
+    const tpHome = getKnockoutTeamForMatch(thirdPlaceMatch, "home");
+    const tpAway = getKnockoutTeamForMatch(thirdPlaceMatch, "away");
+    if (tpHome && tpAway && matchScores[thirdPlaceMatch.id]) {
+      const winnerId = getWinner(tpHome, tpAway, matchScores[thirdPlaceMatch.id], knockoutAdvancers, thirdPlaceMatch.id);
+      thirdPlace = winnerId ? teamName(winnerId) : "TBD";
     }
   }
 
@@ -107,6 +121,14 @@ export function ReviewStep({
           <div className="flex justify-between">
             <span>{t("champion")}</span>
             <Badge>{champion}</Badge>
+          </div>
+          <div className="flex justify-between">
+            <span>{t("runnerUpLabel")}</span>
+            <Badge variant="secondary">{runnerUp}</Badge>
+          </div>
+          <div className="flex justify-between">
+            <span>{t("thirdPlaceLabel")}</span>
+            <Badge variant="secondary">{thirdPlace}</Badge>
           </div>
           <div className="flex justify-between">
             <span>{t("goldenBootLabel")}</span>

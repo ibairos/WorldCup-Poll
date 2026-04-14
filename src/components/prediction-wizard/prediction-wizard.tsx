@@ -182,17 +182,32 @@ export function PredictionWizard({
 
       const finalMatch = matches.find((m) => m.stage === "FINAL");
       let championTeamId = "";
+      let runnerUpTeamId = "";
       if (finalMatch) {
         const fHome = getKnockoutTeamForMatch(finalMatch, "home");
         const fAway = getKnockoutTeamForMatch(finalMatch, "away");
         if (fHome && fAway && state.matchScores[finalMatch.id]) {
           const winner = getWinnerFromScore(fHome, fAway, state.matchScores[finalMatch.id], state.knockoutAdvancers, finalMatch.id);
           championTeamId = winner ?? "";
+          runnerUpTeamId = winner === fHome ? fAway : winner === fAway ? fHome : "";
+        }
+      }
+
+      const thirdPlaceMatch = matches.find((m) => m.stage === "THIRD_PLACE");
+      let thirdPlaceTeamId = "";
+      if (thirdPlaceMatch) {
+        const tpHome = getKnockoutTeamForMatch(thirdPlaceMatch, "home");
+        const tpAway = getKnockoutTeamForMatch(thirdPlaceMatch, "away");
+        if (tpHome && tpAway && state.matchScores[thirdPlaceMatch.id]) {
+          const winner = getWinnerFromScore(tpHome, tpAway, state.matchScores[thirdPlaceMatch.id], state.knockoutAdvancers, thirdPlaceMatch.id);
+          thirdPlaceTeamId = winner ?? "";
         }
       }
 
       const tournamentPredictions: { type: string; teamId?: string; playerId?: string }[] = [];
       if (championTeamId) tournamentPredictions.push({ type: "CHAMPION", teamId: championTeamId });
+      if (runnerUpTeamId) tournamentPredictions.push({ type: "RUNNER_UP", teamId: runnerUpTeamId });
+      if (thirdPlaceTeamId) tournamentPredictions.push({ type: "THIRD_PLACE", teamId: thirdPlaceTeamId });
       if (state.goldenBootPlayerId) tournamentPredictions.push({ type: "GOLDEN_BOOT", playerId: state.goldenBootPlayerId });
       if (state.goldenBallPlayerId) tournamentPredictions.push({ type: "GOLDEN_BALL", playerId: state.goldenBallPlayerId });
 

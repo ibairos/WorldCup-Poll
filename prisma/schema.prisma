@@ -51,6 +51,8 @@ enum LineupStatus {
 
 enum TournamentPredictionType {
   CHAMPION
+  RUNNER_UP
+  THIRD_PLACE
   GOLDEN_BOOT
   GOLDEN_BALL
 }

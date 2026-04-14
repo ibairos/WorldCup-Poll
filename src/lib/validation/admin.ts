@@ -21,7 +21,7 @@ export const assignKnockoutTeamSchema = z.object({
 
 export const setTournamentResultSchema = z.object({
   competitionId: z.string().min(1),
-  type: z.enum(["CHAMPION", "GOLDEN_BOOT", "GOLDEN_BALL"]),
+  type: z.enum(["CHAMPION", "RUNNER_UP", "THIRD_PLACE", "GOLDEN_BOOT", "GOLDEN_BALL"]),
   teamId: z.string().min(1).optional(),
   playerId: z.string().min(1).optional(),
 });

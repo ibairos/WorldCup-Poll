@@ -160,6 +160,8 @@
     "groupStageMatches": "Group stage matches",
     "knockoutMatches": "Knockout matches",
     "champion": "Champion",
+    "runnerUpLabel": "Runner-up",
+    "thirdPlaceLabel": "Third Place",
     "goldenBootLabel": "Golden Boot",
     "goldenBallLabel": "Golden Ball",
     "notSelected": "Not selected",
@@ -300,6 +302,10 @@
     "tournamentResultsSubtitle": "Set the Champion, Golden Boot, and Golden Ball winners. Scoring will auto-trigger.",
     "championTitle": "Champion",
     "championDescription": "Select the team that won the tournament.",
+    "runnerUpTitle": "Runner-up",
+    "runnerUpDescription": "Select the team that finished second (lost the Final).",
+    "thirdPlaceTitle": "Third Place",
+    "thirdPlaceDescription": "Select the team that won the third-place match.",
     "goldenBootTitle": "Golden Boot",
     "goldenBootDescription": "Select the player who scored the most goals.",
     "goldenBallTitle": "Golden Ball",
@@ -373,6 +379,8 @@
   },
   "tournaments": {
     "CHAMPION": "Champion",
+    "RUNNER_UP": "Runner-up",
+    "THIRD_PLACE": "Third Place",
     "GOLDEN_BOOT": "Golden Boot",
     "GOLDEN_BALL": "Golden Ball"
   },

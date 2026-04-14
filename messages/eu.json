@@ -160,6 +160,8 @@
     "groupStageMatches": "Taldeen faseko partidak",
     "knockoutMatches": "Kanporaketako partidak",
     "champion": "Txapelduna",
+    "runnerUpLabel": "Azpitxapelduna",
+    "thirdPlaceLabel": "Hirugarren Postua",
     "goldenBootLabel": "Urrezko Bota",
     "goldenBallLabel": "Urrezko Baloia",
     "notSelected": "Hautatu gabe",
@@ -300,6 +302,10 @@
     "tournamentResultsSubtitle": "Ezarri Txapelduna, Urrezko Bota eta Urrezko Baloiaren irabazleak. Puntuazioa automatikoki aktibatuko da.",
     "championTitle": "Txapelduna",
     "championDescription": "Aukeratu txapelketa irabazi duen taldea.",
+    "runnerUpTitle": "Azpitxapelduna",
+    "runnerUpDescription": "Aukeratu bigarren geratu den taldea (Finala galdu duena).",
+    "thirdPlaceTitle": "Hirugarren Postua",
+    "thirdPlaceDescription": "Aukeratu hirugarren postuaren partidaren irabazlea.",
     "goldenBootTitle": "Urrezko Bota",
     "goldenBootDescription": "Aukeratu gol gehien sartu dituen jokalaria.",
     "goldenBallTitle": "Urrezko Baloia",
@@ -373,6 +379,8 @@
   },
   "tournaments": {
     "CHAMPION": "Txapelduna",
+    "RUNNER_UP": "Azpitxapelduna",
+    "THIRD_PLACE": "Hirugarren Postua",
     "GOLDEN_BOOT": "Urrezko Bota",
     "GOLDEN_BALL": "Urrezko Baloia"
   },

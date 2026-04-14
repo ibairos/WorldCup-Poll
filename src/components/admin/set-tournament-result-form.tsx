@@ -14,7 +14,8 @@ import { teamDisplayName } from "@/lib/team-display";
 
 interface Team { id: string; name: string; code: string; group: string; }
 interface Player { id: string; name: string; position: string; number: number; teamId: string; team: { name: string; code: string }; }
-interface ExistingResult { id: string; type: "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL"; team: { id: string; name: string; code: string } | null; player: { id: string; name: string } | null; }
+type TournamentType = "CHAMPION" | "RUNNER_UP" | "THIRD_PLACE" | "GOLDEN_BOOT" | "GOLDEN_BALL";
+interface ExistingResult { id: string; type: TournamentType; team: { id: string; name: string; code: string } | null; player: { id: string; name: string } | null; }
 
 interface SetTournamentResultFormProps {
   competitionId: string; teams: Team[]; players: Player[]; existingResults: ExistingResult[];
@@ -23,11 +24,11 @@ interface SetTournamentResultFormProps {
 function ResultSection({
   titleKey, descriptionKey, type, competitionId, teams, players, existingResult,
 }: {
-  titleKey: string; descriptionKey: string; type: "CHAMPION" | "GOLDEN_BOOT" | "GOLDEN_BALL";
+  titleKey: string; descriptionKey: string; type: TournamentType;
   competitionId: string; teams: Team[]; players: Player[]; existingResult?: ExistingResult;
 }) {
   const router = useRouter();
-  const isTeamType = type === "CHAMPION";
+  const isTeamType = type === "CHAMPION" || type === "RUNNER_UP" || type === "THIRD_PLACE";
   const [selectedId, setSelectedId] = useState(isTeamType ? (existingResult?.team?.id ?? "") : (existingResult?.player?.id ?? ""));
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("admin");
@@ -110,12 +111,16 @@ function ResultSection({
 
 export function SetTournamentResultForm({ competitionId, teams, players, existingResults }: SetTournamentResultFormProps) {
   const champion = existingResults.find((r) => r.type === "CHAMPION");
+  const runnerUp = existingResults.find((r) => r.type === "RUNNER_UP");
+  const thirdPlace = existingResults.find((r) => r.type === "THIRD_PLACE");
   const goldenBoot = existingResults.find((r) => r.type === "GOLDEN_BOOT");
   const goldenBall = existingResults.find((r) => r.type === "GOLDEN_BALL");
 
   return (
     <div className="flex flex-col gap-4">
       <ResultSection titleKey="championTitle" descriptionKey="championDescription" type="CHAMPION" competitionId={competitionId} teams={teams} players={players} existingResult={champion} />
+      <ResultSection titleKey="runnerUpTitle" descriptionKey="runnerUpDescription" type="RUNNER_UP" competitionId={competitionId} teams={teams} players={players} existingResult={runnerUp} />
+      <ResultSection titleKey="thirdPlaceTitle" descriptionKey="thirdPlaceDescription" type="THIRD_PLACE" competitionId={competitionId} teams={teams} players={players} existingResult={thirdPlace} />
       <ResultSection titleKey="goldenBootTitle" descriptionKey="goldenBootDescription" type="GOLDEN_BOOT" competitionId={competitionId} teams={teams} players={players} existingResult={goldenBoot} />
       <ResultSection titleKey="goldenBallTitle" descriptionKey="goldenBallDescription" type="GOLDEN_BALL" competitionId={competitionId} teams={teams} players={players} existingResult={goldenBall} />
     </div>

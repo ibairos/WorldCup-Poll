@@ -36,17 +36,47 @@ async function deriveResults(competitionId: string): Promise<Map<string, { teamI
 
   if (finalMatch && finalMatch.homeTeamId && finalMatch.awayTeamId && finalMatch.homeScore !== null && finalMatch.awayScore !== null) {
     let championTeamId: string | null = null;
+    let runnerUpTeamId: string | null = null;
     if (finalMatch.homeScore > finalMatch.awayScore) {
       championTeamId = finalMatch.homeTeamId;
+      runnerUpTeamId = finalMatch.awayTeamId;
     } else if (finalMatch.awayScore > finalMatch.homeScore) {
       championTeamId = finalMatch.awayTeamId;
+      runnerUpTeamId = finalMatch.homeTeamId;
     } else if (finalMatch.homePenaltyScore !== null && finalMatch.awayPenaltyScore !== null) {
       championTeamId = finalMatch.homePenaltyScore > finalMatch.awayPenaltyScore
         ? finalMatch.homeTeamId
         : finalMatch.awayTeamId;
+      runnerUpTeamId = finalMatch.homePenaltyScore > finalMatch.awayPenaltyScore
+        ? finalMatch.awayTeamId
+        : finalMatch.homeTeamId;
     }
     if (championTeamId) {
       results.set("CHAMPION", { teamIds: [championTeamId], playerIds: [] });
+    }
+    if (runnerUpTeamId) {
+      results.set("RUNNER_UP", { teamIds: [runnerUpTeamId], playerIds: [] });
+    }
+  }
+
+  const thirdPlaceMatch = await prisma.match.findFirst({
+    where: { competitionId, stage: "THIRD_PLACE", homeScore: { not: null } },
+    select: { homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true, homePenaltyScore: true, awayPenaltyScore: true },
+  });
+
+  if (thirdPlaceMatch && thirdPlaceMatch.homeTeamId && thirdPlaceMatch.awayTeamId && thirdPlaceMatch.homeScore !== null && thirdPlaceMatch.awayScore !== null) {
+    let thirdPlaceTeamId: string | null = null;
+    if (thirdPlaceMatch.homeScore > thirdPlaceMatch.awayScore) {
+      thirdPlaceTeamId = thirdPlaceMatch.homeTeamId;
+    } else if (thirdPlaceMatch.awayScore > thirdPlaceMatch.homeScore) {
+      thirdPlaceTeamId = thirdPlaceMatch.awayTeamId;
+    } else if (thirdPlaceMatch.homePenaltyScore !== null && thirdPlaceMatch.awayPenaltyScore !== null) {
+      thirdPlaceTeamId = thirdPlaceMatch.homePenaltyScore > thirdPlaceMatch.awayPenaltyScore
+        ? thirdPlaceMatch.homeTeamId
+        : thirdPlaceMatch.awayTeamId;
+    }
+    if (thirdPlaceTeamId) {
+      results.set("THIRD_PLACE", { teamIds: [thirdPlaceTeamId], playerIds: [] });
     }
   }
 
@@ -91,7 +121,8 @@ async function scorePredictionsAgainstResults(
     const rulePoints = rules.get(pred.type) ?? 0;
     let earned = 0;
 
-    if (pred.type === "CHAMPION") {
+    const isTeamPrediction = pred.type === "CHAMPION" || pred.type === "RUNNER_UP" || pred.type === "THIRD_PLACE";
+    if (isTeamPrediction) {
       if (pred.teamId && result.teamIds.includes(pred.teamId)) {
         earned = rulePoints;
       }
