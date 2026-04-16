@@ -3,13 +3,13 @@ import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { viewCupPredictionAction } from "@/app/[locale]/poll/predictions/actions";
 import { KNOCKOUT_STAGES } from "@/lib/constants";
 import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
+import { PredictionKnockoutBracket } from "./prediction-knockout-bracket";
 
 export const dynamic = "force-dynamic";
 
@@ -183,50 +183,58 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
         </Card>
       )}
 
-      {knockoutMatchPredictions.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">{t("knockoutMatchPredictions")}</CardTitle>
-            <CardDescription>{t("matchCount", { count: knockoutMatchPredictions.length })}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-12">#</TableHead>
-                  <TableHead>{t("stage")}</TableHead>
-                  <TableHead className="text-center">{t("prediction")}</TableHead>
-                  <TableHead className="w-16 text-right">Pts</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {knockoutMatchPredictions.map((mp) => {
-                  const predHome = mp.predictedHomeTeam as { id: string; name: string; code: string } | null;
-                  const predAway = mp.predictedAwayTeam as { id: string; name: string; code: string } | null;
-                  const predAdvancer = mp.predictedAdvancingTeam as { id: string; name: string; code: string } | null;
-                  const homeLabel = predHome ? teamDisplayName(tTeams(predHome.code), predHome.code) : (mp.match.homeTeam ? teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code) : (mp.match.placeholderHome ? translatePlaceholder(mp.match.placeholderHome, tPh) : tc("tbd")));
-                  const awayLabel = predAway ? teamDisplayName(tTeams(predAway.code), predAway.code) : (mp.match.awayTeam ? teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code) : (mp.match.placeholderAway ? translatePlaceholder(mp.match.placeholderAway, tPh) : tc("tbd")));
-                  return (
-                    <TableRow key={mp.id}>
-                      <TableCell className="text-xs text-muted-foreground">{mp.match.matchNumber}</TableCell>
-                      <TableCell className="text-xs">{ts(mp.match.stage)}</TableCell>
-                      <TableCell className="text-center text-xs">
-                        <span className="font-medium">{homeLabel}</span>{" "}
-                        <Badge variant="secondary" className="text-xs">{mp.predictedHomeScore} – {mp.predictedAwayScore}</Badge>{" "}
-                        <span className="font-medium">{awayLabel}</span>
-                        {predAdvancer && mp.predictedHomeScore === mp.predictedAwayScore && (
-                          <span className="ml-1 text-xs text-muted-foreground">{tc("onPens", { team: teamDisplayName(tTeams(predAdvancer.code), predAdvancer.code) })}</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-xs">{mp.pointsEarned > 0 ? `${mp.pointsEarned}` : "—"}</TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
+      {knockoutMatchPredictions.length > 0 && (() => {
+        const bracketMatches = knockoutMatchPredictions.map((mp) => {
+          const predHome = mp.predictedHomeTeam as { id: string; code: string } | null;
+          const predAway = mp.predictedAwayTeam as { id: string; code: string } | null;
+          return {
+            id: mp.match.id,
+            matchNumber: mp.match.matchNumber,
+            stage: mp.match.stage,
+            homeTeamId: predHome?.id ?? mp.match.homeTeam?.id ?? null,
+            awayTeamId: predAway?.id ?? mp.match.awayTeam?.id ?? null,
+            placeholderHome: mp.match.placeholderHome,
+            placeholderAway: mp.match.placeholderAway,
+            homeScore: mp.predictedHomeScore,
+            awayScore: mp.predictedAwayScore,
+          };
+        });
+
+        const bracketScores: Record<string, { homeScore: number; awayScore: number }> = {};
+        const bracketAdvancers: Record<string, string> = {};
+        const bracketTeamLabels: Record<string, string> = {};
+
+        for (const mp of knockoutMatchPredictions) {
+          bracketScores[mp.match.id] = { homeScore: mp.predictedHomeScore, awayScore: mp.predictedAwayScore };
+          const predAdvancer = mp.predictedAdvancingTeam as { id: string; code: string } | null;
+          if (predAdvancer && mp.predictedHomeScore === mp.predictedAwayScore) {
+            bracketAdvancers[mp.match.id] = predAdvancer.id;
+          }
+          const predHome = mp.predictedHomeTeam as { id: string; code: string } | null;
+          const predAway = mp.predictedAwayTeam as { id: string; code: string } | null;
+          if (predHome) bracketTeamLabels[predHome.id] = teamDisplayName(tTeams(predHome.code), predHome.code);
+          if (predAway) bracketTeamLabels[predAway.id] = teamDisplayName(tTeams(predAway.code), predAway.code);
+          if (mp.match.homeTeam) bracketTeamLabels[mp.match.homeTeam.id] = teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code);
+          if (mp.match.awayTeam) bracketTeamLabels[mp.match.awayTeam.id] = teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code);
+        }
+
+        return (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">{t("knockoutMatchPredictions")}</CardTitle>
+              <CardDescription>{t("matchCount", { count: knockoutMatchPredictions.length })}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PredictionKnockoutBracket
+                knockoutMatches={bracketMatches}
+                teamLabels={bracketTeamLabels}
+                matchScores={bracketScores}
+                knockoutAdvancers={bracketAdvancers}
+              />
+            </CardContent>
+          </Card>
+        );
+      })()}
     </div>
   );
 }

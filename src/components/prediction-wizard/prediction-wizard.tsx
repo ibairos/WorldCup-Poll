@@ -13,12 +13,13 @@ import { GROUPS } from "@/lib/prediction-utils";
 import { useWizardState } from "./use-wizard-state";
 import { clearState } from "./wizard-storage";
 import { GroupStep } from "./group-step";
-import { KnockoutStep } from "./knockout-step";
 import { TournamentStep } from "./tournament-step";
 import { ReviewStep } from "./review-step";
-import { teamDisplayName } from "@/lib/team-display";
+import { KnockoutBracket } from "@/components/bracket/knockout-bracket";
+import type { BracketMatch } from "@/lib/bracket-utils";
+import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 import type { MatchData, TeamData, PlayerData, InitialPrediction, MatchScoreEntry } from "./types";
-import { TOTAL_STEPS, THIRD_PLACE_AND_FINAL, STEP_LABEL_KEYS } from "./types";
+import { TOTAL_STEPS, STEP_LABEL_KEYS } from "./types";
 
 function getWinnerFromScore(
   homeTeamId: string, awayTeamId: string, score: MatchScoreEntry,
@@ -45,14 +46,8 @@ function isStepComplete(
     return gMatches.every((m) => touchedSet.has(m.id));
   }
 
-  if (step >= 13 && step <= 17) {
-    const stageMap: Record<number, string[]> = {
-      13: ["ROUND_OF_32"], 14: ["ROUND_OF_16"], 15: ["QUARTER_FINAL"],
-      16: ["SEMI_FINAL"], 17: ["THIRD_PLACE", "FINAL"],
-    };
-    const stages = stageMap[step];
-    const stageMatches = knockoutMatches.filter((m) => stages.includes(m.stage));
-    return stageMatches.every((m) => {
+  if (step === 13) {
+    return knockoutMatches.every((m) => {
       const home = getKnockoutTeamForMatch(m, "home");
       const away = getKnockoutTeamForMatch(m, "away");
       if (!home || !away) return false;
@@ -63,7 +58,7 @@ function isStepComplete(
     });
   }
 
-  if (step === 18) return goldenBootPlayerId !== "" && goldenBallPlayerId !== "";
+  if (step === 14) return goldenBootPlayerId !== "" && goldenBallPlayerId !== "";
   return true;
 }
 
@@ -226,27 +221,49 @@ export function PredictionWizard({
     });
   }, [state, groupStandings, r32TeamIds, knockoutMatches, matches, teams, getKnockoutTeamForMatch, leagueId, competitionId, router, t, te]);
 
+  const tPh = useTranslations("placeholders");
+
+  const bracketTeamLabel = useCallback(
+    (teamId: string | null, placeholder?: string | null): string => {
+      if (teamId) return teamName(teamId);
+      if (placeholder) return translatePlaceholder(placeholder, tPh);
+      return tc("tbd");
+    },
+    [teamName, tPh, tc]
+  );
+
   function renderCurrentStep() {
     const step = state.currentStep;
     if (step >= 1 && step <= 12) {
       return <GroupStep groupIndex={step - 1} groupMatches={groupMatches} matchScores={state.matchScores}
         groupStandings={groupStandings} touchedMatches={state.touchedMatches} teamName={teamName} updateMatchScore={updateMatchScore} />;
     }
-    if (step >= 13 && step <= 17) {
-      const stageMap: Record<number, string> = {
-        13: "ROUND_OF_32", 14: "ROUND_OF_16", 15: "QUARTER_FINAL", 16: "SEMI_FINAL", 17: THIRD_PLACE_AND_FINAL,
-      };
-      return <KnockoutStep stage={stageMap[step]} knockoutMatches={knockoutMatches} matchScores={state.matchScores}
-        knockoutAdvancers={state.knockoutAdvancers} teamName={teamName} getKnockoutTeamForMatch={getKnockoutTeamForMatch}
-        updateMatchScore={updateMatchScore} setKnockoutAdvancer={setKnockoutAdvancer} />;
+    if (step === 13) {
+      return (
+        <div className="space-y-3">
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-400">
+            {t("bracketClickToEdit")}
+          </div>
+          <KnockoutBracket
+            knockoutMatches={knockoutMatches as BracketMatch[]}
+            teamLabel={bracketTeamLabel}
+            interactive
+            matchScores={state.matchScores}
+            knockoutAdvancers={state.knockoutAdvancers}
+            getKnockoutTeamForMatch={(m, side) => getKnockoutTeamForMatch(m as MatchData, side)}
+            updateMatchScore={updateMatchScore}
+            setKnockoutAdvancer={setKnockoutAdvancer}
+          />
+        </div>
+      );
     }
-    if (step === 18) {
+    if (step === 14) {
       return <TournamentStep matches={matches} players={players} matchScores={state.matchScores}
         knockoutAdvancers={state.knockoutAdvancers} goldenBootPlayerId={state.goldenBootPlayerId}
         goldenBallPlayerId={state.goldenBallPlayerId} teamName={teamName}
         getKnockoutTeamForMatch={getKnockoutTeamForMatch} setPlayerPick={setPlayerPick} />;
     }
-    if (step === 19) {
+    if (step === 15) {
       return <ReviewStep matches={matches} groupMatches={groupMatches} knockoutMatches={knockoutMatches}
         players={players} matchScores={state.matchScores} knockoutAdvancers={state.knockoutAdvancers}
         touchedMatches={state.touchedMatches} goldenBootPlayerId={state.goldenBootPlayerId}

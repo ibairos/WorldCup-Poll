@@ -4,19 +4,18 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCompetitionAction, getMatchesAction, getTeamsAction } from "@/app/[locale]/poll/actions";
-import { GROUPS, KNOCKOUT_STAGES } from "@/lib/constants";
+import { GROUPS } from "@/lib/constants";
 import { computeGroupStandingsFromScores } from "@/lib/prediction-utils";
 import type { MatchScore } from "@/lib/prediction-utils";
 import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
+import { MatchesKnockoutBracket } from "./matches-knockout-bracket";
 
 export const dynamic = "force-dynamic";
 
 export default async function MatchesPage() {
   const t = await getTranslations("matches");
-  const ts = await getTranslations("stages");
   const tc = await getTranslations("common");
   const tTeams = await getTranslations("teams");
-  const tPh = await getTranslations("placeholders");
 
   const competition = await getCompetitionAction();
 
@@ -35,7 +34,7 @@ export default async function MatchesPage() {
       const team = teamMap.get(teamId);
       return team ? teamDisplayName(tTeams(team.code), team.code) : tc("tbd");
     }
-    return placeholder ? translatePlaceholder(placeholder, tPh) : tc("tbd");
+    return tc("tbd");
   }
 
   function formatMatchDate(datetime: Date): string {
@@ -52,6 +51,25 @@ export default async function MatchesPage() {
       hour: "2-digit",
       minute: "2-digit",
     });
+  }
+
+  const knockoutData = knockoutMatches.map((m) => ({
+    id: m.id,
+    matchNumber: m.matchNumber,
+    stage: m.stage,
+    homeTeamId: m.homeTeamId,
+    awayTeamId: m.awayTeamId,
+    placeholderHome: m.placeholderHome,
+    placeholderAway: m.placeholderAway,
+    homeScore: m.homeScore ?? undefined,
+    awayScore: m.awayScore ?? undefined,
+    homePenaltyScore: m.homePenaltyScore,
+    awayPenaltyScore: m.awayPenaltyScore,
+  }));
+
+  const teamLabels: Record<string, string> = {};
+  for (const [id, team] of teamMap) {
+    teamLabels[id] = teamDisplayName(tTeams(team.code), team.code);
   }
 
   return (
@@ -174,49 +192,14 @@ export default async function MatchesPage() {
         </TabsContent>
 
         <TabsContent value="knockout" className="space-y-4">
-          {KNOCKOUT_STAGES.map((stage) => {
-            const stageMatches = knockoutMatches.filter((m) => m.stage === stage);
-            if (stageMatches.length === 0) return null;
-
-            return (
-              <Card key={stage}>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">{ts(stage)}</CardTitle>
-                </CardHeader>
-                <CardContent className="divide-y divide-border">
-                  {stageMatches.map((match) => (
-                    <div key={match.id} className="py-2.5 first:pt-0 last:pb-0">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="w-28 truncate text-right font-medium">
-                          {teamLabel(match.homeTeamId, match.placeholderHome)}
-                        </span>
-                        <span className="mx-2 min-w-[3rem] text-center">
-                          {match.homeScore !== null && match.awayScore !== null ? (
-                            <Badge variant="default">
-                              {match.homeScore} – {match.awayScore}
-                              {match.homePenaltyScore !== null && match.awayPenaltyScore !== null && (
-                                <span className="ml-1 text-xs">
-                                  ({match.homePenaltyScore}-{match.awayPenaltyScore} pen)
-                                </span>
-                              )}
-                            </Badge>
-                          ) : (
-                            <span className="text-muted-foreground">{tc("vs")}</span>
-                          )}
-                        </span>
-                        <span className="w-28 truncate font-medium">
-                          {teamLabel(match.awayTeamId, match.placeholderAway)}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-center text-xs text-muted-foreground">
-                        {formatMatchDate(match.datetime)} · {formatMatchTime(match.datetime)}
-                      </p>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            );
-          })}
+          <Card>
+            <CardContent className="pt-6">
+              <MatchesKnockoutBracket
+                knockoutMatches={knockoutData}
+                teamLabels={teamLabels}
+              />
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

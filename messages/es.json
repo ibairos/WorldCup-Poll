@@ -195,6 +195,8 @@
     "quarterFinals": "Cuartos de Final",
     "semiFinals": "Semifinales",
     "thirdPlaceAndFinal": "3er Puesto y Final",
+    "knockoutBracket": "Cuadro Eliminatorias",
+    "bracketClickToEdit": "Haz clic en cualquier tarjeta de partido para introducir tu predicción. Los ganadores avanzan automáticamente en el cuadro.",
     "tournamentAwards": "Premios del Torneo",
     "reviewAndSubmit": "Revisar y Enviar"
   },
