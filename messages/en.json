@@ -438,6 +438,13 @@
     "GOLDEN_BOOT": "Golden Boot",
     "GOLDEN_BALL": "Golden Ball"
   },
+  "placeholders": {
+    "winnerGroup": "Winner Group {letter}",
+    "runnerUpGroup": "Runner-up Group {letter}",
+    "thirdGroup": "3rd Group {groups}",
+    "winnerMatch": "Winner Match {number}",
+    "loserMatch": "Loser Match {number}"
+  },
   "goals": {
     "NORMAL": "Goal",
     "OWN_GOAL": "Own Goal",

@@ -37,6 +37,7 @@ export function ReviewStep({
   getKnockoutTeamForMatch, onSubmit, isPending,
 }: ReviewStepProps) {
   const t = useTranslations("wizard");
+  const tc = useTranslations("common");
   const tTeams = useTranslations("teams");
 
   const touchedSet = new Set(touchedMatches);
@@ -57,27 +58,27 @@ export function ReviewStep({
   const canSubmit = totalTouched >= totalMatches && knockoutDrawsMissingAdvancer.length === 0;
 
   const finalMatch = matches.find((m) => m.stage === "FINAL");
-  let champion = "TBD";
-  let runnerUp = "TBD";
+  let champion = tc("tbd");
+  let runnerUp = tc("tbd");
   if (finalMatch) {
     const fHome = getKnockoutTeamForMatch(finalMatch, "home");
     const fAway = getKnockoutTeamForMatch(finalMatch, "away");
     if (fHome && fAway && matchScores[finalMatch.id]) {
       const winnerId = getWinner(fHome, fAway, matchScores[finalMatch.id], knockoutAdvancers, finalMatch.id);
-      champion = winnerId ? teamName(winnerId) : "TBD";
+      champion = winnerId ? teamName(winnerId) : tc("tbd");
       const loserId = winnerId === fHome ? fAway : winnerId === fAway ? fHome : null;
-      runnerUp = loserId ? teamName(loserId) : "TBD";
+      runnerUp = loserId ? teamName(loserId) : tc("tbd");
     }
   }
 
   const thirdPlaceMatch = matches.find((m) => m.stage === "THIRD_PLACE");
-  let thirdPlace = "TBD";
+  let thirdPlace = tc("tbd");
   if (thirdPlaceMatch) {
     const tpHome = getKnockoutTeamForMatch(thirdPlaceMatch, "home");
     const tpAway = getKnockoutTeamForMatch(thirdPlaceMatch, "away");
     if (tpHome && tpAway && matchScores[thirdPlaceMatch.id]) {
       const winnerId = getWinner(tpHome, tpAway, matchScores[thirdPlaceMatch.id], knockoutAdvancers, thirdPlaceMatch.id);
-      thirdPlace = winnerId ? teamName(winnerId) : "TBD";
+      thirdPlace = winnerId ? teamName(winnerId) : tc("tbd");
     }
   }
 

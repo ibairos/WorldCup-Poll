@@ -62,3 +62,26 @@ export function teamShortName(name: string, code: string): string {
   const flag = getTeamFlag(code);
   return flag ? `${flag} ${code}` : code;
 }
+
+export function translatePlaceholder(
+  raw: string,
+  t: (key: string, values?: Record<string, string>) => string,
+): string {
+  let match;
+  if ((match = /^Winner Group (.+)$/.exec(raw))) {
+    return t("winnerGroup", { letter: match[1] });
+  }
+  if ((match = /^Runner-up Group (.+)$/.exec(raw))) {
+    return t("runnerUpGroup", { letter: match[1] });
+  }
+  if ((match = /^3rd Group (.+)$/.exec(raw))) {
+    return t("thirdGroup", { groups: match[1] });
+  }
+  if ((match = /^Winner Match (\d+)$/.exec(raw))) {
+    return t("winnerMatch", { number: match[1] });
+  }
+  if ((match = /^Loser Match (\d+)$/.exec(raw))) {
+    return t("loserMatch", { number: match[1] });
+  }
+  return raw;
+}

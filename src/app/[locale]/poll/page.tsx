@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { getCompetitionAction, getMyLeaguesAction, getTodayMatchesAction } from "@/app/[locale]/poll/actions";
 import { getLeaderboardAction } from "@/app/[locale]/poll/leaderboard/actions";
 import { isCompetitionLocked } from "@/lib/action-utils";
-import { teamDisplayName } from "@/lib/team-display";
+import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,7 @@ export default async function PollDashboardPage() {
   const t = await getTranslations("dashboard");
   const tc = await getTranslations("common");
   const tTeams = await getTranslations("teams");
+  const tPh = await getTranslations("placeholders");
 
   const competition = await getCompetitionAction();
 
@@ -75,7 +76,7 @@ export default async function PollDashboardPage() {
                 {todayMatches.slice(0, 4).map((match) => (
                   <div key={match.id} className="flex items-center justify-between text-sm">
                     <span className="font-medium">
-                      {match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : (match.placeholderHome ?? tc("tbd"))}
+                      {match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : (match.placeholderHome ? translatePlaceholder(match.placeholderHome, tPh) : tc("tbd"))}
                     </span>
                     <span className="text-muted-foreground">
                       {match.homeScore !== null && match.awayScore !== null
@@ -83,7 +84,7 @@ export default async function PollDashboardPage() {
                         : tc("vs")}
                     </span>
                     <span className="font-medium">
-                      {match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : (match.placeholderAway ?? tc("tbd"))}
+                      {match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : (match.placeholderAway ? translatePlaceholder(match.placeholderAway, tPh) : tc("tbd"))}
                     </span>
                   </div>
                 ))}

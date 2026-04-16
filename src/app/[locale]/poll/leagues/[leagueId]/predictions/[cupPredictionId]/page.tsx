@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { viewCupPredictionAction } from "@/app/[locale]/poll/predictions/actions";
 import { KNOCKOUT_STAGES } from "@/lib/constants";
-import { teamDisplayName } from "@/lib/team-display";
+import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
   const tc = await getTranslations("common");
   const tTeams = await getTranslations("teams");
   const tMatches = await getTranslations("matches");
+  const tPh = await getTranslations("placeholders");
 
   const result = await viewCupPredictionAction(cupPredictionId, leagueId);
 
@@ -203,8 +204,8 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                   const predHome = mp.predictedHomeTeam as { id: string; name: string; code: string } | null;
                   const predAway = mp.predictedAwayTeam as { id: string; name: string; code: string } | null;
                   const predAdvancer = mp.predictedAdvancingTeam as { id: string; name: string; code: string } | null;
-                  const homeLabel = predHome ? teamDisplayName(tTeams(predHome.code), predHome.code) : (mp.match.homeTeam ? teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code) : (mp.match.placeholderHome ?? tc("tbd")));
-                  const awayLabel = predAway ? teamDisplayName(tTeams(predAway.code), predAway.code) : (mp.match.awayTeam ? teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code) : (mp.match.placeholderAway ?? tc("tbd")));
+                  const homeLabel = predHome ? teamDisplayName(tTeams(predHome.code), predHome.code) : (mp.match.homeTeam ? teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code) : (mp.match.placeholderHome ? translatePlaceholder(mp.match.placeholderHome, tPh) : tc("tbd")));
+                  const awayLabel = predAway ? teamDisplayName(tTeams(predAway.code), predAway.code) : (mp.match.awayTeam ? teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code) : (mp.match.placeholderAway ? translatePlaceholder(mp.match.placeholderAway, tPh) : tc("tbd")));
                   return (
                     <TableRow key={mp.id}>
                       <TableCell className="text-xs text-muted-foreground">{mp.match.matchNumber}</TableCell>

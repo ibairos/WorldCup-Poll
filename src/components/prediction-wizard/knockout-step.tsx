@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { translatePlaceholder } from "@/lib/team-display";
 import { MatchScoreInput } from "./match-score-input";
 import { THIRD_PLACE_AND_FINAL } from "./types";
 import type { MatchData, MatchScoreEntry } from "./types";
@@ -23,6 +24,8 @@ export function KnockoutStep({
   getKnockoutTeamForMatch, updateMatchScore, setKnockoutAdvancer,
 }: KnockoutStepProps) {
   const t = useTranslations("wizard");
+  const tc = useTranslations("common");
+  const tPh = useTranslations("placeholders");
 
   const stageMatches = knockoutMatches.filter((m) => {
     if (stage === THIRD_PLACE_AND_FINAL) {
@@ -48,8 +51,8 @@ export function KnockoutStep({
       {stageMatches.map((match) => {
         const homeTeamId = getKnockoutTeamForMatch(match, "home");
         const awayTeamId = getKnockoutTeamForMatch(match, "away");
-        const homeLabel = homeTeamId ? teamName(homeTeamId) : (match.placeholderHome ?? "TBD");
-        const awayLabel = awayTeamId ? teamName(awayTeamId) : (match.placeholderAway ?? "TBD");
+        const homeLabel = homeTeamId ? teamName(homeTeamId) : (match.placeholderHome ? translatePlaceholder(match.placeholderHome, tPh) : tc("tbd"));
+        const awayLabel = awayTeamId ? teamName(awayTeamId) : (match.placeholderAway ? translatePlaceholder(match.placeholderAway, tPh) : tc("tbd"));
         const canPredict = !!homeTeamId && !!awayTeamId;
         const scoreEntry = matchScores[match.id];
         const isDraw = canPredict && scoreEntry && scoreEntry.homeScore === scoreEntry.awayScore;

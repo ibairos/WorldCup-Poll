@@ -438,6 +438,13 @@
     "GOLDEN_BOOT": "Urrezko Bota",
     "GOLDEN_BALL": "Urrezko Baloia"
   },
+  "placeholders": {
+    "winnerGroup": "{letter} Taldeko Irabazlea",
+    "runnerUpGroup": "{letter} Taldeko 2.a",
+    "thirdGroup": "{groups} Taldeetako 3.a",
+    "winnerMatch": "{number}. Partidako Irabazlea",
+    "loserMatch": "{number}. Partidako Galtzailea"
+  },
   "goals": {
     "NORMAL": "Gola",
     "OWN_GOAL": "Autogola",

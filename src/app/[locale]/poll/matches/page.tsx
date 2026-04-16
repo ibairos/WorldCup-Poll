@@ -7,7 +7,7 @@ import { getCompetitionAction, getMatchesAction, getTeamsAction } from "@/app/[l
 import { GROUPS, KNOCKOUT_STAGES } from "@/lib/constants";
 import { computeGroupStandingsFromScores } from "@/lib/prediction-utils";
 import type { MatchScore } from "@/lib/prediction-utils";
-import { teamDisplayName } from "@/lib/team-display";
+import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,7 @@ export default async function MatchesPage() {
   const ts = await getTranslations("stages");
   const tc = await getTranslations("common");
   const tTeams = await getTranslations("teams");
+  const tPh = await getTranslations("placeholders");
 
   const competition = await getCompetitionAction();
 
@@ -34,7 +35,7 @@ export default async function MatchesPage() {
       const team = teamMap.get(teamId);
       return team ? teamDisplayName(tTeams(team.code), team.code) : tc("tbd");
     }
-    return placeholder ?? tc("tbd");
+    return placeholder ? translatePlaceholder(placeholder, tPh) : tc("tbd");
   }
 
   function formatMatchDate(datetime: Date): string {

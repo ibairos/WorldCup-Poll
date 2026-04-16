@@ -438,6 +438,13 @@
     "GOLDEN_BOOT": "Bota de Oro",
     "GOLDEN_BALL": "Balón de Oro"
   },
+  "placeholders": {
+    "winnerGroup": "Ganador Grupo {letter}",
+    "runnerUpGroup": "2º Grupo {letter}",
+    "thirdGroup": "3º Grupo {groups}",
+    "winnerMatch": "Ganador Partido {number}",
+    "loserMatch": "Perdedor Partido {number}"
+  },
   "goals": {
     "NORMAL": "Gol",
     "OWN_GOAL": "Autogol",

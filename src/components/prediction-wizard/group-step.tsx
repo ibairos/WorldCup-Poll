@@ -25,6 +25,7 @@ export function GroupStep({
   groupIndex, groupMatches, matchScores, groupStandings, touchedMatches, teamName, updateMatchScore,
 }: GroupStepProps) {
   const t = useTranslations("wizard");
+  const tc = useTranslations("common");
   const tTeams = useTranslations("teams");
 
   const groupLetter = GROUPS[groupIndex];
@@ -58,8 +59,8 @@ export function GroupStep({
             {dayMatches.map((match) => (
               <MatchScoreInput
                 key={match.id}
-                homeLabel={match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : "TBD"}
-                awayLabel={match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : "TBD"}
+                homeLabel={match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : tc("tbd")}
+                awayLabel={match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : tc("tbd")}
                 homeScore={matchScores[match.id]?.homeScore}
                 awayScore={matchScores[match.id]?.awayScore}
                 onChange={(h, a) => updateMatchScore(match.id, h, a)}

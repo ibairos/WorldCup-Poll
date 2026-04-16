@@ -1,14 +1,16 @@
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCompetitionAction, getMatchesAction, getTeamsAction } from "@/app/[locale]/poll/actions";
-import { teamDisplayName } from "@/lib/team-display";
+import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 import { EnterResultForm } from "@/components/admin/enter-result-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminResultsPage() {
   const t = await getTranslations("admin");
+  const tc = await getTranslations("common");
   const tTeams = await getTranslations("teams");
+  const tPh = await getTranslations("placeholders");
 
   const competition = await getCompetitionAction();
   const [matches, allTeams] = await Promise.all([
@@ -29,8 +31,8 @@ export default async function AdminResultsPage() {
       stage: m.stage,
       group: m.group,
       datetime: m.datetime.toISOString(),
-      homeLabel: m.homeTeam ? teamDisplayName(tTeams(m.homeTeam.code), m.homeTeam.code) : (m.placeholderHome ?? "TBD"),
-      awayLabel: m.awayTeam ? teamDisplayName(tTeams(m.awayTeam.code), m.awayTeam.code) : (m.placeholderAway ?? "TBD"),
+      homeLabel: m.homeTeam ? teamDisplayName(tTeams(m.homeTeam.code), m.homeTeam.code) : (m.placeholderHome ? translatePlaceholder(m.placeholderHome, tPh) : tc("tbd")),
+      awayLabel: m.awayTeam ? teamDisplayName(tTeams(m.awayTeam.code), m.awayTeam.code) : (m.placeholderAway ? translatePlaceholder(m.placeholderAway, tPh) : tc("tbd")),
       homeScore: m.homeScore,
       awayScore: m.awayScore,
       homeTeamId: m.homeTeamId,

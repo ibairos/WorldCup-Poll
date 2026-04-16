@@ -31,15 +31,16 @@ export function TournamentStep({
   goldenBootPlayerId, goldenBallPlayerId, teamName, getKnockoutTeamForMatch, setPlayerPick,
 }: TournamentStepProps) {
   const t = useTranslations("wizard");
+  const tc = useTranslations("common");
 
   const finalMatch = matches.find((m) => m.stage === "FINAL");
-  let champion = "TBD";
+  let champion = tc("tbd");
   if (finalMatch) {
     const fHome = getKnockoutTeamForMatch(finalMatch, "home");
     const fAway = getKnockoutTeamForMatch(finalMatch, "away");
     if (fHome && fAway && matchScores[finalMatch.id]) {
       const winnerId = getWinner(fHome, fAway, matchScores[finalMatch.id], knockoutAdvancers, finalMatch.id);
-      champion = winnerId ? teamName(winnerId) : "TBD";
+      champion = winnerId ? teamName(winnerId) : tc("tbd");
     }
   }
 

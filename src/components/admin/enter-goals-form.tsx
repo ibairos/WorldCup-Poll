@@ -43,6 +43,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
   const [goals, setGoals] = useState<GoalEntry[]>([]);
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("admin");
+  const tc = useTranslations("common");
   const tg = useTranslations("goals");
   const te = useTranslations("errors");
 
@@ -106,7 +107,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
           <option value="">{t("selectCompletedMatch")}</option>
           {completedMatches.map((m) => (
             <option key={m.id} value={m.id}>
-              #{m.matchNumber} — {m.homeTeamLabel ?? "TBD"} {m.homeScore}–{m.awayScore} {m.awayTeamLabel ?? "TBD"} ({m.stage})
+              #{m.matchNumber} — {m.homeTeamLabel ?? tc("tbd")} {m.homeScore}–{m.awayScore} {m.awayTeamLabel ?? tc("tbd")} ({m.stage})
             </option>
           ))}
         </NativeSelect>
