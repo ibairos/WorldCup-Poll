@@ -17,16 +17,18 @@ type LoginFormProps = {
     formData: FormData
   ) => Promise<{ error?: string | null }>;
   oauthError?: string | string[];
+  callbackUrl?: string;
 };
 
 const initialState = { error: null as string | null };
 
-export default function LoginForm({ action, oauthError }: LoginFormProps) {
+export default function LoginForm({ action, oauthError, callbackUrl }: LoginFormProps) {
   const [state, formAction] = useActionState(action, initialState);
   const t = useTranslations("auth");
   const te = useTranslations("errors");
   const locale = useLocale();
   const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+  const googleRedirect = callbackUrl ? `${prefix}${callbackUrl}` : `${prefix}/poll`;
 
   useEffect(() => {
     if (state.error) {
@@ -72,6 +74,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
       onSubmit={handleSubmit}
       className="flex w-full flex-col gap-4"
     >
+      {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">{t("email")}</Label>
         <Input
@@ -101,7 +104,7 @@ export default function LoginForm({ action, oauthError }: LoginFormProps) {
         variant="outline"
         size="lg"
         className="h-11 w-full"
-        onClick={() => signIn("google", { redirectTo: `${prefix}/poll` })}
+        onClick={() => signIn("google", { redirectTo: googleRedirect })}
       >
         {t("continueWithGoogle")}
       </Button>

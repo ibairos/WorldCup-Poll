@@ -43,10 +43,14 @@ export async function signupAction(
   try {
     const locale = await getLocale();
     const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+    const callbackUrl = formData.get("callbackUrl") as string | null;
+    const redirectTo = callbackUrl && callbackUrl.startsWith("/")
+      ? `${prefix}${callbackUrl}`
+      : `${prefix}/poll`;
     await signIn("credentials", {
       email,
       password,
-      redirectTo: `${prefix}/poll`,
+      redirectTo,
     });
     return { error: null };
   } catch (e) {

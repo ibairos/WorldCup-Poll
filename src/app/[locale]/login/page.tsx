@@ -9,6 +9,7 @@ import { auth } from "@/auth";
 type LoginPageProps = {
   searchParams: Promise<{
     error?: string | string[];
+    callbackUrl?: string;
   }>;
   params: Promise<{ locale: string }>;
 };
@@ -16,12 +17,20 @@ type LoginPageProps = {
 export default async function LoginPage(props: LoginPageProps) {
   const { locale } = await props.params;
   setRequestLocale(locale);
+  const searchParams = await props.searchParams;
   const session = await auth();
   if (session?.user?.id) {
+    const callbackUrl = searchParams?.callbackUrl;
+    if (callbackUrl && callbackUrl.startsWith("/")) {
+      redirect({ href: callbackUrl, locale });
+    }
     redirect({ href: "/poll", locale });
   }
-  const searchParams = await props.searchParams;
   const t = await getTranslations("auth");
+
+  const signupHref = searchParams?.callbackUrl
+    ? `/signup?callbackUrl=${encodeURIComponent(searchParams.callbackUrl)}`
+    : "/signup";
 
   return (
     <div className="gradient-hero field-pattern flex min-h-screen items-center justify-center px-6 py-16">
@@ -34,10 +43,10 @@ export default async function LoginPage(props: LoginPageProps) {
           <CardDescription>{t("signInDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <LoginForm action={loginAction} oauthError={searchParams?.error} />
+          <LoginForm action={loginAction} oauthError={searchParams?.error} callbackUrl={searchParams?.callbackUrl} />
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {t("needAccount")}{" "}
-            <Link className="font-medium text-primary hover:underline" href="/signup">
+            <Link className="font-medium text-primary hover:underline" href={signupHref}>
               {t("signUpLink")}
             </Link>
           </p>

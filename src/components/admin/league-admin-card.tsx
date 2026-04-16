@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { deleteLeagueAction, getLeagueMembersAction, kickMemberAction } from "@/app/[locale]/poll/admin/actions";
+import { InviteLinkManager } from "@/components/admin/invite-link-manager";
 
 interface LeagueAdminCardProps {
   league: { id: string; name: string; memberCount: number };
@@ -89,6 +90,7 @@ export function LeagueAdminCard({ league }: LeagueAdminCardProps) {
               <ChevronDown className="size-3.5" />
             )}
           </Button>
+          <InviteLinkManager leagueId={league.id} leagueName={league.name} />
           <Link href={`/poll/leagues/${league.id}`} className="text-xs text-muted-foreground hover:text-foreground">
             <ExternalLink className="size-3.5" />
           </Link>

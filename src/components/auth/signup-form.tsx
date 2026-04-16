@@ -15,11 +15,12 @@ type SignupFormProps = {
     prevState: { error?: string | null },
     formData: FormData
   ) => Promise<{ error?: string | null }>;
+  callbackUrl?: string;
 };
 
 const initialState = { error: null as string | null };
 
-export default function SignupForm({ action }: SignupFormProps) {
+export default function SignupForm({ action, callbackUrl }: SignupFormProps) {
   const [state, formAction] = useActionState(action, initialState);
   const t = useTranslations("auth");
   const te = useTranslations("errors");
@@ -50,6 +51,7 @@ export default function SignupForm({ action }: SignupFormProps) {
       onSubmit={handleSubmit}
       className="flex w-full flex-col gap-4"
     >
+      {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">{t("name")}</Label>
         <Input
@@ -102,7 +104,7 @@ export default function SignupForm({ action }: SignupFormProps) {
         variant="outline"
         size="lg"
         className="h-11 w-full"
-        onClick={() => signIn("google", { redirectTo: "/poll" })}
+        onClick={() => signIn("google", { redirectTo: callbackUrl || "/poll" })}
       >
         {t("continueWithGoogle")}
       </Button>
