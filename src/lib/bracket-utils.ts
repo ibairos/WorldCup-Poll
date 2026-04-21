@@ -31,6 +31,17 @@ export interface BracketData {
   thirdPlace: BracketMatch | null;
 }
 
+export interface LinearBracketRound<T extends BracketMatch = BracketMatch> {
+  stage: string;
+  label: string;
+  matches: T[];
+}
+
+export interface LinearBracketData<T extends BracketMatch = BracketMatch> {
+  rounds: LinearBracketRound<T>[];
+  thirdPlace: T | null;
+}
+
 function parseMatchNumber(placeholder: string | null): number | null {
   if (!placeholder) return null;
   const winnerMatch = /^Winner Match (\d+)$/i.exec(placeholder);
@@ -145,4 +156,77 @@ export function getMatchPairs<T extends BracketMatch>(
     }
   }
   return pairs;
+}
+
+function orderMatchesByBracketPath<T extends BracketMatch>(
+  matches: T[],
+  nextRoundMatches: T[]
+): T[] {
+  if (nextRoundMatches.length === 0) return matches;
+  const ordered: T[] = [];
+  const used = new Set<number>();
+  for (const next of nextRoundMatches) {
+    const homeNum = parseMatchNumber(next.placeholderHome);
+    const awayNum = parseMatchNumber(next.placeholderAway);
+    const homeMatch = matches.find((m) => m.matchNumber === homeNum);
+    const awayMatch = matches.find((m) => m.matchNumber === awayNum);
+    if (homeMatch && !used.has(homeMatch.matchNumber)) {
+      ordered.push(homeMatch);
+      used.add(homeMatch.matchNumber);
+    }
+    if (awayMatch && !used.has(awayMatch.matchNumber)) {
+      ordered.push(awayMatch);
+      used.add(awayMatch.matchNumber);
+    }
+  }
+  for (const m of matches) {
+    if (!used.has(m.matchNumber)) ordered.push(m);
+  }
+  return ordered;
+}
+
+export function buildLinearBracketData<T extends BracketMatch>(
+  knockoutMatches: T[]
+): LinearBracketData<T> {
+  const r32 = knockoutMatches
+    .filter((m) => m.stage === "ROUND_OF_32")
+    .sort((a, b) => a.matchNumber - b.matchNumber);
+  const r16 = knockoutMatches
+    .filter((m) => m.stage === "ROUND_OF_16")
+    .sort((a, b) => a.matchNumber - b.matchNumber);
+  const qf = knockoutMatches
+    .filter((m) => m.stage === "QUARTER_FINAL")
+    .sort((a, b) => a.matchNumber - b.matchNumber);
+  const sf = knockoutMatches
+    .filter((m) => m.stage === "SEMI_FINAL")
+    .sort((a, b) => a.matchNumber - b.matchNumber);
+  const finalMatch = knockoutMatches.find((m) => m.stage === "FINAL");
+  const thirdPlace = knockoutMatches.find((m) => m.stage === "THIRD_PLACE") ?? null;
+
+  const finalArr = finalMatch ? [finalMatch] : [];
+
+  const orderedR32 = orderMatchesByBracketPath(r32, r16);
+  const orderedR16 = orderMatchesByBracketPath(r16, qf);
+  const orderedQF = orderMatchesByBracketPath(qf, sf);
+  const orderedSF = orderMatchesByBracketPath(sf, finalArr);
+
+  const rounds: LinearBracketRound<T>[] = [];
+
+  if (orderedR32.length > 0) {
+    rounds.push({ stage: "ROUND_OF_32", label: "ROUND_OF_32", matches: orderedR32 });
+  }
+  if (orderedR16.length > 0) {
+    rounds.push({ stage: "ROUND_OF_16", label: "ROUND_OF_16", matches: orderedR16 });
+  }
+  if (orderedQF.length > 0) {
+    rounds.push({ stage: "QUARTER_FINAL", label: "QUARTER_FINAL", matches: orderedQF });
+  }
+  if (orderedSF.length > 0) {
+    rounds.push({ stage: "SEMI_FINAL", label: "SEMI_FINAL", matches: orderedSF });
+  }
+  if (finalMatch) {
+    rounds.push({ stage: "FINAL", label: "FINAL", matches: [finalMatch] });
+  }
+
+  return { rounds, thirdPlace };
 }

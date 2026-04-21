@@ -2,9 +2,7 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { Trophy } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { buildBracketData, type BracketMatch } from "@/lib/bracket-utils";
+import { buildLinearBracketData, type BracketMatch } from "@/lib/bracket-utils";
 import { BracketMatchCard } from "./bracket-match-card";
 
 interface MatchScoreData {
@@ -121,7 +119,6 @@ function RoundColumn({
   getKnockoutTeamForMatch,
   updateMatchScore,
   setKnockoutAdvancer,
-  compact,
 }: {
   matches: BracketMatch[];
   roundIndex: number;
@@ -133,12 +130,14 @@ function RoundColumn({
   getKnockoutTeamForMatch?: KnockoutBracketProps["getKnockoutTeamForMatch"];
   updateMatchScore?: KnockoutBracketProps["updateMatchScore"];
   setKnockoutAdvancer?: KnockoutBracketProps["setKnockoutAdvancer"];
-  compact?: boolean;
 }) {
   const spacing = Math.pow(2, roundIndex);
 
   return (
-    <div className="flex flex-col justify-around" style={{ gap: `${spacing * 4}px` }}>
+    <div
+      className="flex flex-col justify-around shrink-0"
+      style={{ gap: `${spacing * 4}px` }}
+    >
       {matches.map((match) => (
         <MatchCard
           key={match.id}
@@ -150,7 +149,7 @@ function RoundColumn({
           getKnockoutTeamForMatch={getKnockoutTeamForMatch}
           updateMatchScore={updateMatchScore}
           setKnockoutAdvancer={setKnockoutAdvancer}
-          compact={compact}
+          compact={roundIndex < totalRounds - 1}
         />
       ))}
     </div>
@@ -160,132 +159,38 @@ function RoundColumn({
 function ConnectorColumn({
   pairCount,
   roundIndex,
-  direction,
 }: {
   pairCount: number;
   roundIndex: number;
-  direction: "ltr" | "rtl";
 }) {
   const spacing = Math.pow(2, roundIndex);
 
   return (
     <div
-      className="flex flex-col justify-around"
+      className="flex flex-col justify-around shrink-0"
       style={{ gap: `${spacing * 4}px`, width: "20px" }}
     >
       {Array.from({ length: pairCount }).map((_, i) => (
         <div key={i} className="flex flex-col items-stretch" style={{ gap: `${spacing * 4}px` }}>
           <div className="flex items-center" style={{ height: "0px" }}>
-            <div className={cn(
-              "flex-1 border-t-2 border-border",
-              direction === "ltr" ? "border-r-0" : "border-l-0"
-            )} />
+            <div className="flex-1 border-t-2 border-border" />
           </div>
           <div className="relative">
-            <div className={cn(
-              "absolute border-2 border-border",
-              direction === "ltr" ? "right-0 border-l-0 border-r-2 rounded-r-sm" : "left-0 border-r-0 border-l-2 rounded-l-sm"
-            )} style={{
-              top: `-${spacing * 2 + (spacing - 1) * 2}px`,
-              bottom: `-${spacing * 2 + (spacing - 1) * 2}px`,
-              width: "10px",
-            }} />
-            <div className={cn(
-              "border-t-2 border-border",
-              direction === "ltr" ? "ml-auto" : "mr-auto"
-            )} style={{ width: "10px" }} />
+            <div
+              className="absolute right-0 border-2 border-border border-l-0 border-r-2 rounded-r-sm"
+              style={{
+                top: `-${spacing * 2 + (spacing - 1) * 2}px`,
+                bottom: `-${spacing * 2 + (spacing - 1) * 2}px`,
+                width: "10px",
+              }}
+            />
+            <div className="border-t-2 border-border ml-auto" style={{ width: "10px" }} />
           </div>
           <div className="flex items-center" style={{ height: "0px" }}>
-            <div className={cn(
-              "flex-1 border-t-2 border-border",
-              direction === "ltr" ? "border-r-0" : "border-l-0"
-            )} />
+            <div className="flex-1 border-t-2 border-border" />
           </div>
         </div>
       ))}
-    </div>
-  );
-}
-
-function BracketHalf({
-  r32,
-  r16,
-  qf,
-  sf,
-  direction,
-  teamLabel,
-  interactive,
-  matchScores,
-  knockoutAdvancers,
-  getKnockoutTeamForMatch,
-  updateMatchScore,
-  setKnockoutAdvancer,
-  compact,
-}: {
-  r32: BracketMatch[];
-  r16: BracketMatch[];
-  qf: BracketMatch[];
-  sf: BracketMatch;
-  direction: "ltr" | "rtl";
-  teamLabel: KnockoutBracketProps["teamLabel"];
-  interactive?: boolean;
-  matchScores?: Record<string, MatchScoreData>;
-  knockoutAdvancers?: Record<string, string>;
-  getKnockoutTeamForMatch?: KnockoutBracketProps["getKnockoutTeamForMatch"];
-  updateMatchScore?: KnockoutBracketProps["updateMatchScore"];
-  setKnockoutAdvancer?: KnockoutBracketProps["setKnockoutAdvancer"];
-  compact?: boolean;
-}) {
-  const sharedProps = { teamLabel, interactive, matchScores, knockoutAdvancers, getKnockoutTeamForMatch, updateMatchScore, setKnockoutAdvancer, compact };
-
-  const rounds = [
-    { matches: r32, round: 0 },
-    { matches: r16, round: 1 },
-    { matches: qf, round: 2 },
-    { matches: [sf], round: 3 },
-  ];
-
-  const orderedRounds = direction === "rtl" ? [...rounds].reverse() : rounds;
-
-  return (
-    <div className={cn("flex items-center gap-0", direction === "rtl" && "flex-row")}>
-      {orderedRounds.map((round, idx) => {
-        const elements = [];
-
-        elements.push(
-          <RoundColumn
-            key={`round-${round.round}`}
-            matches={round.matches}
-            roundIndex={round.round}
-            totalRounds={4}
-            {...sharedProps}
-          />
-        );
-
-        const isLastInDirection = direction === "ltr" ? idx === orderedRounds.length - 1 : idx === 0;
-        const nextRoundIdx = direction === "ltr" ? idx + 1 : idx - 1;
-
-        if (!isLastInDirection && nextRoundIdx >= 0 && nextRoundIdx < orderedRounds.length) {
-          const connectorPairCount = direction === "ltr"
-            ? orderedRounds[nextRoundIdx].matches.length
-            : round.matches.length > 1
-              ? round.matches.length / 2
-              : 0;
-
-          if (connectorPairCount > 0) {
-            elements.push(
-              <ConnectorColumn
-                key={`connector-${round.round}`}
-                pairCount={connectorPairCount}
-                roundIndex={direction === "ltr" ? round.round : orderedRounds[nextRoundIdx].round}
-                direction={direction}
-              />
-            );
-          }
-        }
-
-        return elements;
-      }).flat()}
     </div>
   );
 }
@@ -301,10 +206,9 @@ export function KnockoutBracket({
   setKnockoutAdvancer,
 }: KnockoutBracketProps) {
   const t = useTranslations("stages");
-  const tc = useTranslations("common");
 
   const bracket = useMemo(
-    () => buildBracketData(knockoutMatches),
+    () => buildLinearBracketData(knockoutMatches),
     [knockoutMatches]
   );
 
@@ -316,72 +220,47 @@ export function KnockoutBracket({
     getKnockoutTeamForMatch,
     updateMatchScore,
     setKnockoutAdvancer,
-    compact: true,
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="overflow-x-auto pb-4">
-        <div className="inline-flex items-center gap-0 min-w-max px-2 py-4">
-          {/* Left half: R32 → R16 → QF → SF (left-to-right) */}
-          <BracketHalf
-            r32={bracket.leftR32}
-            r16={bracket.leftR16}
-            qf={bracket.leftQF}
-            sf={bracket.leftSF}
-            direction="ltr"
-            {...sharedProps}
-          />
+        <div className="inline-flex items-stretch gap-0 min-w-max px-2 py-4">
+          {bracket.rounds.map((round, idx) => {
+            const elements = [];
 
-          {/* Final - center trophy */}
-          <div className="flex flex-col items-center mx-4 gap-2">
-            <div className="flex items-center justify-center rounded-full bg-gold/20 p-2">
-              <Trophy className="size-5 text-gold" />
-            </div>
-            <MatchCard
-              match={bracket.final}
-              teamLabel={teamLabel}
-              interactive={interactive}
-              matchScores={matchScores}
-              knockoutAdvancers={knockoutAdvancers}
-              getKnockoutTeamForMatch={getKnockoutTeamForMatch}
-              updateMatchScore={updateMatchScore}
-              setKnockoutAdvancer={setKnockoutAdvancer}
-              compact={false}
-            />
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-              {t("FINAL")}
-            </span>
-          </div>
+            elements.push(
+              <div key={`round-${round.stage}`} className="flex flex-col">
+                <div className="mb-2 text-center">
+                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    {t(round.label)}
+                  </span>
+                </div>
+                <RoundColumn
+                  matches={round.matches}
+                  roundIndex={idx}
+                  totalRounds={bracket.rounds.length}
+                  {...sharedProps}
+                />
+              </div>
+            );
 
-          {/* Right half: SF → QF → R16 → R32 (right-to-left) */}
-          <BracketHalf
-            r32={bracket.rightR32}
-            r16={bracket.rightR16}
-            qf={bracket.rightQF}
-            sf={bracket.rightSF}
-            direction="rtl"
-            {...sharedProps}
-          />
+            if (idx < bracket.rounds.length - 1) {
+              const nextRound = bracket.rounds[idx + 1];
+              elements.push(
+                <ConnectorColumn
+                  key={`connector-${round.stage}`}
+                  pairCount={nextRound.matches.length}
+                  roundIndex={idx}
+                />
+              );
+            }
+
+            return elements;
+          }).flat()}
         </div>
       </div>
 
-      {/* Round labels */}
-      <div className="overflow-x-auto">
-        <div className="flex items-center justify-between min-w-max px-2 text-[9px] font-semibold text-muted-foreground uppercase tracking-wider">
-          <span>{t("ROUND_OF_32")}</span>
-          <span>{t("ROUND_OF_16")}</span>
-          <span>{t("QUARTER_FINAL")}</span>
-          <span>{t("SEMI_FINAL")}</span>
-          <span>{t("FINAL")}</span>
-          <span>{t("SEMI_FINAL")}</span>
-          <span>{t("QUARTER_FINAL")}</span>
-          <span>{t("ROUND_OF_16")}</span>
-          <span>{t("ROUND_OF_32")}</span>
-        </div>
-      </div>
-
-      {/* Third place match */}
       {bracket.thirdPlace && (
         <div className="flex flex-col items-center gap-1 pt-2 border-t">
           <span className="text-xs font-semibold text-muted-foreground">

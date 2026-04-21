@@ -13,13 +13,14 @@ import { GROUPS } from "@/lib/prediction-utils";
 import { useWizardState } from "./use-wizard-state";
 import { clearState } from "./wizard-storage";
 import { GroupStep } from "./group-step";
+import { KnockoutStep } from "./knockout-step";
 import { TournamentStep } from "./tournament-step";
 import { ReviewStep } from "./review-step";
 import { KnockoutBracket } from "@/components/bracket/knockout-bracket";
 import type { BracketMatch } from "@/lib/bracket-utils";
 import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 import type { MatchData, TeamData, PlayerData, InitialPrediction, MatchScoreEntry } from "./types";
-import { TOTAL_STEPS, STEP_LABEL_KEYS } from "./types";
+import { TOTAL_STEPS, STEP_LABEL_KEYS, KNOCKOUT_STEP_STAGES, THIRD_PLACE_AND_FINAL } from "./types";
 
 function getWinnerFromScore(
   homeTeamId: string, awayTeamId: string, score: MatchScoreEntry,
@@ -46,7 +47,26 @@ function isStepComplete(
     return gMatches.every((m) => touchedSet.has(m.id));
   }
 
-  if (step === 13) {
+  if (step >= 13 && step <= 17) {
+    const stageKey = KNOCKOUT_STEP_STAGES[step];
+    const stageMatches = knockoutMatches.filter((m) => {
+      if (stageKey === THIRD_PLACE_AND_FINAL) {
+        return m.stage === "THIRD_PLACE" || m.stage === "FINAL";
+      }
+      return m.stage === stageKey;
+    });
+    return stageMatches.every((m) => {
+      const home = getKnockoutTeamForMatch(m, "home");
+      const away = getKnockoutTeamForMatch(m, "away");
+      if (!home || !away) return false;
+      if (!touchedSet.has(m.id)) return false;
+      const score = matchScores[m.id];
+      if (score && score.homeScore === score.awayScore && !knockoutAdvancers[m.id]) return false;
+      return true;
+    });
+  }
+
+  if (step === 18) {
     return knockoutMatches.every((m) => {
       const home = getKnockoutTeamForMatch(m, "home");
       const away = getKnockoutTeamForMatch(m, "away");
@@ -58,7 +78,7 @@ function isStepComplete(
     });
   }
 
-  if (step === 14) return goldenBootPlayerId !== "" && goldenBallPlayerId !== "";
+  if (step === 19) return goldenBootPlayerId !== "" && goldenBallPlayerId !== "";
   return true;
 }
 
@@ -234,11 +254,29 @@ export function PredictionWizard({
 
   function renderCurrentStep() {
     const step = state.currentStep;
+
     if (step >= 1 && step <= 12) {
       return <GroupStep groupIndex={step - 1} groupMatches={groupMatches} matchScores={state.matchScores}
         groupStandings={groupStandings} touchedMatches={state.touchedMatches} teamName={teamName} updateMatchScore={updateMatchScore} />;
     }
-    if (step === 13) {
+
+    if (step >= 13 && step <= 17) {
+      const stageKey = KNOCKOUT_STEP_STAGES[step];
+      return (
+        <KnockoutStep
+          stage={typeof stageKey === "string" ? stageKey : stageKey[0]}
+          knockoutMatches={knockoutMatches}
+          matchScores={state.matchScores}
+          knockoutAdvancers={state.knockoutAdvancers}
+          teamName={teamName}
+          getKnockoutTeamForMatch={getKnockoutTeamForMatch}
+          updateMatchScore={updateMatchScore}
+          setKnockoutAdvancer={setKnockoutAdvancer}
+        />
+      );
+    }
+
+    if (step === 18) {
       return (
         <div className="space-y-3">
           <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-400">
@@ -257,19 +295,22 @@ export function PredictionWizard({
         </div>
       );
     }
-    if (step === 14) {
+
+    if (step === 19) {
       return <TournamentStep matches={matches} players={players} matchScores={state.matchScores}
         knockoutAdvancers={state.knockoutAdvancers} goldenBootPlayerId={state.goldenBootPlayerId}
         goldenBallPlayerId={state.goldenBallPlayerId} teamName={teamName}
         getKnockoutTeamForMatch={getKnockoutTeamForMatch} setPlayerPick={setPlayerPick} />;
     }
-    if (step === 15) {
+
+    if (step === 20) {
       return <ReviewStep matches={matches} groupMatches={groupMatches} knockoutMatches={knockoutMatches}
         players={players} matchScores={state.matchScores} knockoutAdvancers={state.knockoutAdvancers}
         touchedMatches={state.touchedMatches} goldenBootPlayerId={state.goldenBootPlayerId}
         goldenBallPlayerId={state.goldenBallPlayerId} teamName={teamName}
         getKnockoutTeamForMatch={getKnockoutTeamForMatch} onSubmit={handleSubmit} isPending={isPending} />;
     }
+
     return null;
   }
 

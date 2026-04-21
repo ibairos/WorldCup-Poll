@@ -51,11 +51,21 @@ export interface InitialPrediction {
 
 export const THIRD_PLACE_AND_FINAL = "THIRD_PLACE_AND_FINAL";
 
-export const TOTAL_STEPS = 15;
+export const TOTAL_STEPS = 20;
 
 export const STEP_LABEL_KEYS: Record<number, string> = {
   1: "groupA", 2: "groupB", 3: "groupC", 4: "groupD",
   5: "groupE", 6: "groupF", 7: "groupG", 8: "groupH",
   9: "groupI", 10: "groupJ", 11: "groupK", 12: "groupL",
-  13: "knockoutBracket", 14: "tournamentAwards", 15: "reviewAndSubmit",
+  13: "roundOf32", 14: "roundOf16", 15: "quarterFinals",
+  16: "semiFinals", 17: "thirdPlaceAndFinal",
+  18: "bracketOverview", 19: "tournamentAwards", 20: "reviewAndSubmit",
+};
+
+export const KNOCKOUT_STEP_STAGES: Record<number, string | string[]> = {
+  13: "ROUND_OF_32",
+  14: "ROUND_OF_16",
+  15: "QUARTER_FINAL",
+  16: "SEMI_FINAL",
+  17: THIRD_PLACE_AND_FINAL,
 };
