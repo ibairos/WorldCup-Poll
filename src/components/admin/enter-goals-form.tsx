@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
 import { enterGoalAction, deleteGoalAction, getGoalsForMatchAction } from "@/app/[locale]/poll/admin/actions";
+import { getTeamFlag } from "@/lib/team-display";
 
 type GoalType = "NORMAL" | "OWN_GOAL" | "PENALTY" | "PENALTY_SHOOTOUT";
 
@@ -157,7 +158,7 @@ export function EnterGoalsForm({ matches, players }: EnterGoalsFormProps) {
                     <div key={goal.id} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-muted-foreground">{goal.minute}&apos;</span>
-                        <span className="font-medium">#{goal.player.number} {goal.player.name}</span>
+                        <span className="font-medium">{getTeamFlag(goal.player.team.code)} #{goal.player.number} {goal.player.name}</span>
                         <Badge variant="secondary">{tg(goal.type as GoalType)}</Badge>
                       </div>
                       <Button variant="ghost" size="icon-xs" onClick={() => handleDeleteGoal(goal.id)} disabled={isPending}>

@@ -35,7 +35,9 @@ function ResultSection({
   const te = useTranslations("errors");
   const tTeams = useTranslations("teams");
 
-  const currentLabel = isTeamType ? existingResult?.team?.name : existingResult?.player?.name;
+  const currentLabel = isTeamType
+    ? (existingResult?.team ? teamDisplayName(tTeams(existingResult.team.code), existingResult.team.code) : undefined)
+    : existingResult?.player?.name;
 
   function handleSubmit() {
     if (!selectedId) return;

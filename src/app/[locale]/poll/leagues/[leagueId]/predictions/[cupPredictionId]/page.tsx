@@ -83,7 +83,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                 <span className="text-muted-foreground">{tt(tp.type)}</span>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary">
-                    {tp.type === "CHAMPION" ? (tp.team ? teamDisplayName(tTeams(tp.team.code), tp.team.code) : "—") : (tp.player?.name ?? "—")}
+                    {tp.team ? teamDisplayName(tTeams(tp.team.code), tp.team.code) : (tp.player?.name ?? "—")}
                   </Badge>
                   {tp.pointsEarned > 0 && <Badge className="text-xs">{tp.pointsEarned}pts</Badge>}
                 </div>
