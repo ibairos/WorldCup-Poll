@@ -18,7 +18,8 @@
     "submitted": "Bidalita",
     "loading": "Kargatzen…",
     "filled": "{count}/{total} beteta",
-    "onPens": "({team} penaltietan)"
+    "onPens": "({team} penaltietan)",
+    "toggleTheme": "Gaia aldatu"
   },
   "metadata": {
     "title": "Mundialeko Porra 2026",

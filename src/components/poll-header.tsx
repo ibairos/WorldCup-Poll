@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export async function PollHeader() {
   const session = await auth();
@@ -30,6 +31,7 @@ export async function PollHeader() {
       <div className="flex h-14 items-center justify-between px-6">
         <div className="md:hidden" />
         <div className="ml-auto flex items-center gap-3">
+          <ThemeToggle />
           <LocaleSwitcher />
           <div className="text-right">
             <p className="text-sm font-medium leading-none">{displayName}</p>

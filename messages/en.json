@@ -18,7 +18,8 @@
     "submitted": "Submitted",
     "loading": "Loading…",
     "filled": "{count}/{total} filled",
-    "onPens": "({team} on pens)"
+    "onPens": "({team} on pens)",
+    "toggleTheme": "Toggle theme"
   },
   "metadata": {
     "title": "2026 World Cup Poll",

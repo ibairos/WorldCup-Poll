@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Trophy } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { auth } from "@/auth";
@@ -17,7 +18,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const tc = await getTranslations("common");
 
   return (
-    <div className="gradient-hero field-pattern flex min-h-screen flex-col items-center justify-center px-6">
+    <div className="gradient-hero field-pattern relative flex min-h-screen flex-col items-center justify-center px-6">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <div className="flex max-w-lg flex-col items-center gap-8 text-center">
         <Image
           src="/logo-256.png"

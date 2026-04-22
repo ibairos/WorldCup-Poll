@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link, redirect } from "@/i18n/navigation";
 import SignupForm from "@/components/auth/signup-form";
@@ -31,7 +32,10 @@ export default async function SignupPage(props: SignupPageProps) {
     : "/login";
 
   return (
-    <div className="gradient-hero field-pattern flex min-h-screen items-center justify-center px-6 py-16">
+    <div className="gradient-hero field-pattern relative flex min-h-screen items-center justify-center px-6 py-16">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <Card className="w-full max-w-md border-0 shadow-2xl">
         <CardHeader className="text-center">
           <Image

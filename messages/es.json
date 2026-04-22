@@ -18,7 +18,8 @@
     "submitted": "Enviado",
     "loading": "Cargando…",
     "filled": "{count}/{total} completados",
-    "onPens": "({team} en penaltis)"
+    "onPens": "({team} en penaltis)",
+    "toggleTheme": "Cambiar tema"
   },
   "metadata": {
     "title": "Porra Mundial 2026",
