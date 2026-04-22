@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "@/i18n/navigation";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -80,9 +81,13 @@ export function PollNav({ isAdmin }: PollNavProps) {
         )}
       >
         <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-4">
-          <div className="flex size-7 items-center justify-center rounded-md bg-sidebar-primary/15">
-            <Trophy className="size-4 text-sidebar-primary" />
-          </div>
+          <Image
+            src="/logo-48.png"
+            alt=""
+            width={28}
+            height={28}
+            className="rounded-md"
+          />
           <span className="text-sm font-bold tracking-tight text-sidebar-foreground">{tc("appName")}</span>
         </div>
 

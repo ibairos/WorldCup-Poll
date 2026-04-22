@@ -1,4 +1,5 @@
-import { Trophy, Star } from "lucide-react";
+import Image from "next/image";
+import { Trophy } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,14 +19,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <div className="gradient-hero field-pattern flex min-h-screen flex-col items-center justify-center px-6">
       <div className="flex max-w-lg flex-col items-center gap-8 text-center">
-        <div className="relative">
-          <div className="flex size-24 items-center justify-center rounded-full bg-gold/10 ring-2 ring-gold/30">
-            <Trophy className="size-12 text-gold" />
-          </div>
-          <div className="absolute -right-1 -top-1 flex size-7 items-center justify-center rounded-full bg-gold text-gold-foreground">
-            <Star className="size-4" fill="currentColor" />
-          </div>
-        </div>
+        <Image
+          src="/logo-256.png"
+          alt=""
+          width={128}
+          height={128}
+          priority
+          className="drop-shadow-2xl"
+        />
 
         <div className="flex flex-col gap-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">

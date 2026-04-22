@@ -1,5 +1,5 @@
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Trophy } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link, redirect } from "@/i18n/navigation";
 import LoginForm from "@/components/auth/login-form";
@@ -36,9 +36,13 @@ export default async function LoginPage(props: LoginPageProps) {
     <div className="gradient-hero field-pattern flex min-h-screen items-center justify-center px-6 py-16">
       <Card className="w-full max-w-md border-0 shadow-2xl">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-primary/10">
-            <Trophy className="size-6 text-primary" />
-          </div>
+          <Image
+            src="/logo-48.png"
+            alt=""
+            width={48}
+            height={48}
+            className="mx-auto mb-2"
+          />
           <CardTitle className="text-2xl">{t("welcomeBack")}</CardTitle>
           <CardDescription>{t("signInDescription")}</CardDescription>
         </CardHeader>
