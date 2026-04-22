@@ -132,6 +132,14 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: url('/background-light.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+  .dark body {
+    background-image: url('/background-dark.png');
   }
   html {
     @apply font-sans;
