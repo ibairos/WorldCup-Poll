@@ -100,10 +100,10 @@ export default async function MatchesPage() {
                     {gMatches.map((match) => (
                       <div key={match.id} className="py-2.5 first:pt-0 last:pb-0">
                         <div className="flex items-center justify-between text-sm">
-                          <span className="w-12 text-right font-medium">
+                          <span className="flex-1 text-right font-medium">
                             {teamLabel(match.homeTeamId)}
                           </span>
-                          <span className="mx-2 min-w-[3rem] text-center">
+                          <span className="mx-2 shrink-0 min-w-[3rem] text-center">
                             {match.homeScore !== null && match.awayScore !== null ? (
                               <Badge variant="default">
                                 {match.homeScore} – {match.awayScore}
@@ -112,7 +112,7 @@ export default async function MatchesPage() {
                               <span className="text-muted-foreground">{tc("vs")}</span>
                             )}
                           </span>
-                          <span className="w-12 font-medium">
+                          <span className="flex-1 font-medium">
                             {teamLabel(match.awayTeamId)}
                           </span>
                         </div>
