@@ -337,15 +337,18 @@ model Match {
   awayTeam         Team?             @relation("AwayTeam", fields: [awayTeamId], references: [id])
   placeholderHome  String?
   placeholderAway  String?
-  homeScore        Int?
-  awayScore        Int?
-  homePenaltyScore Int?
-  awayPenaltyScore Int?
+  homeScore          Int?
+  awayScore          Int?
+  homeExtraTimeScore Int?
+  awayExtraTimeScore Int?
+  homePenaltyScore   Int?
+  awayPenaltyScore   Int?
   advancingTeamId  String?
   advancingTeam    Team?             @relation("AdvancingTeam", fields: [advancingTeamId], references: [id])
-  goals            Goal[]
-  lineups          MatchLineup[]
-  matchPredictions MatchPrediction[]
+  goals               Goal[]
+  lineups             MatchLineup[]
+  matchPredictions    MatchPrediction[]
+  apiFootballMapping  ApiFootballMapping?
 
   @@unique([competitionId, matchNumber])
   @@index([stage])
@@ -376,4 +379,15 @@ model Goal {
   @@index([matchId])
   @@index([playerId])
   @@index([type])
+}
+
+// ─── External Provider Mapping ──────────────────────────
+
+model ApiFootballMapping {
+  id        String @id @default(cuid())
+  matchId   String @unique
+  match     Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  fixtureId Int    @unique
+
+  @@index([fixtureId])
 }
