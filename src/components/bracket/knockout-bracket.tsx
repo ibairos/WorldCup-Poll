@@ -32,7 +32,45 @@ function getWinningSide(
   return advancerSide ?? null;
 }
 
-function MatchCard({
+interface TreeNode {
+  match: BracketMatch;
+  homeSource: TreeNode | null;
+  awaySource: TreeNode | null;
+}
+
+function buildTree(
+  match: BracketMatch,
+  byNumber: Map<number, BracketMatch>
+): TreeNode {
+  let homeSource: TreeNode | null = null;
+  let awaySource: TreeNode | null = null;
+
+  const homeNum = parseWinnerMatch(match.placeholderHome);
+  const awayNum = parseWinnerMatch(match.placeholderAway);
+
+  if (homeNum != null) {
+    const sourceMatch = byNumber.get(homeNum);
+    if (sourceMatch) {
+      homeSource = buildTree(sourceMatch, byNumber);
+    }
+  }
+  if (awayNum != null) {
+    const sourceMatch = byNumber.get(awayNum);
+    if (sourceMatch) {
+      awaySource = buildTree(sourceMatch, byNumber);
+    }
+  }
+
+  return { match, homeSource, awaySource };
+}
+
+function parseWinnerMatch(placeholder: string | null): number | null {
+  if (!placeholder) return null;
+  const m = /^Winner Match (\d+)$/i.exec(placeholder);
+  return m ? parseInt(m[1]) : null;
+}
+
+function MatchCardWrapper({
   match,
   teamLabel,
   interactive,
@@ -108,89 +146,62 @@ function MatchCard({
   );
 }
 
-function RoundColumn({
-  matches,
-  roundIndex,
-  totalRounds,
-  teamLabel,
-  interactive,
-  matchScores,
-  knockoutAdvancers,
-  getKnockoutTeamForMatch,
-  updateMatchScore,
-  setKnockoutAdvancer,
+function BracketNode({
+  node,
+  sharedProps,
+  isLeaf,
 }: {
-  matches: BracketMatch[];
-  roundIndex: number;
-  totalRounds: number;
-  teamLabel: KnockoutBracketProps["teamLabel"];
-  interactive?: boolean;
-  matchScores?: Record<string, MatchScoreData>;
-  knockoutAdvancers?: Record<string, string>;
-  getKnockoutTeamForMatch?: KnockoutBracketProps["getKnockoutTeamForMatch"];
-  updateMatchScore?: KnockoutBracketProps["updateMatchScore"];
-  setKnockoutAdvancer?: KnockoutBracketProps["setKnockoutAdvancer"];
+  node: TreeNode;
+  sharedProps: {
+    teamLabel: KnockoutBracketProps["teamLabel"];
+    interactive?: boolean;
+    matchScores?: Record<string, MatchScoreData>;
+    knockoutAdvancers?: Record<string, string>;
+    getKnockoutTeamForMatch?: KnockoutBracketProps["getKnockoutTeamForMatch"];
+    updateMatchScore?: KnockoutBracketProps["updateMatchScore"];
+    setKnockoutAdvancer?: KnockoutBracketProps["setKnockoutAdvancer"];
+  };
+  isLeaf?: boolean;
 }) {
-  const spacing = Math.pow(2, roundIndex);
+  const hasSources = node.homeSource || node.awaySource;
 
-  return (
-    <div
-      className="flex flex-col justify-around shrink-0"
-      style={{ gap: `${spacing * 4}px` }}
-    >
-      {matches.map((match) => (
-        <MatchCard
-          key={match.id}
-          match={match}
-          teamLabel={teamLabel}
-          interactive={interactive}
-          matchScores={matchScores}
-          knockoutAdvancers={knockoutAdvancers}
-          getKnockoutTeamForMatch={getKnockoutTeamForMatch}
-          updateMatchScore={updateMatchScore}
-          setKnockoutAdvancer={setKnockoutAdvancer}
-          compact={roundIndex < totalRounds - 1}
+  if (!hasSources) {
+    return (
+      <div className="flex items-center">
+        <MatchCardWrapper
+          match={node.match}
+          compact
+          {...sharedProps}
         />
-      ))}
-    </div>
-  );
-}
-
-function ConnectorColumn({
-  pairCount,
-  roundIndex,
-}: {
-  pairCount: number;
-  roundIndex: number;
-}) {
-  const spacing = Math.pow(2, roundIndex);
+      </div>
+    );
+  }
 
   return (
-    <div
-      className="flex flex-col justify-around shrink-0"
-      style={{ gap: `${spacing * 4}px`, width: "20px" }}
-    >
-      {Array.from({ length: pairCount }).map((_, i) => (
-        <div key={i} className="flex flex-col items-stretch" style={{ gap: `${spacing * 4}px` }}>
-          <div className="flex items-center" style={{ height: "0px" }}>
-            <div className="flex-1 border-t-2 border-border" />
-          </div>
-          <div className="relative">
-            <div
-              className="absolute right-0 border-2 border-border border-l-0 border-r-2 rounded-r-sm"
-              style={{
-                top: `-${spacing * 2 + (spacing - 1) * 2}px`,
-                bottom: `-${spacing * 2 + (spacing - 1) * 2}px`,
-                width: "10px",
-              }}
-            />
-            <div className="border-t-2 border-border ml-auto" style={{ width: "10px" }} />
-          </div>
-          <div className="flex items-center" style={{ height: "0px" }}>
-            <div className="flex-1 border-t-2 border-border" />
-          </div>
-        </div>
-      ))}
+    <div className="flex items-center">
+      {/* Source matches column */}
+      <div className="flex flex-col gap-1">
+        {node.homeSource && (
+          <BracketNode node={node.homeSource} sharedProps={sharedProps} />
+        )}
+        {node.awaySource && (
+          <BracketNode node={node.awaySource} sharedProps={sharedProps} />
+        )}
+      </div>
+
+      {/* Connector bracket */}
+      <div className="flex flex-col items-stretch w-5 self-stretch">
+        <div className="flex-1 border-t-2 border-r-2 border-border rounded-tr-sm" />
+        <div className="flex-1 border-b-2 border-r-2 border-border rounded-br-sm" />
+      </div>
+      <div className="w-2 border-t-2 border-border" />
+
+      {/* This match */}
+      <MatchCardWrapper
+        match={node.match}
+        compact={!isLeaf}
+        {...sharedProps}
+      />
     </div>
   );
 }
@@ -207,10 +218,24 @@ export function KnockoutBracket({
 }: KnockoutBracketProps) {
   const t = useTranslations("stages");
 
-  const bracket = useMemo(
-    () => buildLinearBracketData(knockoutMatches),
-    [knockoutMatches]
-  );
+  const { tree, thirdPlaceMatch, roundLabels } = useMemo(() => {
+    const byNumber = new Map<number, BracketMatch>();
+    for (const m of knockoutMatches) {
+      byNumber.set(m.matchNumber, m);
+    }
+
+    const finalMatch = knockoutMatches.find((m) => m.stage === "FINAL");
+    const thirdPlace = knockoutMatches.find((m) => m.stage === "THIRD_PLACE") ?? null;
+
+    const treeRoot = finalMatch ? buildTree(finalMatch, byNumber) : null;
+
+    const labels = new Set<string>();
+    for (const m of knockoutMatches) {
+      if (m.stage !== "THIRD_PLACE") labels.add(m.stage);
+    }
+
+    return { tree: treeRoot, thirdPlaceMatch: thirdPlace, roundLabels: labels };
+  }, [knockoutMatches]);
 
   const sharedProps = {
     teamLabel,
@@ -222,60 +247,38 @@ export function KnockoutBracket({
     setKnockoutAdvancer,
   };
 
+  const stageOrder = ["ROUND_OF_32", "ROUND_OF_16", "QUARTER_FINAL", "SEMI_FINAL", "FINAL"];
+
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto pb-4">
-        <div className="inline-flex items-stretch gap-0 min-w-max px-2 py-4">
-          {bracket.rounds.map((round, idx) => {
-            const elements = [];
-
-            elements.push(
-              <div key={`round-${round.stage}`} className="flex flex-col">
-                <div className="mb-2 text-center">
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    {t(round.label)}
-                  </span>
-                </div>
-                <RoundColumn
-                  matches={round.matches}
-                  roundIndex={idx}
-                  totalRounds={bracket.rounds.length}
-                  {...sharedProps}
-                />
-              </div>
-            );
-
-            if (idx < bracket.rounds.length - 1) {
-              const nextRound = bracket.rounds[idx + 1];
-              elements.push(
-                <ConnectorColumn
-                  key={`connector-${round.stage}`}
-                  pairCount={nextRound.matches.length}
-                  roundIndex={idx}
-                />
-              );
-            }
-
-            return elements;
-          }).flat()}
+      {/* Round labels header */}
+      <div className="overflow-x-auto">
+        <div className="flex items-center gap-6 min-w-max px-2 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+          {stageOrder.filter((s) => roundLabels.has(s)).map((stage) => (
+            <span key={stage}>{t(stage)}</span>
+          ))}
         </div>
       </div>
 
-      {bracket.thirdPlace && (
+      {/* Bracket tree */}
+      <div className="overflow-x-auto pb-4">
+        <div className="min-w-max px-2">
+          {tree && (
+            <BracketNode node={tree} sharedProps={sharedProps} isLeaf />
+          )}
+        </div>
+      </div>
+
+      {/* Third place match */}
+      {thirdPlaceMatch && (
         <div className="flex flex-col items-center gap-1 pt-2 border-t">
           <span className="text-xs font-semibold text-muted-foreground">
             {t("THIRD_PLACE")}
           </span>
-          <MatchCard
-            match={bracket.thirdPlace}
-            teamLabel={teamLabel}
-            interactive={interactive}
-            matchScores={matchScores}
-            knockoutAdvancers={knockoutAdvancers}
-            getKnockoutTeamForMatch={getKnockoutTeamForMatch}
-            updateMatchScore={updateMatchScore}
-            setKnockoutAdvancer={setKnockoutAdvancer}
+          <MatchCardWrapper
+            match={thirdPlaceMatch}
             compact={false}
+            {...sharedProps}
           />
         </div>
       )}
