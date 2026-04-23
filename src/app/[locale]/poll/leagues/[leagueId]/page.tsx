@@ -99,7 +99,7 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("leaderboard")}</CardTitle>
+          <CardTitle className="text-base">{t("leagueStandings")}</CardTitle>
           <CardDescription>
             {t("rankingsFor", { competition: competition?.name ?? "" })}
           </CardDescription>
