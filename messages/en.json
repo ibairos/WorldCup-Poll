@@ -29,7 +29,7 @@
     "dashboard": "Dashboard",
     "leagues": "Leagues",
     "matches": "Matches",
-    "leaderboard": "Leaderboard",
+    "globalRankings": "Global Rankings",
     "rules": "Rules",
     "admin": "Admin",
     "openNavigation": "Open navigation",
@@ -127,7 +127,9 @@
     "rank": "#",
     "player": "Player",
     "league": "League",
-    "points": "Points"
+    "points": "Points",
+    "leagueStandingsHint": "Looking for your league standings? Check your leagues for rankings among friends.",
+    "viewMyLeagues": "View My Leagues"
   },
   "matches": {
     "title": "Matches",

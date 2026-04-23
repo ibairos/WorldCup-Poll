@@ -1,8 +1,10 @@
-import { Trophy, ArrowRight } from "lucide-react";
+import { Trophy, ArrowRight, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getCompetitionAction } from "@/app/[locale]/poll/actions";
 import { getLeaderboardAction } from "@/app/[locale]/poll/leaderboard/actions";
@@ -30,6 +32,21 @@ export default async function LeaderboardPage() {
           {t("subtitle", { competition: competition?.name ?? "" })}
         </p>
       </div>
+
+      <Card className="border-dashed">
+        <CardContent className="flex items-center gap-3 py-4">
+          <Users className="size-5 shrink-0 text-muted-foreground" />
+          <p className="flex-1 text-sm text-muted-foreground">
+            {t("leagueStandingsHint")}
+          </p>
+          <Link
+            href="/poll/leagues"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "shrink-0")}
+          >
+            {t("viewMyLeagues")}
+          </Link>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

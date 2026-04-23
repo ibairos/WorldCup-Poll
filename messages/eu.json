@@ -29,7 +29,7 @@
     "dashboard": "Hasiera",
     "leagues": "Ligak",
     "matches": "Partidak",
-    "leaderboard": "Sailkapena",
+    "globalRankings": "Sailkapen Orokorra",
     "rules": "Arauak",
     "admin": "Admin",
     "openNavigation": "Ireki nabigazioa",
@@ -127,7 +127,9 @@
     "rank": "#",
     "player": "Jokalaria",
     "league": "Liga",
-    "points": "Puntuak"
+    "points": "Puntuak",
+    "leagueStandingsHint": "Zure ligako sailkapena bilatzen duzu? Ikusi zure ligak lagunen arteko rankingak ikusteko.",
+    "viewMyLeagues": "Nire Ligak Ikusi"
   },
   "matches": {
     "title": "Partidak",

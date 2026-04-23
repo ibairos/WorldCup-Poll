@@ -29,8 +29,8 @@ const navItems: NavItem[] = [
   { labelKey: "dashboard", href: "/poll", icon: LayoutDashboard },
   { labelKey: "leagues", href: "/poll/leagues", icon: Users },
   { labelKey: "matches", href: "/poll/matches", icon: Calendar },
-  { labelKey: "leaderboard", href: "/poll/leaderboard", icon: Trophy },
   { labelKey: "rules", href: "/poll/rules", icon: BookOpen },
+  { labelKey: "globalRankings", href: "/poll/leaderboard", icon: Trophy },
   { labelKey: "admin", href: "/poll/admin", icon: Shield, adminOnly: true },
 ];
 

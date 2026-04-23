@@ -29,7 +29,7 @@
     "dashboard": "Inicio",
     "leagues": "Ligas",
     "matches": "Partidos",
-    "leaderboard": "Clasificación",
+    "globalRankings": "Ranking Global",
     "rules": "Reglas",
     "admin": "Admin",
     "openNavigation": "Abrir navegación",
@@ -127,7 +127,9 @@
     "rank": "#",
     "player": "Jugador",
     "league": "Liga",
-    "points": "Puntos"
+    "points": "Puntos",
+    "leagueStandingsHint": "Buscas la clasificacion de tu liga? Consulta tus ligas para ver rankings entre amigos.",
+    "viewMyLeagues": "Ver Mis Ligas"
   },
   "matches": {
     "title": "Partidos",
