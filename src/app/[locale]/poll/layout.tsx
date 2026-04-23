@@ -20,7 +20,7 @@ export default async function PollLayout({
   const { isAdmin } = await getUserRoleAction();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <PollNav isAdmin={isAdmin} />
       <div className="md:pl-56">
         <PollHeader />
