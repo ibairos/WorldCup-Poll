@@ -1,6 +1,6 @@
-# ⚽ World Cup Poll
+# ⚽ Porra Mundial 2026
 
-A full-stack prediction game for the FIFA 2026 World Cup. Users predict match scores, group standings, knockout advancement, and tournament awards (Champion, Golden Boot, Golden Ball) across all 104 matches.
+A full-stack prediction game for the 2026 World Cup. Users predict match scores, group standings, knockout advancement, and tournament awards (Champion, Golden Boot, Golden Ball) across all 104 matches.
 
 ## Features
 
@@ -48,7 +48,7 @@ A full-stack prediction game for the FIFA 2026 World Cup. Users predict match sc
    npx prisma migrate dev
    npx prisma db seed
    ```
-   The seed script creates the FIFA 2026 competition with 48 teams, 104 matches, ~1,200 players, and scoring rules.
+   The seed script creates the 2026 World Cup competition with 48 teams, 104 matches, ~1,200 players, and scoring rules.
 
 4. **Run the development server**
    ```bash

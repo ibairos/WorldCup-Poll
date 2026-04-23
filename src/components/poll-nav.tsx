@@ -116,7 +116,7 @@ export function PollNav({ isAdmin }: PollNavProps) {
 
         <div className="border-t border-sidebar-border p-4">
           <p className="text-[10px] uppercase tracking-widest text-sidebar-foreground/30">
-            FIFA World Cup 2026™
+            {tc("appName")}
           </p>
         </div>
       </aside>

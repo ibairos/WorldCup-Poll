@@ -23,7 +23,7 @@
   },
   "metadata": {
     "title": "Mundialeko Porra 2026",
-    "description": "Aurreikusi 2026ko FIFAko Mundialeko 104 partidak eta lehiatu lagunekin"
+    "description": "Aurreikusi 2026ko Mundialeko 104 partidak eta lehiatu lagunekin"
   },
   "nav": {
     "dashboard": "Hasiera",
@@ -36,7 +36,8 @@
     "closeNavigation": "Itxi nabigazioa"
   },
   "home": {
-    "description": "Aurreikusi 2026ko FIFAko Mundialeko 104 partidak eta lehiatu lagunekin futbolaz nor dakien gehien jakiteko.",
+    "description": "Aurreikusi 2026ko Mundialeko 104 partidak eta lehiatu lagunekin futbolaz nor dakien gehien jakiteko.",
+    "tagline": "Mundiala 2026 · AEB · Mexiko · Kanada",
     "getStarted": "Saioa Hasi",
     "enterPoll": "Porrara Sartu",
     "signUp": "Erregistratu"
@@ -66,7 +67,7 @@
   },
   "dashboard": {
     "title": "Hasiera",
-    "welcome": "Ongi etorri 2026ko FIFAko Mundialeko aurreikuspen porrara.",
+    "welcome": "Ongi etorri 2026ko Mundialeko aurreikuspen porrara.",
     "noCompetition": "Ez da lehiaketarik konfiguratu oraindik. Jarri harremanetan administratzaile batekin hasteko.",
     "predictionsLocked": "Aurreikuspenak Blokeatuta",
     "predictionsOpen": "Aurreikuspenak Irekita",
@@ -420,7 +421,7 @@
     "title": "Arauak eta Puntuazioa",
     "subtitle": "Aurreikuspen porra nola funtzionatzen duen jakin behar duzun guztia.",
     "howItWorksTitle": "Nola Funtzionatzen Du",
-    "howItWorksP1": "Aurreikusi 2026ko FIFAko Mundialeko 104 partiden emaitza — taldeen fasetik Finalera arte. Lehiatu lagunekin liga pribatuetan futbolaz nor dakien gehien jakiteko.",
+    "howItWorksP1": "Aurreikusi 2026ko Mundialeko 104 partiden emaitza — taldeen fasetik Finalera arte. Lehiatu lagunekin liga pribatuetan futbolaz nor dakien gehien jakiteko.",
     "howItWorksP2": "Aurreikuspenak txapelketa hasi aurretik blokeatzen dira. Partidak jokatzen direnean, puntuak automatikoki kalkulatzen dira zure aurreikuspenen zehaztasunaren arabera.",
     "whatYouPredictTitle": "Zer Aurreikusten Duzu",
     "predict104": "104 emaitza",

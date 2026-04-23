@@ -23,7 +23,7 @@
   },
   "metadata": {
     "title": "Porra Mundial 2026",
-    "description": "Predice los 104 partidos del Mundial de la FIFA 2026 y compite con tus amigos"
+    "description": "Predice los 104 partidos del Mundial 2026 y compite con tus amigos"
   },
   "nav": {
     "dashboard": "Inicio",
@@ -36,7 +36,8 @@
     "closeNavigation": "Cerrar navegación"
   },
   "home": {
-    "description": "Predice los 104 partidos del Mundial de la FIFA 2026 y compite con tus amigos para ver quién sabe más de fútbol.",
+    "description": "Predice los 104 partidos del Mundial 2026 y compite con tus amigos para ver quién sabe más de fútbol.",
+    "tagline": "Mundial 2026 · EE.UU. · México · Canadá",
     "getStarted": "Iniciar Sesión",
     "enterPoll": "Entrar a la Porra",
     "signUp": "Registrarse"
@@ -66,7 +67,7 @@
   },
   "dashboard": {
     "title": "Inicio",
-    "welcome": "Bienvenido a la porra de predicciones del Mundial de la FIFA 2026.",
+    "welcome": "Bienvenido a la porra de predicciones del Mundial 2026.",
     "noCompetition": "Aún no se ha configurado ninguna competición. Contacta con un administrador para empezar.",
     "predictionsLocked": "Predicciones Bloqueadas",
     "predictionsOpen": "Predicciones Abiertas",
@@ -420,7 +421,7 @@
     "title": "Reglas y Puntuación",
     "subtitle": "Todo lo que necesitas saber sobre cómo funciona la porra de predicciones.",
     "howItWorksTitle": "Cómo Funciona",
-    "howItWorksP1": "Predice el resultado de los 104 partidos del Mundial de la FIFA 2026 — desde la fase de grupos hasta la Final. Compite con amigos en ligas privadas para ver quién sabe más de fútbol.",
+    "howItWorksP1": "Predice el resultado de los 104 partidos del Mundial 2026 — desde la fase de grupos hasta la Final. Compite con amigos en ligas privadas para ver quién sabe más de fútbol.",
     "howItWorksP2": "Las predicciones se bloquean antes de que empiece el torneo. Una vez que se juegan los partidos, los puntos se calculan automáticamente según la precisión de tus predicciones.",
     "whatYouPredictTitle": "Qué Predices",
     "predict104": "104 marcadores",

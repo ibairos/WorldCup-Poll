@@ -23,7 +23,7 @@
   },
   "metadata": {
     "title": "2026 World Cup Poll",
-    "description": "Predict all 104 matches of the 2026 FIFA World Cup and compete with friends"
+    "description": "Predict all 104 matches of the 2026 World Cup and compete with friends"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -36,7 +36,8 @@
     "closeNavigation": "Close navigation"
   },
   "home": {
-    "description": "Predict all 104 matches of the 2026 FIFA World Cup and compete with your friends to see who knows football best.",
+    "description": "Predict all 104 matches of the 2026 World Cup and compete with your friends to see who knows football best.",
+    "tagline": "Mundial 2026 · USA · Mexico · Canada",
     "getStarted": "Log In",
     "enterPoll": "Enter Poll",
     "signUp": "Sign Up"
@@ -66,7 +67,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome to the 2026 FIFA World Cup prediction poll.",
+    "welcome": "Welcome to the 2026 World Cup prediction poll.",
     "noCompetition": "No competition has been set up yet. Contact an admin to get started.",
     "predictionsLocked": "Predictions Locked",
     "predictionsOpen": "Predictions Open",
@@ -420,7 +421,7 @@
     "title": "Rules & Scoring",
     "subtitle": "Everything you need to know about how the prediction poll works.",
     "howItWorksTitle": "How It Works",
-    "howItWorksP1": "Predict the outcome of all 104 matches of the 2026 FIFA World Cup — from the group stage all the way to the Final. Compete with friends in private leagues to see who knows football best.",
+    "howItWorksP1": "Predict the outcome of all 104 matches of the 2026 World Cup — from the group stage all the way to the Final. Compete with friends in private leagues to see who knows football best.",
     "howItWorksP2": "Predictions are locked before the tournament begins. Once matches are played, points are calculated automatically based on how accurate your predictions were.",
     "whatYouPredictTitle": "What You Predict",
     "predict104": "104 match scores",

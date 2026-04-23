@@ -37,11 +37,11 @@ export async function syncResults(
     : await client.getFixtures("FT-AET-PEN");
 
   const competition = await prisma.competition.findUnique({
-    where: { name: "2026 FIFA World Cup" },
+    where: { name: "2026 World Cup" },
   });
 
   if (!competition) {
-    throw new Error("Competition '2026 FIFA World Cup' not found in DB. Run seed first.");
+    throw new Error("Competition '2026 World Cup' not found in DB. Run seed first.");
   }
 
   // Load all mappings

@@ -68,7 +68,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
 
         <p className="text-sm text-foreground/40 dark:text-white/40">
-          FIFA World Cup 2026™ · USA · Mexico · Canada
+          {t("tagline")}
         </p>
       </div>
     </div>

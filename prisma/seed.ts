@@ -3,7 +3,7 @@ import { PLAYERS } from "./data/players";
 
 const prisma = new PrismaClient();
 
-// ─── 48 Teams (2026 FIFA World Cup Draw — December 5, 2025) ─────────
+// ─── 48 Teams (2026 World Cup Draw — December 5, 2025) ─────────
 
 interface TeamSeed {
   name: string;
@@ -77,7 +77,7 @@ const TEAMS: TeamSeed[] = [
 // ─── Group Stage Match Generation ───────────────────────
 
 // Within each group, positions 1-4 correspond to the order of teams above.
-// Matchday pairings (FIFA standard):
+// Matchday pairings (standard):
 //   MD1: Pos1 vs Pos2, Pos3 vs Pos4
 //   MD2: Pos1 vs Pos3, Pos4 vs Pos2
 //   MD3: Pos4 vs Pos1, Pos2 vs Pos3
@@ -153,7 +153,7 @@ function buildKnockoutMatches(startNumber: number): MatchSeed[] {
   let n = startNumber;
 
   // Round of 32 — 16 matches (Jun 28 – Jul 3)
-  // Bracket per FIFA: winners, runners-up, and 8 best 3rd-place teams
+  // Bracket: winners, runners-up, and 8 best 3rd-place teams
   // Placeholder names indicate the source; exact 3rd-place assignments
   // depend on which 8 of 12 third-placed teams qualify.
   const r32: [string, string, string][] = [
@@ -297,12 +297,12 @@ async function main() {
 
   // 1. Upsert Competition
   const competition = await prisma.competition.upsert({
-    where: { name: "2026 FIFA World Cup" },
+    where: { name: "2026 World Cup" },
     update: {},
     create: {
-      name: "2026 FIFA World Cup",
+      name: "2026 World Cup",
       description:
-        "The 23rd FIFA World Cup, hosted by Canada, Mexico, and the United States. " +
+        "The 23rd World Cup, hosted by Canada, Mexico, and the United States. " +
         "48 teams in 12 groups, 104 matches from June 11 to July 19, 2026.",
       startDate: new Date("2026-06-11T00:00:00Z"),
       endDate: new Date("2026-07-19T23:59:59Z"),
