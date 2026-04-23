@@ -26,13 +26,13 @@ export function LeaveLeagueButton({ leagueId, leagueName }: LeaveLeagueButtonPro
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const hasRedirected = useRef(false);
-  const [state, formAction, pending] = useActionState(leaveLeagueAction, { error: null });
+  const [state, formAction, pending] = useActionState(leaveLeagueAction, { error: null, success: false });
   const t = useTranslations("leagues");
   const te = useTranslations("errors");
   const tc = useTranslations("common");
 
   useEffect(() => {
-    if (state && !state.error && !pending && !hasRedirected.current) {
+    if (state?.success && !pending && !hasRedirected.current) {
       hasRedirected.current = true;
       toast.success(t("leftSuccess", { league: leagueName ?? "" }));
       router.push("/poll/leagues");

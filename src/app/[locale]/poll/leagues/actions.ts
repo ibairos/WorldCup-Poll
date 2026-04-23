@@ -118,7 +118,7 @@ export async function joinLeagueAction(
 }
 
 export async function leaveLeagueAction(
-  _prevState: { error?: string | null },
+  _prevState: { error?: string | null; success?: boolean },
   formData: FormData
 ) {
   try {
@@ -129,7 +129,7 @@ export async function leaveLeagueAction(
     });
 
     if (!parsed.success) {
-      return { error: "INVALID_INPUT" };
+      return { error: "INVALID_INPUT", success: false };
     }
 
     const { leagueId } = parsed.data;
@@ -139,7 +139,7 @@ export async function leaveLeagueAction(
     });
 
     if (!membership) {
-      return { error: "NOT_A_MEMBER" };
+      return { error: "NOT_A_MEMBER", success: false };
     }
 
     if (membership.role === "ADMIN") {
@@ -150,7 +150,7 @@ export async function leaveLeagueAction(
       if (memberCount === 1) {
         await prisma.league.delete({ where: { id: leagueId } });
         revalidatePath("/poll", "layout");
-        return { error: null };
+        return { error: null, success: true };
       }
 
       const otherAdminCount = await prisma.leagueMembership.count({
@@ -158,7 +158,7 @@ export async function leaveLeagueAction(
       });
 
       if (otherAdminCount === 0) {
-        return { error: "MUST_TRANSFER_ADMIN" };
+        return { error: "MUST_TRANSFER_ADMIN", success: false };
       }
     }
 
@@ -168,8 +168,8 @@ export async function leaveLeagueAction(
 
     revalidatePath("/poll", "layout");
     
-    return { error: null };
+    return { error: null, success: true };
   } catch (e) {
-    return { error: handleActionError(e) };
+    return { error: handleActionError(e), success: false };
   }
 }
