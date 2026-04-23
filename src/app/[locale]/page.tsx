@@ -33,13 +33,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         />
 
         <div className="flex flex-col gap-3">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-5xl">
             {tc("appName")}
           </h1>
           <div className="mx-auto h-1 w-16 rounded-full gradient-gold" />
         </div>
 
-        <p className="text-lg leading-relaxed text-white/75">
+        <p className="text-lg leading-relaxed text-foreground/75 dark:text-white/75">
           {t("description")}
         </p>
 
@@ -59,7 +59,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               href="/signup"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 border-white/25 bg-white/10 px-8 text-white hover:bg-white/20 hover:text-white backdrop-blur-sm"
+                "h-12 border-foreground/25 bg-foreground/10 px-8 text-foreground hover:bg-foreground/20 hover:text-foreground dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 dark:hover:text-white backdrop-blur-sm"
               )}
             >
               {t("signUp")}
@@ -67,7 +67,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           )}
         </div>
 
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-foreground/40 dark:text-white/40">
           FIFA World Cup 2026™ · USA · Mexico · Canada
         </p>
       </div>
