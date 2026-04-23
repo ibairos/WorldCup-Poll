@@ -116,7 +116,9 @@
     "player": "Jugador",
     "role": "Rol",
     "points": "Puntos",
-    "leagueManagement": "Gestión de la Liga"
+    "leagueManagement": "Gestión de la Liga",
+    "currentLeague": "Liga",
+    "switchLeague": "Cambiar de liga"
   },
   "leaderboard": {
     "title": "Clasificación",

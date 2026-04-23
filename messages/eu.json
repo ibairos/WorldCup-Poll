@@ -116,7 +116,9 @@
     "player": "Jokalaria",
     "role": "Rola",
     "points": "Puntuak",
-    "leagueManagement": "Ligaren Kudeaketa"
+    "leagueManagement": "Ligaren Kudeaketa",
+    "currentLeague": "Liga",
+    "switchLeague": "Liga aldatu"
   },
   "leaderboard": {
     "title": "Sailkapena",

@@ -116,7 +116,9 @@
     "player": "Player",
     "role": "Role",
     "points": "Points",
-    "leagueManagement": "League Management"
+    "leagueManagement": "League Management",
+    "currentLeague": "League",
+    "switchLeague": "Switch league"
   },
   "leaderboard": {
     "title": "Leaderboard",
