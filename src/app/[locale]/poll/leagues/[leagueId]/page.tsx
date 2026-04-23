@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getLeagueDetailAction, getCompetitionAction } from "@/app/[locale]/poll/actions";
 import { isCompetitionLocked } from "@/lib/action-utils";
+import { getUserRoleAction } from "@/lib/auth-utils";
 import { LeaveLeagueButton } from "@/components/leave-league-button";
+import { LeagueAdminCard } from "@/components/admin/league-admin-card";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +71,8 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
 
   const currentMembership = league.memberships.find((m) => m.userId === userId);
   const isLeagueAdmin = currentMembership?.role === "ADMIN";
+  const { isAdmin: isSiteAdmin } = await getUserRoleAction();
+  const canManageLeague = isLeagueAdmin || isSiteAdmin;
 
   return (
     <div className="flex flex-col gap-6">
@@ -89,9 +93,7 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
               {t("makePredictions")}
             </Link>
           )}
-          {!isLeagueAdmin && (
-            <LeaveLeagueButton leagueId={leagueId} leagueName={league.name} />
-          )}
+          <LeaveLeagueButton leagueId={leagueId} leagueName={league.name} />
         </div>
       </div>
 
@@ -160,6 +162,17 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
           </Table>
         </CardContent>
       </Card>
+
+      {canManageLeague && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("leagueManagement")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <LeagueAdminCard league={{ id: league.id, name: league.name, memberCount: league.memberships.length }} />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

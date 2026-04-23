@@ -8,11 +8,13 @@ import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getCompetitionAction, getMyLeaguesAction, getAllLeaguesAction } from "@/app/[locale]/poll/actions";
 import { JoinLeagueForm } from "@/components/join-league-form";
+import { CreateLeagueForm } from "@/components/admin/create-league-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function LeaguesPage() {
   const t = await getTranslations("leagues");
+  const ta = await getTranslations("admin");
 
   const competition = await getCompetitionAction();
 
@@ -32,6 +34,18 @@ export default async function LeaguesPage() {
           {t("subtitle")}
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{ta("createLeague")}</CardTitle>
+          <CardDescription>{ta("createLeagueDescription")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CreateLeagueForm />
+        </CardContent>
+      </Card>
+
+      <Separator />
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t("myLeagues")}</h2>

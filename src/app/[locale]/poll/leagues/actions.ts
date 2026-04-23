@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { requireAuth, requireAdmin } from "@/lib/auth-utils";
+import { requireAuth } from "@/lib/auth-utils";
 import { handleActionError } from "@/lib/action-utils";
 import { createLeagueSchema, joinLeagueSchema, leaveLeagueSchema } from "@/lib/validation/league";
 import { revalidatePath } from "next/cache";
@@ -12,7 +12,7 @@ export async function createLeagueAction(
   formData: FormData
 ) {
   try {
-    const user = await requireAdmin();
+    const user = await requireAuth();
 
     const parsed = createLeagueSchema.safeParse({
       name: formData.get("name"),
@@ -143,7 +143,23 @@ export async function leaveLeagueAction(
     }
 
     if (membership.role === "ADMIN") {
-      return { error: "ADMIN_CANNOT_LEAVE" };
+      const memberCount = await prisma.leagueMembership.count({
+        where: { leagueId },
+      });
+
+      if (memberCount === 1) {
+        await prisma.league.delete({ where: { id: leagueId } });
+        revalidatePath("/poll", "layout");
+        return { error: null };
+      }
+
+      const otherAdminCount = await prisma.leagueMembership.count({
+        where: { leagueId, role: "ADMIN", userId: { not: user.id } },
+      });
+
+      if (otherAdminCount === 0) {
+        return { error: "MUST_TRANSFER_ADMIN" };
+      }
     }
 
     await prisma.leagueMembership.delete({

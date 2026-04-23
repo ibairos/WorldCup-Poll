@@ -115,7 +115,8 @@
     "rankingsFor": "{competition}-ren sailkapena",
     "player": "Jokalaria",
     "role": "Rola",
-    "points": "Puntuak"
+    "points": "Puntuak",
+    "leagueManagement": "Ligaren Kudeaketa"
   },
   "leaderboard": {
     "title": "Sailkapena",
@@ -332,6 +333,12 @@
     "kickMemberWarning": "Liga honetarako bere aurreikuspen guztiak betirako ezabatuko dira.",
     "kicking": "Kanporatzen…",
     "kickMemberButton": "Kidea Kanporatu",
+    "promoteMember": "Administratzaile izendatu",
+    "promoteMemberTitle": "Administratzaile izendatu?",
+    "promoteMemberDescription": "Ziur zaude {member} {league}-ren administratzaile egin nahi duzula? Kideak, gonbidapen estekak eta ligaren ezarpenak kudeatu ahal izango ditu.",
+    "promoting": "Izendatzen…",
+    "promoteMemberButton": "Izendatu",
+    "memberPromoted": "{member} orain {league}-ren administratzailea da.",
     "memberKicked": "{member} {league}-tik kanporatua izan da.",
     "whoAdvanced": "Nork aurrera egin du? (Luzapena / Penaltiak)",
     "resultUpdated": "{title} arrakastaz eguneratuta.",
@@ -408,6 +415,9 @@
     "MUST_BE_MEMBER": "Liga honetako kidea izan behar duzu aurreikuspenak ikusteko.",
     "MEMBER_NOT_FOUND": "Kidea ez da aurkitu.",
     "CANNOT_KICK_ADMIN": "Ezin da liga administratzaile bat kanporatu.",
+    "ALREADY_ADMIN": "Kide hau dagoeneko ligaren administratzailea da.",
+    "MUST_TRANSFER_ADMIN": "Beste kide bat administratzaile izendatu behar duzu liga utzi aurretik.",
+    "LEAGUE_HAS_MEMBERS": "Ezin da beste kide batzuk dituen liga bat ezabatu. Kendu kide guztiak lehenik edo eskatu gunearen administratzaile bati.",
     "FORBIDDEN": "Ez duzu ekintza hau egiteko baimenik.",
     "UNAUTHORIZED": "Saioa hasi behar duzu.",
     "ADVANCING_TEAM_REQUIRED": "90 minutuko emaitza berdinketa denean, aurrera egin duen taldea hautatu behar duzu.",

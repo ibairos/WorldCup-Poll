@@ -115,7 +115,8 @@
     "rankingsFor": "Clasificación de {competition}",
     "player": "Jugador",
     "role": "Rol",
-    "points": "Puntos"
+    "points": "Puntos",
+    "leagueManagement": "Gestión de la Liga"
   },
   "leaderboard": {
     "title": "Clasificación",
@@ -332,6 +333,12 @@
     "kickMemberWarning": "Todas sus predicciones para esta liga se eliminarán permanentemente.",
     "kicking": "Expulsando…",
     "kickMemberButton": "Expulsar Miembro",
+    "promoteMember": "Promover a administrador",
+    "promoteMemberTitle": "¿Promover a administrador?",
+    "promoteMemberDescription": "¿Seguro que quieres hacer a {member} administrador de {league}? Podrá gestionar miembros, enlaces de invitación y la configuración de la liga.",
+    "promoting": "Promoviendo…",
+    "promoteMemberButton": "Promover",
+    "memberPromoted": "{member} ahora es administrador de {league}.",
     "memberKicked": "{member} ha sido expulsado de {league}.",
     "whoAdvanced": "¿Quién avanzó? (Prórroga / Penaltis)",
     "resultUpdated": "{title} actualizado con éxito.",
@@ -408,6 +415,9 @@
     "MUST_BE_MEMBER": "Debes ser miembro de esta liga para ver predicciones.",
     "MEMBER_NOT_FOUND": "Miembro no encontrado.",
     "CANNOT_KICK_ADMIN": "No se puede expulsar a un administrador de liga.",
+    "ALREADY_ADMIN": "Este miembro ya es administrador de la liga.",
+    "MUST_TRANSFER_ADMIN": "Debes promover a otro miembro a administrador antes de abandonar la liga.",
+    "LEAGUE_HAS_MEMBERS": "No se puede eliminar una liga que aún tiene otros miembros. Elimina a todos los miembros primero o pide a un administrador del sitio.",
     "FORBIDDEN": "No tienes permiso para realizar esta acción.",
     "UNAUTHORIZED": "Debes iniciar sesión.",
     "ADVANCING_TEAM_REQUIRED": "Debes seleccionar qué equipo avanzó cuando el marcador a los 90 minutos es empate.",

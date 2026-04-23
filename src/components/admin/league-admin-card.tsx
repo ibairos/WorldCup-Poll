@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Link } from "@/i18n/navigation";
-import { Loader2, Trash2, ExternalLink, ChevronDown, ChevronUp, UserMinus, Shield } from "lucide-react";
+import { Loader2, Trash2, ExternalLink, ChevronDown, ChevronUp, UserMinus, Shield, ShieldPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
-import { deleteLeagueAction, getLeagueMembersAction, kickMemberAction } from "@/app/[locale]/poll/admin/actions";
+import { deleteLeagueAction, getLeagueMembersAction, kickMemberAction, promoteMemberAction } from "@/app/[locale]/poll/admin/actions";
 import { InviteLinkManager } from "@/components/admin/invite-link-manager";
 
 interface LeagueAdminCardProps {
@@ -129,6 +129,7 @@ export function LeagueAdminCard({ league }: LeagueAdminCardProps) {
                   member={member}
                   leagueName={league.name}
                   onKicked={(id) => setMembers((prev) => prev.filter((m) => m.id !== id))}
+                  onPromoted={(id) => setMembers((prev) => prev.map((m) => m.id === id ? { ...m, role: "ADMIN" } : m))}
                 />
               ))}
             </div>
@@ -143,12 +144,15 @@ function MemberRow({
   member,
   leagueName,
   onKicked,
+  onPromoted,
 }: {
   member: Member;
   leagueName: string;
   onKicked: (id: string) => void;
+  onPromoted: (id: string) => void;
 }) {
   const [kickOpen, setKickOpen] = useState(false);
+  const [promoteOpen, setPromoteOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("admin");
   const te = useTranslations("errors");
@@ -167,6 +171,19 @@ function MemberRow({
     });
   }
 
+  function handlePromote() {
+    startTransition(async () => {
+      const result = await promoteMemberAction({ membershipId: member.id });
+      if (result.error) {
+        toast.error(te(result.error));
+      } else {
+        toast.success(t("memberPromoted", { member: member.displayName, league: leagueName }));
+        setPromoteOpen(false);
+        onPromoted(member.id);
+      }
+    });
+  }
+
   const isAdmin = member.role === "ADMIN";
 
   return (
@@ -179,28 +196,51 @@ function MemberRow({
         )}
       </div>
       {!isAdmin && (
-        <Dialog open={kickOpen} onOpenChange={setKickOpen}>
-          <DialogTrigger render={
-            <Button variant="ghost" size="icon-sm" aria-label={t("kickMember")}>
-              <UserMinus className="size-3.5 text-destructive" />
-            </Button>
-          } />
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t("kickMemberTitle")}</DialogTitle>
-              <DialogDescription>
-                {t("kickMemberDescription", { member: member.displayName, league: leagueName })}{" "}
-                <strong className="text-destructive">{t("kickMemberWarning")}</strong>
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setKickOpen(false)}>{tc("cancel")}</Button>
-              <Button variant="destructive" onClick={handleKick} disabled={isPending}>
-                {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("kicking")}</>) : t("kickMemberButton")}
+        <div className="flex gap-1">
+          <Dialog open={promoteOpen} onOpenChange={setPromoteOpen}>
+            <DialogTrigger render={
+              <Button variant="ghost" size="icon-sm" aria-label={t("promoteMember")}>
+                <ShieldPlus className="size-3.5 text-primary" />
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            } />
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("promoteMemberTitle")}</DialogTitle>
+                <DialogDescription>
+                  {t("promoteMemberDescription", { member: member.displayName, league: leagueName })}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setPromoteOpen(false)}>{tc("cancel")}</Button>
+                <Button onClick={handlePromote} disabled={isPending}>
+                  {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("promoting")}</>) : t("promoteMemberButton")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={kickOpen} onOpenChange={setKickOpen}>
+            <DialogTrigger render={
+              <Button variant="ghost" size="icon-sm" aria-label={t("kickMember")}>
+                <UserMinus className="size-3.5 text-destructive" />
+              </Button>
+            } />
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("kickMemberTitle")}</DialogTitle>
+                <DialogDescription>
+                  {t("kickMemberDescription", { member: member.displayName, league: leagueName })}{" "}
+                  <strong className="text-destructive">{t("kickMemberWarning")}</strong>
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setKickOpen(false)}>{tc("cancel")}</Button>
+                <Button variant="destructive" onClick={handleKick} disabled={isPending}>
+                  {isPending ? (<><Loader2 className="mr-2 size-4 animate-spin" />{t("kicking")}</>) : t("kickMemberButton")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       )}
     </div>
   );

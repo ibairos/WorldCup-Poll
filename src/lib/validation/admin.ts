@@ -44,3 +44,7 @@ export const deleteLeagueSchema = z.object({
 export const kickMemberSchema = z.object({
   membershipId: z.string().min(1),
 });
+
+export const promoteMemberSchema = z.object({
+  membershipId: z.string().min(1),
+});

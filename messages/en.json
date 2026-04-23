@@ -115,7 +115,8 @@
     "rankingsFor": "Rankings for {competition}",
     "player": "Player",
     "role": "Role",
-    "points": "Points"
+    "points": "Points",
+    "leagueManagement": "League Management"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -332,6 +333,12 @@
     "kickMemberWarning": "All their predictions for this league will be permanently deleted.",
     "kicking": "Removing…",
     "kickMemberButton": "Kick Member",
+    "promoteMember": "Promote to admin",
+    "promoteMemberTitle": "Promote to admin?",
+    "promoteMemberDescription": "Are you sure you want to make {member} an admin of {league}? They will be able to manage members, invite links, and league settings.",
+    "promoting": "Promoting…",
+    "promoteMemberButton": "Promote",
+    "memberPromoted": "{member} is now an admin of {league}.",
     "memberKicked": "{member} has been removed from {league}.",
     "whoAdvanced": "Who advanced? (Extra time / Penalties)",
     "resultUpdated": "{title} updated successfully.",
@@ -408,6 +415,9 @@
     "MUST_BE_MEMBER": "You must be a member of this league to view predictions.",
     "MEMBER_NOT_FOUND": "Member not found.",
     "CANNOT_KICK_ADMIN": "Cannot kick a league administrator.",
+    "ALREADY_ADMIN": "This member is already a league administrator.",
+    "MUST_TRANSFER_ADMIN": "You must promote another member to admin before leaving the league.",
+    "LEAGUE_HAS_MEMBERS": "Cannot delete a league that still has other members. Remove all members first or ask a site admin.",
     "FORBIDDEN": "You do not have permission to perform this action.",
     "UNAUTHORIZED": "You must be signed in.",
     "ADVANCING_TEAM_REQUIRED": "You must select which team advanced when the 90-minute score is a draw.",

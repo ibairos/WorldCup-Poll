@@ -37,3 +37,27 @@ export async function requireAdmin() {
   }
   return user;
 }
+
+export async function requireLeagueAdmin(leagueId: string) {
+  const user = await requireAuth();
+
+  const dbUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { role: true },
+  });
+
+  if (dbUser?.role === "ADMIN") {
+    return user;
+  }
+
+  const membership = await prisma.leagueMembership.findUnique({
+    where: { userId_leagueId: { userId: user.id, leagueId } },
+    select: { role: true },
+  });
+
+  if (membership?.role !== "ADMIN") {
+    throw new Error("Forbidden");
+  }
+
+  return user;
+}

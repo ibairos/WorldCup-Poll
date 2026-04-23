@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, requireAuth } from "@/lib/auth-utils";
+import { requireLeagueAdmin, requireAuth } from "@/lib/auth-utils";
 import { handleActionError } from "@/lib/action-utils";
 import { generateInviteLinkSchema, revokeInviteLinkSchema, joinViaInviteSchema } from "@/lib/validation/league";
 import { revalidatePath } from "next/cache";
@@ -12,8 +12,6 @@ export async function generateInviteLinkAction(data: {
   expiresInDays?: number;
 }): Promise<{ error: string | null; token: string | null }> {
   try {
-    await requireAdmin();
-
     const parsed = generateInviteLinkSchema.safeParse(data);
     if (!parsed.success) {
       return { error: "INVALID_INPUT", token: null };
@@ -25,6 +23,8 @@ export async function generateInviteLinkAction(data: {
     if (!league) {
       return { error: "LEAGUE_NOT_FOUND", token: null };
     }
+
+    await requireLeagueAdmin(leagueId);
 
     const expiresAt = expiresInDays
       ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000)
@@ -48,8 +48,6 @@ export async function revokeInviteLinkAction(data: {
   inviteLinkId: string;
 }): Promise<{ error: string | null }> {
   try {
-    await requireAdmin();
-
     const parsed = revokeInviteLinkSchema.safeParse(data);
     if (!parsed.success) {
       return { error: "INVALID_INPUT" };
@@ -63,6 +61,8 @@ export async function revokeInviteLinkAction(data: {
       return { error: "INVITE_NOT_FOUND" };
     }
 
+    await requireLeagueAdmin(inviteLink.leagueId);
+
     await prisma.inviteLink.update({
       where: { id: data.inviteLinkId },
       data: { active: false },
@@ -75,7 +75,7 @@ export async function revokeInviteLinkAction(data: {
 }
 
 export async function getInviteLinksAction(leagueId: string) {
-  await requireAdmin();
+  await requireLeagueAdmin(leagueId);
 
   const links = await prisma.inviteLink.findMany({
     where: { leagueId, active: true },
