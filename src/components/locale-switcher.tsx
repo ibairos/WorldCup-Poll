@@ -22,10 +22,20 @@ function Ikurrina({ className }: { className?: string }) {
   );
 }
 
+function Senyera({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 14" className={className} aria-hidden="true">
+      <rect width="20" height="14" fill="#FCDD09" />
+      <path d="M0 1.556h20v1.556H0zM0 4.667h20v1.556H0zM0 7.778h20v1.556H0zM0 10.889h20V12.444H0z" fill="#DA121A" />
+    </svg>
+  );
+}
+
 const localeConfig = [
-  { code: "es", label: "Español", flag: "🇪🇸" },
-  { code: "en", label: "English", flag: "🇬🇧" },
-  { code: "eu", label: "Euskara", flag: null },
+  { code: "es", label: "Español", flag: "🇪🇸", custom: null },
+  { code: "en", label: "English", flag: "🇬🇧", custom: null },
+  { code: "eu", label: "Euskara", flag: null, custom: "ikurrina" },
+  { code: "ca", label: "Català", flag: null, custom: "senyera" },
 ] as const;
 
 export function LocaleSwitcher() {
@@ -51,6 +61,8 @@ export function LocaleSwitcher() {
           >
             {loc.flag ? (
               <span className="mr-2">{loc.flag}</span>
+            ) : loc.custom === "senyera" ? (
+              <Senyera className="mr-2 inline-block size-4 rounded-sm" />
             ) : (
               <Ikurrina className="mr-2 inline-block size-4 rounded-sm" />
             )}
