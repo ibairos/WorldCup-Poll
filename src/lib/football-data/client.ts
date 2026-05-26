@@ -74,8 +74,9 @@ export class FootballDataClient {
     console.log(`📡 GET ${url}`);
 
     const data = await fetchWithRetry<FdMatchesResponse>(url, this.headers);
-    console.log(`   → ${data.count} matches returned`);
-    return data.matches;
+    const count = data.count ?? data.matches?.length ?? 0;
+    console.log(`   → ${count} matches returned`);
+    return data.matches ?? [];
   }
 
   async getMatchDetail(matchId: number): Promise<FdMatchDetail> {

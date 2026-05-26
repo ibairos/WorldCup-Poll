@@ -24,7 +24,7 @@ interface MatchRecord {
 export async function syncFixtures(
   client: FootballDataClient,
   prisma: PrismaClient
-): Promise<{ linked: number; skipped: number; unmapped: string[] }> {
+): Promise<{ linked: number; skipped: number; unmapped: string[]; pendingKnockout: number }> {
   console.log("\n🔗 Bootstrap: Linking football-data.org matches to DB matches...\n");
 
   const fdMatches = await client.getCompetitionMatches();
@@ -54,6 +54,7 @@ export async function syncFixtures(
 
   let linked = 0;
   let skipped = 0;
+  let pendingKnockout = 0;
   const unmapped: string[] = [];
 
   for (const fdMatch of fdMatches) {
@@ -61,6 +62,15 @@ export async function syncFixtures(
 
     if (mappedExternalIds.has(externalMatchId)) {
       skipped++;
+      continue;
+    }
+
+    // Knockout matches whose teams aren't decided yet have null name/tla.
+    // Skip them silently — re-run bootstrap once each round is announced.
+    const homeUndecided = !fdMatch.homeTeam.tla && !fdMatch.homeTeam.name;
+    const awayUndecided = !fdMatch.awayTeam.tla && !fdMatch.awayTeam.name;
+    if (homeUndecided || awayUndecided) {
+      pendingKnockout++;
       continue;
     }
 
@@ -136,9 +146,14 @@ export async function syncFixtures(
     console.log(`   ✅ Linked external match ${externalMatchId} → match #${matchRecord.matchNumber} (${homeCode} vs ${awayCode})`);
   }
 
-  console.log(`\n📊 Bootstrap complete: ${linked} linked, ${skipped} already linked, ${unmapped.length} unmapped`);
+  const pendingMsg = pendingKnockout > 0
+    ? `, ${pendingKnockout} pending (knockout teams not yet decided)`
+    : "";
+  console.log(
+    `\n📊 Bootstrap complete: ${linked} linked, ${skipped} already linked, ${unmapped.length} unmapped${pendingMsg}`
+  );
 
-  return { linked, skipped, unmapped };
+  return { linked, skipped, unmapped, pendingKnockout };
 }
 
 async function buildTeamCodeToIdMap(prisma: PrismaClient): Promise<Map<string, string>> {
