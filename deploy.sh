@@ -46,29 +46,42 @@ fi
 
 echo "✅ Environment validated"
 
-# ── 3. Build and start containers ───────────────────────
+# ── 3. Pre-build cleanup (free disk space before rebuilding) ───
+# Removes dangling images, stopped containers and old build cache.
+# Skip with: ./deploy.sh --no-prune
+if [ "${1:-}" != "--no-prune" ] && [ "${2:-}" != "--no-prune" ]; then
+  echo ""
+  echo "🧹 Cleaning unused Docker artifacts (images, containers, build cache)..."
+  docker image prune -f >/dev/null 2>&1 || true
+  docker container prune -f >/dev/null 2>&1 || true
+  # Trim build cache older than 24h to keep recent layers but reclaim space
+  docker builder prune -f --filter until=24h >/dev/null 2>&1 || true
+  echo "   ✅ Cleanup done"
+fi
+
+# ── 4. Build and start containers ───────────────────────
 echo ""
 echo "🐳 Building and starting containers..."
 docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" up -d --build
 
-# ── 4. Wait for database ────────────────────────────────
+# ── 5. Wait for database ────────────────────────────────
 echo ""
 echo "⏳ Waiting for database to be ready..."
 sleep 5
 
-# ── 5. Run Prisma migrations ────────────────────────────
+# ── 6. Run Prisma migrations ────────────────────────────
 echo ""
 echo "🗃️  Pushing database schema..."
 docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" exec -u root app node ./node_modules/prisma/build/index.js db push
 
-# ── 6. Seed (optional, first time only) ─────────────────
+# ── 7. Seed (optional, first time only) ─────────────────
 if [ "${1:-}" = "--seed" ]; then
   echo ""
   echo "🌱 Seeding database..."
   docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" exec -u root app node ./node_modules/prisma/build/index.js db seed
 fi
 
-# ── 7. Backup setup (optional) ──────────────────────────
+# ── 8. Backup setup (optional) ──────────────────────────
 if [ "${1:-}" = "--setup-backups" ] || [ "${2:-}" = "--setup-backups" ]; then
   echo ""
   echo "🗄️  Setting up automated backups..."
@@ -82,7 +95,15 @@ elif ! crontab -l 2>/dev/null | grep -q 'worldcup-poll-backup'; then
   echo "   (or re-run: ./deploy.sh --setup-backups)"
 fi
 
-# ── 8. Done ─────────────────────────────────────────────
+# ── 9. Disk usage summary ───────────────────────────────
+echo ""
+echo "💾 Disk usage:"
+df -h / 2>/dev/null | tail -n +1
+echo ""
+echo "🐳 Docker disk usage:"
+docker system df 2>/dev/null || true
+
+# ── 10. Done ────────────────────────────────────────────
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "🎉 Deployment complete!"
@@ -101,4 +122,8 @@ echo "   • Setup backups: bash scripts/setup-backup-cron.sh"
 echo "   • Manual backup: bash scripts/backup.sh"
 echo "   • List backups:  bash scripts/restore.sh --list"
 echo "   • Restore:       bash scripts/restore.sh --latest"
+echo ""
+echo "   Disk-space commands:"
+echo "   • Cleanup:       bash scripts/cleanup-docker.sh"
+echo "   • Deep cleanup:  bash scripts/cleanup-docker.sh --deep"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
