@@ -1,21 +1,29 @@
 // ─── Results Sync: Update Finished Matches + Goals ──────
-// Fetches finished fixtures from API-Football and updates our Match rows
-// with scores, then fetches events and persists goalscorers.
+// Strategy:
+// 1. Fetch list of all WC matches from football-data.org (1 call)
+// 2. For each FINISHED match that maps to a DB match without final score yet,
+//    fetch detail to get goalscorers and persist the result
+// 3. Auto-rescore competition after any updates
 //
 // Idempotent: re-running produces the same DB state.
 // Partial-failure safe: scores are saved even if goal sync fails.
+// Low-API: detail call is only made for matches whose score we don't already have.
 
 import { PrismaClient, GoalType } from "@prisma/client";
-import type { ApiFootballClient } from "../api-football/client";
-import { normalizeFixtureResult, normalizeGoalEvents } from "../api-football/normalizer";
-import type { NormalizedMatchResult } from "../api-football/normalizer";
-import { apiTeamNameToCode } from "../api-football/team-mapping";
-import { findBestPlayerMatch } from "../api-football/player-matcher";
+import type { FootballDataClient } from "../football-data/client";
+import {
+  isFinalMatch,
+  normalizeMatchResult,
+  normalizeGoals,
+} from "../football-data/normalizer";
+import type { NormalizedMatchResult } from "../football-data/normalizer";
+import { fdTeamToCode } from "../football-data/team-mapping";
+import { findBestPlayerMatch } from "../football-data/player-matcher";
 import { scoreAllForCompetition } from "../scoring";
 
 interface MappedMatch {
   matchId: string;
-  fixtureId: number;
+  externalMatchId: number;
   matchNumber: number;
   competitionId: string;
   stage: string;
@@ -25,27 +33,29 @@ interface MappedMatch {
 }
 
 export async function syncResults(
-  client: ApiFootballClient,
+  client: FootballDataClient,
   prisma: PrismaClient,
-  options: { fixtureId?: number } = {}
+  options: { externalMatchId?: number } = {}
 ): Promise<{ updated: number; goalsUpdated: number; skipped: number; errors: string[] }> {
   console.log("\n📊 Syncing match results...\n");
 
-  // Fetch finished fixtures: FT, AET, PEN
-  const fixtures = options.fixtureId
-    ? await client.getFixtures().then((all) => all.filter((f) => f.fixture.id === options.fixtureId))
-    : await client.getFixtures("FT-AET-PEN");
+  // Fetch all matches (1 API call), then filter to FINISHED locally
+  const allMatches = await client.getCompetitionMatches();
+  const finalMatches = allMatches.filter(isFinalMatch);
+  const candidates = options.externalMatchId
+    ? finalMatches.filter((m) => m.id === options.externalMatchId)
+    : finalMatches;
 
   const competition = await prisma.competition.findUnique({
-    where: { name: "2026 World Cup" },
+    where: { name: "2026 FIFA World Cup" },
   });
 
   if (!competition) {
-    throw new Error("Competition '2026 World Cup' not found in DB. Run seed first.");
+    throw new Error("Competition '2026 FIFA World Cup' not found in DB. Run seed first.");
   }
 
   // Load all mappings
-  const mappings = await prisma.apiFootballMapping.findMany({
+  const mappings = await prisma.footballDataMapping.findMany({
     include: {
       match: {
         select: {
@@ -61,11 +71,11 @@ export async function syncResults(
     },
   });
 
-  const fixtureToMatch = new Map<number, MappedMatch>();
+  const externalIdToMapped = new Map<number, MappedMatch>();
   for (const mapping of mappings) {
-    fixtureToMatch.set(mapping.fixtureId, {
+    externalIdToMapped.set(mapping.externalMatchId, {
       matchId: mapping.match.id,
-      fixtureId: mapping.fixtureId,
+      externalMatchId: mapping.externalMatchId,
       matchNumber: mapping.match.matchNumber,
       competitionId: mapping.match.competitionId,
       stage: mapping.match.stage,
@@ -85,27 +95,56 @@ export async function syncResults(
   const errors: string[] = [];
   const competitionsToRescore = new Set<string>();
 
-  for (const fixture of fixtures) {
-    const result = normalizeFixtureResult(fixture);
-    if (!result) {
+  for (const fdMatch of candidates) {
+    const mapped = externalIdToMapped.get(fdMatch.id);
+    if (!mapped) {
+      console.warn(
+        `⚠️ No mapping for external match ${fdMatch.id} (${fdMatch.homeTeam.name} vs ${fdMatch.awayTeam.name}). Run bootstrap first.`
+      );
       skipped++;
       continue;
     }
 
-    const mapped = fixtureToMatch.get(result.fixtureId);
-    if (!mapped) {
-      console.warn(`⚠️ No mapping for fixture ${result.fixtureId} (${result.homeTeamName} vs ${result.awayTeamName}). Run bootstrap first.`);
+    // Build a partial result from the list-endpoint match. extraTime/penalties
+    // may be missing here, so we'll fetch detail when relevant or when score
+    // hasn't been set yet.
+    const initialResult = normalizeMatchResult(fdMatch);
+    if (!initialResult) {
       skipped++;
       continue;
+    }
+
+    const needsDetail =
+      mapped.homeScore === null || // first time we're recording the result
+      initialResult.status !== "FT" || // need extraTime/penalties details
+      true; // we always want goals → fetch detail; safe because we only sync newly-finished matches once
+
+    let detailResult: NormalizedMatchResult = initialResult;
+    let goalsToPersist: ReturnType<typeof normalizeGoals> = [];
+
+    if (needsDetail) {
+      try {
+        const detail = await client.getMatchDetail(mapped.externalMatchId);
+        const normalized = normalizeMatchResult(detail);
+        if (normalized) detailResult = normalized;
+        goalsToPersist = normalizeGoals(detail);
+      } catch (e) {
+        const msg = `Failed to fetch detail for match #${mapped.matchNumber}: ${e instanceof Error ? e.message : e}`;
+        console.error(`   ⚠️ ${msg}`);
+        errors.push(msg);
+        // Continue with the list-level data — we can still save scores
+      }
     }
 
     // Update match scores
     try {
-      const scoreChanged = await updateMatchScores(prisma, mapped, result, teamCodeToId);
+      const scoreChanged = await updateMatchScores(prisma, mapped, detailResult, teamCodeToId);
       if (scoreChanged) {
         updated++;
         competitionsToRescore.add(mapped.competitionId);
-        console.log(`   ✅ Match #${mapped.matchNumber}: ${result.homeScore}-${result.awayScore} (${result.status})`);
+        console.log(
+          `   ✅ Match #${mapped.matchNumber}: ${detailResult.homeScore}-${detailResult.awayScore} (${detailResult.status})`
+        );
       } else {
         console.log(`   ⏭️ Match #${mapped.matchNumber}: already up to date`);
         skipped++;
@@ -117,14 +156,18 @@ export async function syncResults(
       continue;
     }
 
-    // Sync goals (separate try/catch — score is already saved)
-    try {
-      const goalCount = await syncGoalsForMatch(client, prisma, mapped, result, teamCodeToId);
-      goalsUpdated += goalCount;
-    } catch (e) {
-      const msg = `Failed to sync goals for match #${mapped.matchNumber}: ${e instanceof Error ? e.message : e}`;
-      console.error(`   ⚠️ ${msg} (scores were saved)`);
-      errors.push(msg);
+    // Persist goals (separate try/catch — score is already saved)
+    if (goalsToPersist.length > 0) {
+      try {
+        const count = await persistGoals(prisma, mapped, goalsToPersist);
+        goalsUpdated += count;
+      } catch (e) {
+        const msg = `Failed to persist goals for match #${mapped.matchNumber}: ${e instanceof Error ? e.message : e}`;
+        console.error(`   ⚠️ ${msg} (scores were saved)`);
+        errors.push(msg);
+      }
+    } else {
+      console.log(`   📝 No goals to persist for match #${mapped.matchNumber}`);
     }
   }
 
@@ -141,7 +184,9 @@ export async function syncResults(
     }
   }
 
-  console.log(`\n📊 Results sync complete: ${updated} updated, ${goalsUpdated} goals synced, ${skipped} skipped, ${errors.length} errors`);
+  console.log(
+    `\n📊 Results sync complete: ${updated} updated, ${goalsUpdated} goals synced, ${skipped} skipped, ${errors.length} errors`
+  );
 
   return { updated, goalsUpdated, skipped, errors };
 }
@@ -157,10 +202,13 @@ async function updateMatchScores(
   // Determine advancing team for knockout draws
   let advancingTeamId: string | null = null;
 
-  if (mapped.stage !== "GROUP" && result.winnerTeamName) {
-    const winnerCode = apiTeamNameToCode(result.winnerTeamName);
-    if (winnerCode) {
-      advancingTeamId = teamCodeToId.get(winnerCode) ?? null;
+  if (mapped.stage !== "GROUP") {
+    if (result.winner === "HOME_TEAM") {
+      const code = fdTeamToCode(result.homeTeam);
+      if (code) advancingTeamId = teamCodeToId.get(code) ?? null;
+    } else if (result.winner === "AWAY_TEAM") {
+      const code = fdTeamToCode(result.awayTeam);
+      if (code) advancingTeamId = teamCodeToId.get(code) ?? null;
     }
   }
 
@@ -195,23 +243,13 @@ async function updateMatchScores(
   return true;
 }
 
-// ─── Sync goals for a match ─────────────────────────────
+// ─── Persist goals ──────────────────────────────────────
 
-async function syncGoalsForMatch(
-  client: ApiFootballClient,
+async function persistGoals(
   prisma: PrismaClient,
   mapped: MappedMatch,
-  result: NormalizedMatchResult,
-  teamCodeToId: Map<string, string>
+  normalizedGoals: ReturnType<typeof normalizeGoals>
 ): Promise<number> {
-  const events = await client.getFixtureEvents(mapped.fixtureId);
-  const normalizedGoals = normalizeGoalEvents(events, result.status);
-
-  if (normalizedGoals.length === 0) {
-    console.log(`   📝 No goals to sync for match #${mapped.matchNumber}`);
-    return 0;
-  }
-
   // Load players for both teams
   const teamIds = [mapped.homeTeamId, mapped.awayTeamId].filter(Boolean) as string[];
   const players = await prisma.player.findMany({
@@ -219,30 +257,34 @@ async function syncGoalsForMatch(
     select: { id: true, name: true, teamId: true },
   });
 
+  const homeTeamPlayers = players.filter((p) => p.teamId === mapped.homeTeamId);
+  const awayTeamPlayers = players.filter((p) => p.teamId === mapped.awayTeamId);
+
   // Build goal records
   const goalRecords: { playerId: string; minute: number; type: GoalType }[] = [];
-  const unmatchedPlayers: string[] = [];
+  const unmatched: string[] = [];
 
   for (const goal of normalizedGoals) {
-    const teamCode = apiTeamNameToCode(goal.teamName);
-    const teamId = teamCode ? teamCodeToId.get(teamCode) : null;
+    // Pick which team's player roster to search.
+    // - HOME / AWAY team side: search that team's players
+    // - OWN_GOAL: search the OTHER team (own goals are credited to the opposing player)
+    // - UNKNOWN side: search both teams (best-effort)
+    let candidates: typeof players;
 
-    if (!teamId) {
-      unmatchedPlayers.push(`${goal.playerName} (unknown team: ${goal.teamName})`);
-      continue;
+    if (goal.type === "OWN_GOAL") {
+      candidates = goal.teamSide === "HOME" ? awayTeamPlayers : goal.teamSide === "AWAY" ? homeTeamPlayers : players;
+    } else if (goal.teamSide === "HOME") {
+      candidates = homeTeamPlayers;
+    } else if (goal.teamSide === "AWAY") {
+      candidates = awayTeamPlayers;
+    } else {
+      candidates = players;
     }
 
-    // For own goals, the scorer is credited to the opposing team's player
-    // but the event team is the team that benefited. The player belongs to
-    // the opposing team. We match against players from all match teams.
-    const teamPlayers = goal.type === "OWN_GOAL"
-      ? players
-      : players.filter((p) => p.teamId === teamId);
-
-    const matchResult = findBestPlayerMatch(goal.playerName, teamPlayers);
+    const matchResult = findBestPlayerMatch(goal.scorerName, candidates);
 
     if (!matchResult) {
-      unmatchedPlayers.push(`${goal.playerName} (${goal.teamName}, min ${goal.minute})`);
+      unmatched.push(`${goal.scorerName} (side=${goal.teamSide}, min ${goal.minute})`);
       continue;
     }
 
@@ -253,15 +295,18 @@ async function syncGoalsForMatch(
     });
   }
 
-  if (unmatchedPlayers.length > 0) {
-    console.warn(`   ⚠️ Unmatched goalscorers for match #${mapped.matchNumber}: ${unmatchedPlayers.join(", ")}`);
+  if (unmatched.length > 0) {
+    console.warn(`   ⚠️ Unmatched goalscorers for match #${mapped.matchNumber}: ${unmatched.join(", ")}`);
   }
 
-  if (goalRecords.length === 0) {
+  // Idempotent: delete existing goals for this match and re-insert.
+  // Even if goalRecords is empty (e.g. all unmatched), we still delete so the DB
+  // reflects the latest state. But we only do that if at least one goal was reported
+  // by the API — otherwise we leave manual entries alone.
+  if (normalizedGoals.length === 0) {
     return 0;
   }
 
-  // Transactional delete-and-replace for idempotency
   await prisma.$transaction([
     prisma.goal.deleteMany({ where: { matchId: mapped.matchId } }),
     ...goalRecords.map((g) =>

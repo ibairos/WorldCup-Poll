@@ -348,7 +348,7 @@ model Match {
   goals               Goal[]
   lineups             MatchLineup[]
   matchPredictions    MatchPrediction[]
-  apiFootballMapping  ApiFootballMapping?
+  footballDataMapping FootballDataMapping?
 
   @@unique([competitionId, matchNumber])
   @@index([stage])
@@ -383,11 +383,11 @@ model Goal {
 
 // ─── External Provider Mapping ──────────────────────────
 
-model ApiFootballMapping {
-  id        String @id @default(cuid())
-  matchId   String @unique
-  match     Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  fixtureId Int    @unique
+model FootballDataMapping {
+  id              String @id @default(cuid())
+  matchId         String @unique
+  match           Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  externalMatchId Int    @unique
 
-  @@index([fixtureId])
+  @@index([externalMatchId])
 }

@@ -1,15 +1,14 @@
-// ─── Bootstrap Sync: Link API-Football Fixtures → Our Matches ───
-// Fetches all World Cup fixtures from API-Football and links them
-// to our existing Match records via the ApiFootballMapping table.
+// ─── Bootstrap Sync: Link football-data.org Matches → Our Matches ───
+// Fetches all World Cup matches from football-data.org and links them
+// to our existing Match records via the FootballDataMapping table.
 //
 // Matching strategy:
 // - For group stage: match by home team code + away team code
 // - For knockout: match by datetime proximity (within 24h window) + team codes if available
-// - Falls back to datetime-only matching for unassigned knockout matches
 
 import { PrismaClient } from "@prisma/client";
-import type { ApiFootballClient } from "../api-football/client";
-import { apiTeamNameToCode } from "../api-football/team-mapping";
+import type { FootballDataClient } from "../football-data/client";
+import { fdTeamToCode } from "../football-data/team-mapping";
 
 interface MatchRecord {
   id: string;
@@ -23,19 +22,19 @@ interface MatchRecord {
 }
 
 export async function syncFixtures(
-  client: ApiFootballClient,
+  client: FootballDataClient,
   prisma: PrismaClient
 ): Promise<{ linked: number; skipped: number; unmapped: string[] }> {
-  console.log("\n🔗 Bootstrap: Linking API-Football fixtures to DB matches...\n");
+  console.log("\n🔗 Bootstrap: Linking football-data.org matches to DB matches...\n");
 
-  const fixtures = await client.getFixtures();
+  const fdMatches = await client.getCompetitionMatches();
 
   const competition = await prisma.competition.findUnique({
-    where: { name: "2026 World Cup" },
+    where: { name: "2026 FIFA World Cup" },
   });
 
   if (!competition) {
-    throw new Error("Competition '2026 World Cup' not found in DB. Run seed first.");
+    throw new Error("Competition '2026 FIFA World Cup' not found in DB. Run seed first.");
   }
 
   const matches: MatchRecord[] = await prisma.match.findMany({
@@ -49,33 +48,33 @@ export async function syncFixtures(
 
   const teamCodeMap = await buildTeamCodeToIdMap(prisma);
 
-  const existingMappings = await prisma.apiFootballMapping.findMany();
-  const mappedFixtureIds = new Set(existingMappings.map((m) => m.fixtureId));
+  const existingMappings = await prisma.footballDataMapping.findMany();
+  const mappedExternalIds = new Set(existingMappings.map((m) => m.externalMatchId));
   const mappedMatchIds = new Set(existingMappings.map((m) => m.matchId));
 
   let linked = 0;
   let skipped = 0;
   const unmapped: string[] = [];
 
-  for (const fixture of fixtures) {
-    const fixtureId = fixture.fixture.id;
+  for (const fdMatch of fdMatches) {
+    const externalMatchId = fdMatch.id;
 
-    if (mappedFixtureIds.has(fixtureId)) {
+    if (mappedExternalIds.has(externalMatchId)) {
       skipped++;
       continue;
     }
 
-    const homeCode = apiTeamNameToCode(fixture.teams.home.name);
-    const awayCode = apiTeamNameToCode(fixture.teams.away.name);
+    const homeCode = fdTeamToCode(fdMatch.homeTeam);
+    const awayCode = fdTeamToCode(fdMatch.awayTeam);
 
     if (!homeCode || !awayCode) {
-      const label = `Fixture ${fixtureId}: ${fixture.teams.home.name} vs ${fixture.teams.away.name}`;
+      const label = `Match ${externalMatchId}: ${fdMatch.homeTeam.name ?? "?"} vs ${fdMatch.awayTeam.name ?? "?"}`;
       unmapped.push(label);
       console.warn(`⚠️ Unmapped team in: ${label}`);
       continue;
     }
 
-    // Try to find a match by team codes
+    // Try to find a DB match by team codes
     let matchRecord = matches.find(
       (m) =>
         !mappedMatchIds.has(m.id) &&
@@ -83,16 +82,15 @@ export async function syncFixtures(
         m.awayTeam?.code === awayCode
     );
 
-    // For knockout matches where teams may not be assigned yet, try datetime proximity
+    // For knockout matches without teams assigned, match by datetime proximity
     if (!matchRecord) {
-      const fixtureDate = new Date(fixture.fixture.date);
+      const fdDate = new Date(fdMatch.utcDate);
       matchRecord = matches.find((m) => {
         if (mappedMatchIds.has(m.id)) return false;
         if (m.stage === "GROUP") return false;
-        const timeDiff = Math.abs(m.datetime.getTime() - fixtureDate.getTime());
+        const timeDiff = Math.abs(m.datetime.getTime() - fdDate.getTime());
         const within24h = timeDiff < 24 * 60 * 60 * 1000;
         if (!within24h) return false;
-        // If this match has teams assigned, they must match
         if (m.homeTeam && m.homeTeam.code !== homeCode) return false;
         if (m.awayTeam && m.awayTeam.code !== awayCode) return false;
         return true;
@@ -100,20 +98,20 @@ export async function syncFixtures(
     }
 
     if (!matchRecord) {
-      const label = `Fixture ${fixtureId}: ${fixture.teams.home.name} (${homeCode}) vs ${fixture.teams.away.name} (${awayCode})`;
+      const label = `Match ${externalMatchId}: ${fdMatch.homeTeam.name ?? "?"} (${homeCode}) vs ${fdMatch.awayTeam.name ?? "?"} (${awayCode})`;
       unmapped.push(label);
       console.warn(`⚠️ No DB match found for: ${label}`);
       continue;
     }
 
-    await prisma.apiFootballMapping.create({
+    await prisma.footballDataMapping.create({
       data: {
         matchId: matchRecord.id,
-        fixtureId,
+        externalMatchId,
       },
     });
 
-    // If knockout match doesn't have teams assigned yet, assign them
+    // For knockout matches without teams assigned, assign them now
     if (matchRecord.stage !== "GROUP" && (!matchRecord.homeTeamId || !matchRecord.awayTeamId)) {
       const homeTeamId = teamCodeMap.get(homeCode);
       const awayTeamId = teamCodeMap.get(awayCode);
@@ -131,11 +129,11 @@ export async function syncFixtures(
       }
     }
 
-    mappedFixtureIds.add(fixtureId);
+    mappedExternalIds.add(externalMatchId);
     mappedMatchIds.add(matchRecord.id);
     linked++;
 
-    console.log(`   ✅ Linked fixture ${fixtureId} → match #${matchRecord.matchNumber} (${homeCode} vs ${awayCode})`);
+    console.log(`   ✅ Linked external match ${externalMatchId} → match #${matchRecord.matchNumber} (${homeCode} vs ${awayCode})`);
   }
 
   console.log(`\n📊 Bootstrap complete: ${linked} linked, ${skipped} already linked, ${unmapped.length} unmapped`);
