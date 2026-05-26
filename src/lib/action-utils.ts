@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export function isCompetitionLocked(competition: { predictionsLockedAt: Date | null } | null): boolean {
@@ -20,6 +21,39 @@ export async function assertNotLocked(competitionId: string): Promise<void> {
   }
 }
 
+const KNOWN_ERROR_CODES = new Set([
+  "FORBIDDEN",
+  "UNAUTHORIZED",
+  "LEAGUE_NAME_EXISTS",
+  "DISPLAY_NAME_TAKEN",
+  "ALREADY_MEMBER",
+  "NOT_A_MEMBER",
+  "LEAGUE_NOT_FOUND",
+  "INVALID_LEAGUE_OR_PASSWORD",
+  "MUST_TRANSFER_ADMIN",
+  "MATCH_NOT_FOUND",
+  "PLAYER_NOT_FOUND",
+  "GOAL_NOT_FOUND",
+  "TEAMS_NOT_ASSIGNED",
+  "ADVANCING_TEAM_REQUIRED",
+  "COMPETITION_NOT_FOUND",
+  "PREDICTIONS_LOCKED",
+  "TEAM_REQUIRED",
+  "CHAMPION_REQUIRES_TEAM",
+  "REQUIRES_PLAYER",
+  "CANNOT_ASSIGN_GROUP_TEAMS",
+  "MEMBER_NOT_FOUND",
+  "CANNOT_KICK_ADMIN",
+  "ALREADY_ADMIN",
+  "LEAGUE_HAS_MEMBERS",
+  "ADMIN_CANNOT_LEAVE",
+  "INVITE_NOT_FOUND",
+  "INVITE_REVOKED",
+  "INVITE_EXPIRED",
+  "INVITE_MAX_USES",
+  "INVALID_INPUT",
+]);
+
 export function handleActionError(e: unknown): string {
   if (e instanceof Error) {
     if (e.message === "Forbidden") {
@@ -28,6 +62,20 @@ export function handleActionError(e: unknown): string {
     if (e.message === "Unauthorized") {
       return "UNAUTHORIZED";
     }
+    if (KNOWN_ERROR_CODES.has(e.message)) {
+      return e.message;
+    }
   }
+
+  console.error("[handleActionError] Unhandled error:", e);
   return "UNKNOWN_ERROR";
+}
+
+export function isUniqueConstraintError(e: unknown, target?: string): boolean {
+  if (!(e instanceof Prisma.PrismaClientKnownRequestError)) return false;
+  if (e.code !== "P2002") return false;
+  if (!target) return true;
+  const meta = (e.meta?.target as string[] | string | undefined);
+  const metaStr = Array.isArray(meta) ? meta.join(",") : (meta ?? "");
+  return metaStr.toLowerCase().includes(target.toLowerCase());
 }

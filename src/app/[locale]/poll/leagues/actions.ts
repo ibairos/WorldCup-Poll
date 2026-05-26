@@ -3,14 +3,45 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
-import { handleActionError } from "@/lib/action-utils";
+import { handleActionError, isUniqueConstraintError } from "@/lib/action-utils";
 import { createLeagueSchema, joinLeagueSchema, leaveLeagueSchema } from "@/lib/validation/league";
 import { revalidatePath } from "next/cache";
 
+type FieldErrors = Partial<Record<"name" | "password" | "displayName" | "leagueId", string>>;
+
+export type CreateLeagueState = {
+  error: string | null;
+  fieldErrors: FieldErrors | null;
+  leagueId: string | null;
+};
+
+export type JoinLeagueState = {
+  error: string | null;
+  fieldErrors: FieldErrors | null;
+  success: boolean;
+};
+
+export type LeaveLeagueState = {
+  error: string | null;
+  success: boolean;
+};
+
+function getFieldErrorsFromZod(
+  flattened: { fieldErrors: Record<string, string[] | undefined> }
+): FieldErrors {
+  const result: FieldErrors = {};
+  for (const [key, value] of Object.entries(flattened.fieldErrors)) {
+    if (value && value.length > 0) {
+      result[key as keyof FieldErrors] = value[0];
+    }
+  }
+  return result;
+}
+
 export async function createLeagueAction(
-  _prevState: { error?: string | null; leagueId?: string | null },
+  _prevState: CreateLeagueState,
   formData: FormData
-) {
+): Promise<CreateLeagueState> {
   try {
     const user = await requireAuth();
 
@@ -21,44 +52,58 @@ export async function createLeagueAction(
     });
 
     if (!parsed.success) {
-      return { error: "INVALID_INPUT", leagueId: null };
+      return {
+        error: "INVALID_INPUT",
+        fieldErrors: getFieldErrorsFromZod(parsed.error.flatten()),
+        leagueId: null,
+      };
     }
 
     const { name, password, displayName } = parsed.data;
 
-    const existing = await prisma.league.findUnique({ where: { name } });
-    if (existing) {
-      return { error: "LEAGUE_NAME_EXISTS", leagueId: null };
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const league = await prisma.league.create({
-      data: {
-        name,
-        password: hashedPassword,
-        createdById: user.id,
-        memberships: {
-          create: {
-            userId: user.id,
-            displayName,
-            role: "ADMIN",
+    let league;
+    try {
+      league = await prisma.league.create({
+        data: {
+          name,
+          password: hashedPassword,
+          createdById: user.id,
+          memberships: {
+            create: {
+              userId: user.id,
+              displayName,
+              role: "ADMIN",
+            },
           },
         },
-      },
-    });
+      });
+    } catch (e) {
+      if (isUniqueConstraintError(e, "name")) {
+        return {
+          error: "LEAGUE_NAME_EXISTS",
+          fieldErrors: { name: "LEAGUE_NAME_EXISTS" },
+          leagueId: null,
+        };
+      }
+      throw e;
+    }
 
-    revalidatePath("/poll", "layout");
-    return { error: null, leagueId: league.id };
+    revalidatePath("/poll/leagues");
+    revalidatePath("/poll/admin/leagues");
+    revalidatePath("/poll");
+
+    return { error: null, fieldErrors: null, leagueId: league.id };
   } catch (e) {
-    return { error: handleActionError(e), leagueId: null };
+    return { error: handleActionError(e), fieldErrors: null, leagueId: null };
   }
 }
 
 export async function joinLeagueAction(
-  _prevState: { error?: string | null; success?: boolean },
+  _prevState: JoinLeagueState,
   formData: FormData
-) {
+): Promise<JoinLeagueState> {
   try {
     const user = await requireAuth();
 
@@ -69,19 +114,27 @@ export async function joinLeagueAction(
     });
 
     if (!parsed.success) {
-      return { error: "INVALID_INPUT", success: false };
+      return {
+        error: "INVALID_INPUT",
+        fieldErrors: getFieldErrorsFromZod(parsed.error.flatten()),
+        success: false,
+      };
     }
 
     const { leagueId, password, displayName } = parsed.data;
 
     const league = await prisma.league.findUnique({ where: { id: leagueId } });
     if (!league) {
-      return { error: "INVALID_LEAGUE_OR_PASSWORD", success: false };
+      return { error: "INVALID_LEAGUE_OR_PASSWORD", fieldErrors: null, success: false };
     }
 
     const isValid = await bcrypt.compare(password, league.password);
     if (!isValid) {
-      return { error: "INVALID_LEAGUE_OR_PASSWORD", success: false };
+      return {
+        error: "INVALID_LEAGUE_OR_PASSWORD",
+        fieldErrors: { password: "INVALID_LEAGUE_OR_PASSWORD" },
+        success: false,
+      };
     }
 
     const existingMembership = await prisma.leagueMembership.findUnique({
@@ -89,38 +142,50 @@ export async function joinLeagueAction(
     });
 
     if (existingMembership) {
-      return { error: "ALREADY_MEMBER", success: false };
+      return { error: "ALREADY_MEMBER", fieldErrors: null, success: false };
     }
 
     const existingDisplayName = await prisma.leagueMembership.findFirst({
-      where: { leagueId, displayName },
+      where: { leagueId, displayName: { equals: displayName, mode: "insensitive" } },
     });
 
     if (existingDisplayName) {
-      return { error: "DISPLAY_NAME_TAKEN", success: false };
+      return {
+        error: "DISPLAY_NAME_TAKEN",
+        fieldErrors: { displayName: "DISPLAY_NAME_TAKEN" },
+        success: false,
+      };
     }
 
-    await prisma.leagueMembership.create({
-      data: {
-        userId: user.id,
-        leagueId,
-        displayName,
-        role: "MEMBER",
-      },
-    });
+    try {
+      await prisma.leagueMembership.create({
+        data: {
+          userId: user.id,
+          leagueId,
+          displayName,
+          role: "MEMBER",
+        },
+      });
+    } catch (e) {
+      if (isUniqueConstraintError(e)) {
+        return { error: "ALREADY_MEMBER", fieldErrors: null, success: false };
+      }
+      throw e;
+    }
 
-    revalidatePath("/poll", "layout");
-    
-    return { error: null, success: true };
+    revalidatePath("/poll/leagues");
+    revalidatePath("/poll");
+
+    return { error: null, fieldErrors: null, success: true };
   } catch (e) {
-    return { error: handleActionError(e), success: false };
+    return { error: handleActionError(e), fieldErrors: null, success: false };
   }
 }
 
 export async function leaveLeagueAction(
-  _prevState: { error?: string | null; success?: boolean },
+  _prevState: LeaveLeagueState,
   formData: FormData
-) {
+): Promise<LeaveLeagueState> {
   try {
     const user = await requireAuth();
 
@@ -149,7 +214,8 @@ export async function leaveLeagueAction(
 
       if (memberCount === 1) {
         await prisma.league.delete({ where: { id: leagueId } });
-        revalidatePath("/poll", "layout");
+        revalidatePath("/poll/leagues");
+        revalidatePath("/poll");
         return { error: null, success: true };
       }
 
@@ -166,8 +232,9 @@ export async function leaveLeagueAction(
       where: { id: membership.id },
     });
 
-    revalidatePath("/poll", "layout");
-    
+    revalidatePath("/poll/leagues");
+    revalidatePath("/poll");
+
     return { error: null, success: true };
   } catch (e) {
     return { error: handleActionError(e), success: false };
