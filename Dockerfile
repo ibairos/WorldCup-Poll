@@ -59,6 +59,11 @@ COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=builder /app/node_modules/zod ./node_modules/zod
 
+# Copy source files + tsconfig needed by runtime scripts (e.g. api-football-sync)
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/src ./src
+COPY --from=builder /app/tsconfig.json ./tsconfig.json
+
 USER nextjs
 
 EXPOSE 3000
