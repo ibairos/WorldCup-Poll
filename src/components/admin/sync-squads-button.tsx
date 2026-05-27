@@ -13,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { syncSquadsAction } from "@/app/[locale]/poll/admin/actions";
 import type { SquadSyncResult } from "@/lib/sync/sync-squads";
@@ -77,14 +76,14 @@ export function SyncSquadsButton() {
 
       {/* Preview dialog */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
+        <DialogContent className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-lg">
+          <DialogHeader className="border-b p-4">
             <DialogTitle>{t("syncSquadsTitle")}</DialogTitle>
             <DialogDescription>{t("syncSquadsPreviewDescription")}</DialogDescription>
           </DialogHeader>
 
           {previewResult && (
-            <div className="space-y-3">
+            <div className="flex-1 space-y-3 overflow-y-auto p-4">
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary">
                   {t("syncSquadsTotalCreated", { count: previewResult.totals.created })}
@@ -117,9 +116,9 @@ export function SyncSquadsButton() {
                 </div>
               )}
 
-              <ScrollArea className="max-h-72 rounded border">
+              <div className="rounded border">
                 <table className="w-full text-xs">
-                  <thead className="bg-muted/50 text-muted-foreground">
+                  <thead className="sticky top-0 bg-muted/95 backdrop-blur text-muted-foreground">
                     <tr>
                       <th className="p-2 text-left">{t("syncSquadsColTeam")}</th>
                       <th className="p-2 text-right">{t("syncSquadsColApi")}</th>
@@ -149,11 +148,11 @@ export function SyncSquadsButton() {
                       ))}
                   </tbody>
                 </table>
-              </ScrollArea>
+              </div>
             </div>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="m-0 shrink-0 rounded-b-xl border-t p-4">
             <Button variant="ghost" onClick={() => setPreviewOpen(false)} disabled={isApplying}>
               {t("syncSquadsCancel")}
             </Button>
