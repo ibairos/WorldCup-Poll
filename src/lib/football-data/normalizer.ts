@@ -7,8 +7,8 @@
 //   homeExtraTimeScore/awayExtraTimeScore = total after ET = score.extraTime (cumulative, for display)
 //   homePenaltyScore/awayPenaltyScore = penalty shootout score (for display)
 
-import type { FdMatch, FdMatchDetail, FdGoal, MatchDuration, MatchWinner } from "./types";
-import type { GoalType } from "@prisma/client";
+import type { FdMatch, FdMatchDetail, FdGoal, MatchDuration, MatchWinner, FdSquadPlayer } from "./types";
+import type { GoalType, PlayerPosition } from "@prisma/client";
 
 // ─── Normalized result types ────────────────────────────
 
@@ -163,4 +163,50 @@ export function normalizeGoals(
   }
 
   return goals;
+}
+
+// ─── Squad / Player normalization ───────────────────────
+
+// Map football-data.org's free-form position strings to our coarse PlayerPosition.
+// Returns null when the value isn't recognized (caller decides on a default).
+export function mapFdPosition(value: string | null | undefined): PlayerPosition | null {
+  if (!value) return null;
+  const v = value.trim().toLowerCase();
+
+  if (v.includes("goal")) return "GK";
+  // Match defenders: "Defence", "Defender", "Centre-Back", "Right-Back", "Left-Back", "Full Back"
+  if (v.includes("defence") || v.includes("defender") || v.includes("back")) return "DEF";
+  // Match midfielders: "Midfield", "Midfielder", "Defensive Midfield", "Attacking Midfield"
+  if (v.includes("midfield")) return "MID";
+  // Match forwards: "Offence", "Forward", "Striker", "Centre-Forward", "Winger", "Attacker"
+  if (
+    v.includes("offence") ||
+    v.includes("offense") ||
+    v.includes("forward") ||
+    v.includes("striker") ||
+    v.includes("attack") ||
+    v.includes("winger")
+  ) return "FWD";
+
+  return null;
+}
+
+export interface NormalizedSquadPlayer {
+  externalPlayerId: number;
+  name: string;
+  position: PlayerPosition;
+  shirtNumber: number | null;
+}
+
+// Normalize a single squad entry. Returns null when we can't determine a name
+// (we accept unknown positions by defaulting to MID; we never accept unnamed players).
+export function normalizeSquadPlayer(player: FdSquadPlayer): NormalizedSquadPlayer | null {
+  if (!player.name?.trim()) return null;
+  const position = mapFdPosition(player.position) ?? "MID";
+  return {
+    externalPlayerId: player.id,
+    name: player.name.trim(),
+    position,
+    shirtNumber: player.shirtNumber ?? null,
+  };
 }

@@ -72,3 +72,32 @@ export interface FdMatchDetail extends FdMatch {
     penalties: { home: number | null; away: number | null };
   };
 }
+
+// ─── Competition teams endpoint (/v4/competitions/{code}/teams) — includes squads ───
+
+// football-data.org position values seen in the wild:
+//   "Goalkeeper", "Defence", "Midfield", "Offence"
+// Older feeds may return more granular values like "Centre-Back", "Right-Back",
+// "Defensive Midfield", "Centre-Forward", etc. The normalizer maps them all to
+// our coarse-grained PlayerPosition enum.
+export interface FdSquadPlayer {
+  id: number;
+  name: string;
+  position: string | null;
+  dateOfBirth: string | null;
+  nationality: string | null;
+  shirtNumber?: number | null; // not always populated on the free tier
+}
+
+export interface FdTeamWithSquad {
+  id: number;
+  name: string;
+  shortName: string | null;
+  tla: string | null;
+  squad: FdSquadPlayer[];
+}
+
+export interface FdCompetitionTeamsResponse {
+  count: number;
+  teams: FdTeamWithSquad[];
+}

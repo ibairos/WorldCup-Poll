@@ -110,8 +110,8 @@ model VerificationToken {
 // ─── Competition ────────────────────────────────────────
 
 model Competition {
-  id                  String          @id @default(cuid())
-  name                String          @unique
+  id                  String             @id @default(cuid())
+  name                String             @unique
   description         String?
   startDate           DateTime
   endDate             DateTime
@@ -120,8 +120,8 @@ model Competition {
   cupPredictions      CupPrediction[]
   scoringRules        ScoringRule[]
   tournamentResults   TournamentResult[] @relation("TournamentResults")
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 }
 
 model ScoringRule {
@@ -200,22 +200,22 @@ model CupPrediction {
 }
 
 model MatchPrediction {
-  id                        String        @id @default(cuid())
-  cupPredictionId           String
-  cupPrediction             CupPrediction @relation(fields: [cupPredictionId], references: [id], onDelete: Cascade)
-  matchId                   String
-  match                     Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  predictedHomeScore        Int
-  predictedAwayScore        Int
-  predictedAdvancingTeamId  String?
-  predictedAdvancingTeam    Team?         @relation("PredictedAdvancer", fields: [predictedAdvancingTeamId], references: [id])
-  predictedHomeTeamId       String?
-  predictedHomeTeam         Team?         @relation("PredictedHomeTeam", fields: [predictedHomeTeamId], references: [id])
-  predictedAwayTeamId       String?
-  predictedAwayTeam         Team?         @relation("PredictedAwayTeam", fields: [predictedAwayTeamId], references: [id])
-  pointsEarned              Int           @default(0)
-  createdAt                 DateTime      @default(now())
-  updatedAt                 DateTime      @updatedAt
+  id                       String        @id @default(cuid())
+  cupPredictionId          String
+  cupPrediction            CupPrediction @relation(fields: [cupPredictionId], references: [id], onDelete: Cascade)
+  matchId                  String
+  match                    Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  predictedHomeScore       Int
+  predictedAwayScore       Int
+  predictedAdvancingTeamId String?
+  predictedAdvancingTeam   Team?         @relation("PredictedAdvancer", fields: [predictedAdvancingTeamId], references: [id])
+  predictedHomeTeamId      String?
+  predictedHomeTeam        Team?         @relation("PredictedHomeTeam", fields: [predictedHomeTeamId], references: [id])
+  predictedAwayTeamId      String?
+  predictedAwayTeam        Team?         @relation("PredictedAwayTeam", fields: [predictedAwayTeamId], references: [id])
+  pointsEarned             Int           @default(0)
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
 
   @@unique([cupPredictionId, matchId])
   @@index([matchId])
@@ -261,7 +261,7 @@ model TournamentPrediction {
   teamId          String?
   team            Team?                    @relation("TournamentTeam", fields: [teamId], references: [id])
   playerId        String?
-  player          Player?                  @relation("TournamentPlayer", fields: [playerId], references: [id])
+  player          Player?                  @relation("TournamentPlayer", fields: [playerId], references: [id], onDelete: SetNull)
   pointsEarned    Int                      @default(0)
 
   @@unique([cupPredictionId, type])
@@ -285,66 +285,67 @@ model TournamentResult {
 // ─── Tournament ─────────────────────────────────────────
 
 model Team {
-  id                          String                   @id @default(cuid())
-  name                        String                   @unique
-  code                        String                   @unique
-  group                       String
-  homeMatches                 Match[]                  @relation("HomeTeam")
-  awayMatches                 Match[]                  @relation("AwayTeam")
-  players                     Player[]
-  groupFirstPredictions       GroupPositionPrediction[] @relation("GroupFirst")
-  groupSecondPredictions      GroupPositionPrediction[] @relation("GroupSecond")
-  groupThirdPredictions       GroupPositionPrediction[] @relation("GroupThird")
-  groupFourthPredictions      GroupPositionPrediction[] @relation("GroupFourth")
-  advancementPredictions      AdvancementPrediction[]   @relation("AdvancementTeam")
-  advancerPredictions         MatchPrediction[]         @relation("PredictedAdvancer")
-  predictedHomePredictions    MatchPrediction[]         @relation("PredictedHomeTeam")
-  predictedAwayPredictions    MatchPrediction[]         @relation("PredictedAwayTeam")
-  tournamentTeamPredictions   TournamentPrediction[]    @relation("TournamentTeam")
-  advancingMatches            Match[]                   @relation("AdvancingTeam")
-  tournamentResultTeams       TournamentResult[]        @relation("TournamentResultTeam")
+  id                        String                    @id @default(cuid())
+  name                      String                    @unique
+  code                      String                    @unique
+  group                     String
+  homeMatches               Match[]                   @relation("HomeTeam")
+  awayMatches               Match[]                   @relation("AwayTeam")
+  players                   Player[]
+  groupFirstPredictions     GroupPositionPrediction[] @relation("GroupFirst")
+  groupSecondPredictions    GroupPositionPrediction[] @relation("GroupSecond")
+  groupThirdPredictions     GroupPositionPrediction[] @relation("GroupThird")
+  groupFourthPredictions    GroupPositionPrediction[] @relation("GroupFourth")
+  advancementPredictions    AdvancementPrediction[]   @relation("AdvancementTeam")
+  advancerPredictions       MatchPrediction[]         @relation("PredictedAdvancer")
+  predictedHomePredictions  MatchPrediction[]         @relation("PredictedHomeTeam")
+  predictedAwayPredictions  MatchPrediction[]         @relation("PredictedAwayTeam")
+  tournamentTeamPredictions TournamentPrediction[]    @relation("TournamentTeam")
+  advancingMatches          Match[]                   @relation("AdvancingTeam")
+  tournamentResultTeams     TournamentResult[]        @relation("TournamentResultTeam")
 
   @@index([group])
 }
 
 model Player {
-  id                          String                 @id @default(cuid())
+  id                          String                     @id @default(cuid())
   name                        String
   position                    PlayerPosition
   number                      Int
   teamId                      String
-  team                        Team                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  team                        Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
   goals                       Goal[]
   lineups                     MatchLineup[]
-  tournamentPlayerPredictions TournamentPrediction[] @relation("TournamentPlayer")
-  tournamentResultPlayers     TournamentResult[]     @relation("TournamentResultPlayer")
+  tournamentPlayerPredictions TournamentPrediction[]     @relation("TournamentPlayer")
+  tournamentResultPlayers     TournamentResult[]         @relation("TournamentResultPlayer")
+  footballDataMapping         FootballDataPlayerMapping?
 
   @@index([teamId])
 }
 
 model Match {
-  id               String            @id @default(cuid())
-  competitionId    String
-  competition      Competition       @relation(fields: [competitionId], references: [id], onDelete: Cascade)
-  matchNumber      Int
-  stage            MatchStage
-  group            String?
-  datetime         DateTime
-  venue            String?
-  homeTeamId       String?
-  homeTeam         Team?             @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  awayTeamId       String?
-  awayTeam         Team?             @relation("AwayTeam", fields: [awayTeamId], references: [id])
-  placeholderHome  String?
-  placeholderAway  String?
-  homeScore          Int?
-  awayScore          Int?
-  homeExtraTimeScore Int?
-  awayExtraTimeScore Int?
-  homePenaltyScore   Int?
-  awayPenaltyScore   Int?
-  advancingTeamId  String?
-  advancingTeam    Team?             @relation("AdvancingTeam", fields: [advancingTeamId], references: [id])
+  id                  String               @id @default(cuid())
+  competitionId       String
+  competition         Competition          @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  matchNumber         Int
+  stage               MatchStage
+  group               String?
+  datetime            DateTime
+  venue               String?
+  homeTeamId          String?
+  homeTeam            Team?                @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeamId          String?
+  awayTeam            Team?                @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  placeholderHome     String?
+  placeholderAway     String?
+  homeScore           Int?
+  awayScore           Int?
+  homeExtraTimeScore  Int?
+  awayExtraTimeScore  Int?
+  homePenaltyScore    Int?
+  awayPenaltyScore    Int?
+  advancingTeamId     String?
+  advancingTeam       Team?                @relation("AdvancingTeam", fields: [advancingTeamId], references: [id])
   goals               Goal[]
   lineups             MatchLineup[]
   matchPredictions    MatchPrediction[]
@@ -390,4 +391,13 @@ model FootballDataMapping {
   externalMatchId Int    @unique
 
   @@index([externalMatchId])
+}
+
+model FootballDataPlayerMapping {
+  id               String @id @default(cuid())
+  playerId         String @unique
+  player           Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  externalPlayerId Int    @unique
+
+  @@index([externalPlayerId])
 }

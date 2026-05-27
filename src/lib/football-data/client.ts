@@ -3,7 +3,12 @@
 // Free tier: 10 requests/minute. We back off and retry on 429.
 
 import type { FootballDataConfig } from "./config";
-import type { FdMatchesResponse, FdMatchDetail } from "./types";
+import type {
+  FdMatchesResponse,
+  FdMatchDetail,
+  FdCompetitionTeamsResponse,
+  FdTeamWithSquad,
+} from "./types";
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 2000;
@@ -85,5 +90,18 @@ export class FootballDataClient {
 
     const data = await fetchWithRetry<FdMatchDetail>(url, this.headers);
     return data;
+  }
+
+  // List all teams (with squads) participating in the competition.
+  // Single API call returns all 48 teams + their squad arrays.
+  async getCompetitionTeams(): Promise<FdTeamWithSquad[]> {
+    const params = new URLSearchParams({ season: String(this.season) });
+    const url = `${this.baseUrl}/v4/competitions/${this.competitionCode}/teams?${params}`;
+    console.log(`📡 GET ${url}`);
+
+    const data = await fetchWithRetry<FdCompetitionTeamsResponse>(url, this.headers);
+    const count = data.count ?? data.teams?.length ?? 0;
+    console.log(`   → ${count} teams returned`);
+    return data.teams ?? [];
   }
 }

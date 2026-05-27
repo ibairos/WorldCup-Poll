@@ -1,9 +1,10 @@
-import { ClipboardList, Users, Lock, Goal, Trophy } from "lucide-react";
+import { ClipboardList, Users, Lock, Goal, Trophy, RefreshCw } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
+import { SyncSquadsButton } from "@/components/admin/sync-squads-button";
 
 export default async function AdminPage() {
   const t = await getTranslations("admin");
@@ -90,6 +91,19 @@ export default async function AdminPage() {
             <Link href="/poll/admin/tournament" className={cn(buttonVariants({ size: "sm" }), "w-full")}>
               {t("setResults")}
             </Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <RefreshCw className="size-4" />
+              {t("syncSquadsTitle")}
+            </CardTitle>
+            <CardDescription>{t("syncSquadsCardDescription")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SyncSquadsButton />
           </CardContent>
         </Card>
       </div>

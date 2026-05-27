@@ -8,6 +8,7 @@ A full-stack prediction game for the 2026 World Cup. Users predict match scores,
 - **Leagues** — Create or join private leagues with passwords; compete against friends on a league leaderboard
 - **Live Scoring** — Automated scoring engine evaluates match predictions (exact score, correct result, correct goal difference), group position predictions, advancement predictions, and tournament awards
 - **Admin Panel** — Enter match results, lock/unlock predictions, assign knockout teams, set tournament award winners, trigger full rescore
+- **Squad Sync** — Pull latest player rosters from football-data.org with admin-triggered preview/apply (no automatic writes)
 - **Auth** — Email/password and Google OAuth via NextAuth.js v5
 - **Dark Mode** — Full dark mode support via shadcn/ui theme tokens
 
@@ -118,6 +119,48 @@ See [`.env.example`](.env.example) for the full list:
 | `AUTH_TRUST_HOST` | Yes | Set to `true` behind a reverse proxy |
 | `AUTH_GOOGLE_ID` | No | Google OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | No | Google OAuth client secret |
+| `FOOTBALL_DATA_API_KEY` | No | football-data.org API key (required for fixtures/results/squad sync) |
+| `FOOTBALL_DATA_BASE_URL` | No | Override football-data.org base URL (defaults to `https://api.football-data.org`) |
+
+## Football Data Sync
+
+We integrate with [football-data.org](https://www.football-data.org/) to keep matches, results, and player rosters in sync.
+
+### CLI
+
+```bash
+# Match fixtures (one-time bootstrap to create FootballDataMapping rows)
+npx tsx scripts/football-sync.ts --mode=bootstrap
+
+# Pull finished match results + goalscorers (run periodically)
+npx tsx scripts/football-sync.ts --mode=update
+
+# Pull a single match's result
+npx tsx scripts/football-sync.ts --mode=single --match=12345
+
+# Reconcile player squads (admin-triggered preview/apply also available)
+npx tsx scripts/football-sync.ts --mode=squads              # all teams
+npx tsx scripts/football-sync.ts --mode=squads --team=BR    # one team
+npx tsx scripts/football-sync.ts --mode=squads --dry-run    # preview only
+```
+
+### Squad sync model
+
+Players are stored in our DB independently of any provider. A separate
+`FootballDataPlayerMapping` table links each player to its
+football-data.org `id`. Reconciliation buckets each API squad entry as:
+
+- **CREATE** — new in API, not in DB → insert player + mapping
+- **UPDATE** — matched by mapping, fields differ → update name/position/number
+- **LINK** — matched by fuzzy name only → backfill mapping, update fields
+- **DELETE** — mapped DB player no longer in API squad → hard-delete (cascades; user GB/GBL picks become null)
+- **UNCHANGED** — mapped, identical → no-op
+
+DB players without a mapping (e.g. manually added) are never auto-deleted.
+
+The seed (`prisma db seed`) now bootstraps players only on a fresh DB; once
+players exist, ongoing roster maintenance happens through the admin "Sync
+Squads" panel or the CLI above. Routine `./deploy.sh` does not run the seed.
 
 ## License
 

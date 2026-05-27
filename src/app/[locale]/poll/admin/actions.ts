@@ -16,6 +16,9 @@ import {
 } from "@/lib/validation/admin";
 import { revalidatePath } from "next/cache";
 import { loadScoringRules, recalculateCupPredictionTotals, scoreAllForCompetition, scoreTournamentPredictions } from "@/lib/scoring";
+import { loadFootballDataConfig } from "@/lib/football-data/config";
+import { FootballDataClient } from "@/lib/football-data/client";
+import { syncSquads, type SquadSyncResult } from "@/lib/sync/sync-squads";
 
 export async function enterMatchResultAction(data: {
   matchId: string;
@@ -433,6 +436,44 @@ export async function getLeagueMembersAction(leagueId: string) {
   });
 
   return members;
+}
+
+// ─── Squads Sync (football-data.org) ────────────────────
+
+export interface SyncSquadsActionResult {
+  error: string | null;
+  result: SquadSyncResult | null;
+}
+
+export async function syncSquadsAction(options: {
+  dryRun?: boolean;
+  teamCode?: string;
+} = {}): Promise<SyncSquadsActionResult> {
+  try {
+    await requireAdmin();
+
+    let config;
+    try {
+      config = loadFootballDataConfig();
+    } catch (e) {
+      console.error("[syncSquadsAction] Football-data config missing:", e);
+      return { error: "FOOTBALL_DATA_NOT_CONFIGURED", result: null };
+    }
+
+    const client = new FootballDataClient(config);
+    const result = await syncSquads(client, prisma, {
+      dryRun: options.dryRun ?? false,
+      teamCode: options.teamCode,
+    });
+
+    if (!options.dryRun) {
+      revalidatePath("/poll", "layout");
+    }
+
+    return { error: null, result };
+  } catch (e) {
+    return { error: handleActionError(e), result: null };
+  }
 }
 
 export async function getGoalsForMatchAction(matchId: string) {

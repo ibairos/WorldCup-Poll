@@ -52,6 +52,7 @@ const KNOWN_ERROR_CODES = new Set([
   "INVITE_EXPIRED",
   "INVITE_MAX_USES",
   "INVALID_INPUT",
+  "FOOTBALL_DATA_NOT_CONFIGURED",
 ]);
 
 export function handleActionError(e: unknown): string {

@@ -385,28 +385,28 @@ async function main() {
 
   console.log(`✅ Teams: ${TEAMS.length} teams across ${GROUPS.length} groups`);
 
-  // 4. Upsert Players
-  let playersCreated = 0;
-  let playersUpdated = 0;
+  // 4. Bootstrap Players (FIRST RUN ONLY)
+  // Once any players exist in the DB, ongoing maintenance is done via the
+  // admin "Sync Squads" feature (powered by football-data.org). Re-running
+  // the seed must NOT clobber squad updates, so we skip the player block
+  // entirely when the DB is already populated.
+  const existingPlayerCount = await prisma.player.count();
 
-  for (const player of PLAYERS) {
-    const teamId = teamMap.get(player.teamCode);
-    if (!teamId) {
-      console.warn(`⚠️ Unknown team code "${player.teamCode}" for player "${player.name}", skipping.`);
-      continue;
-    }
+  if (existingPlayerCount > 0) {
+    console.log(
+      `⏭️  Players already exist (${existingPlayerCount}). ` +
+        `Skipping player seed — use admin → Sync Squads to update rosters.`
+    );
+  } else {
+    let playersCreated = 0;
 
-    const existing = await prisma.player.findFirst({
-      where: { teamId, number: player.number },
-    });
+    for (const player of PLAYERS) {
+      const teamId = teamMap.get(player.teamCode);
+      if (!teamId) {
+        console.warn(`⚠️ Unknown team code "${player.teamCode}" for player "${player.name}", skipping.`);
+        continue;
+      }
 
-    if (existing) {
-      await prisma.player.update({
-        where: { id: existing.id },
-        data: { name: player.name, position: player.position },
-      });
-      playersUpdated++;
-    } else {
       await prisma.player.create({
         data: {
           name: player.name,
@@ -417,9 +417,9 @@ async function main() {
       });
       playersCreated++;
     }
-  }
 
-  console.log(`✅ Players: ${playersCreated} created, ${playersUpdated} updated (${PLAYERS.length} total)`);
+    console.log(`✅ Players: ${playersCreated} created (${PLAYERS.length} attempted)`);
+  }
 
   // 5. Build all 104 matches
   const groupMatches = buildGroupMatches();
