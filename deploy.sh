@@ -24,6 +24,12 @@ AUTH_TRUST_HOST=true
 # ── Google OAuth (optional) ──────────────────────────────
 AUTH_GOOGLE_ID=
 AUTH_GOOGLE_SECRET=
+
+# ── SEO / Discoverability ────────────────────────────────
+# Public base URL of your site (used for canonical URLs, sitemap, robots.txt).
+NEXT_PUBLIC_SITE_URL=https://porramundial.duckdns.org
+# Optional: paste the verification token from Google Search Console (HTML tag method).
+NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=
 EOF
   echo ""
   echo "✏️  Please edit $ENV_FILE with your actual values, then re-run this script."
@@ -41,6 +47,12 @@ fi
 if [ "${AUTH_SECRET:-}" = "CHANGE_ME_GENERATE_A_SECRET" ] || [ -z "${AUTH_SECRET:-}" ]; then
   echo "❌ AUTH_SECRET is not set in $ENV_FILE."
   echo "   Generate one with: openssl rand -base64 32"
+  exit 1
+fi
+
+if [ -z "${NEXT_PUBLIC_SITE_URL:-}" ]; then
+  echo "❌ NEXT_PUBLIC_SITE_URL is not set in $ENV_FILE."
+  echo "   Set it to your public URL (e.g. https://porramundial.duckdns.org)."
   exit 1
 fi
 

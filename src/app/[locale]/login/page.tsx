@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -6,6 +7,10 @@ import { Link, redirect } from "@/i18n/navigation";
 import LoginForm from "@/components/auth/login-form";
 import { loginAction } from "./actions";
 import { auth } from "@/auth";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 type LoginPageProps = {
   searchParams: Promise<{

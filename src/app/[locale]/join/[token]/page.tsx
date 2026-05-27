@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Trophy, Users, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,10 @@ import { prisma } from "@/lib/prisma";
 import { JoinViaInviteForm } from "@/components/join-via-invite-form";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 type JoinPageProps = {
   params: Promise<{ locale: string; token: string }>;

@@ -1,9 +1,21 @@
+import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 import { getLocale } from "next-intl/server";
 import { getUserRoleAction } from "@/lib/auth-utils";
 import { PollNav } from "@/components/poll-nav";
 import { PollHeader } from "@/components/poll-header";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
+};
 
 export default async function PollLayout({
   children,

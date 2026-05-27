@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { auth } from "@/auth";
 import { Link, redirect } from "@/i18n/navigation";
+import { getSiteUrl } from "@/lib/site-config";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -16,16 +17,43 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   }
   const t = await getTranslations("home");
   const tc = await getTranslations("common");
+  const tm = await getTranslations("metadata");
+  const siteUrl = getSiteUrl();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: tm("title"),
+        url: siteUrl,
+        description: tm("description"),
+        inLanguage: locale,
+      },
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: tm("title"),
+        url: siteUrl,
+        logo: `${siteUrl}/logo-256.png`,
+      },
+    ],
+  };
 
   return (
     <div className="gradient-hero field-pattern relative flex min-h-screen flex-col items-center justify-center px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>
       <div className="flex max-w-lg flex-col items-center gap-8 text-center">
         <Image
           src="/logo-256.png"
-          alt=""
+          alt={`${tc("appName")} logo`}
           width={128}
           height={128}
           priority
