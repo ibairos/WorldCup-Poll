@@ -14,6 +14,13 @@ FROM node:20-slim AS builder
 
 WORKDIR /app
 
+# SEO build-time vars. Next inlines NEXT_PUBLIC_* at build time, so they
+# must be available when `next build` runs (not only at runtime).
+ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
+ENV NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION}
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
