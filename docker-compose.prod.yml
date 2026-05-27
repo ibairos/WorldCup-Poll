@@ -16,6 +16,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "2"
+        compress: "true"
 
   app:
     build:
@@ -43,6 +49,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Cap container logs to ~1 GB total (5 files x 200 MB), with gzip
+    # compression on rotated files. Keeps disk usage bounded even
+    # during traffic spikes; recent logs (active file) are uncompressed
+    # and immediately readable via `docker logs`.
+    logging:
+      driver: json-file
+      options:
+        max-size: "200m"
+        max-file: "5"
+        compress: "true"
 
 volumes:
   postgres_data:
