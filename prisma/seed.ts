@@ -1,5 +1,13 @@
 import { PrismaClient, MatchStage } from "@prisma/client";
 import { PLAYERS } from "./data/players";
+import {
+  R32_PLACEHOLDERS,
+  R16_PAIRINGS,
+  QF_PAIRINGS,
+  SF_PAIRINGS,
+  THIRD_PLACE_PAIRING,
+  FINAL_PAIRING,
+} from "./data/knockout-layout";
 
 const prisma = new PrismaClient();
 
@@ -147,147 +155,55 @@ function buildGroupMatches(): MatchSeed[] {
 }
 
 // ─── Knockout Stage Match Placeholders ──────────────────
+//
+// Knockout placeholders (R32 → Final) are sourced from
+// `prisma/data/knockout-layout.ts`, which encodes the FIFA Annex C
+// bracket. Both this seed and `scripts/fix-bracket-placeholders.ts`
+// read from the same module so seeding fresh DBs and migrating
+// existing DBs always agree.
+//
+// `startNumber` is preserved as a parameter for symmetry with
+// `buildGroupMatches`, but the layout module is the source of truth
+// for match numbers (73–104) and they are validated below.
 
 function buildKnockoutMatches(startNumber: number): MatchSeed[] {
-  const matches: MatchSeed[] = [];
-  let n = startNumber;
+  const stageByMatchNumber = new Map<number, MatchStage>();
+  for (const r of R32_PLACEHOLDERS) stageByMatchNumber.set(r.matchNumber, MatchStage.ROUND_OF_32);
+  for (const r of R16_PAIRINGS) stageByMatchNumber.set(r.matchNumber, MatchStage.ROUND_OF_16);
+  for (const r of QF_PAIRINGS) stageByMatchNumber.set(r.matchNumber, MatchStage.QUARTER_FINAL);
+  for (const r of SF_PAIRINGS) stageByMatchNumber.set(r.matchNumber, MatchStage.SEMI_FINAL);
+  stageByMatchNumber.set(THIRD_PLACE_PAIRING.matchNumber, MatchStage.THIRD_PLACE);
+  stageByMatchNumber.set(FINAL_PAIRING.matchNumber, MatchStage.FINAL);
 
-  // Round of 32 — 16 matches (Jun 28 – Jul 3)
-  // Bracket: winners, runners-up, and 8 best 3rd-place teams
-  // Placeholder names indicate the source; exact 3rd-place assignments
-  // depend on which 8 of 12 third-placed teams qualify.
-  const r32: [string, string, string][] = [
-    // [placeholderHome, placeholderAway, date]
-    ["Winner Group A", "3rd Group C/D/E/F", "2026-06-28T18:00:00Z"],
-    ["Winner Group B", "3rd Group A/D/E/F", "2026-06-28T21:00:00Z"],
-    ["Winner Group C", "3rd Group A/B/F/G", "2026-06-29T18:00:00Z"],
-    ["Winner Group D", "3rd Group B/E/F/G", "2026-06-29T21:00:00Z"],
-    ["Winner Group E", "3rd Group A/B/C/D", "2026-06-30T18:00:00Z"],
-    ["Winner Group F", "3rd Group D/E/G/H", "2026-06-30T21:00:00Z"],
-    ["Winner Group G", "3rd Group H/I/J/K", "2026-07-01T18:00:00Z"],
-    ["Winner Group H", "3rd Group I/J/K/L", "2026-07-01T21:00:00Z"],
-    ["Winner Group I", "3rd Group H/J/K/L", "2026-07-02T18:00:00Z"],
-    ["Winner Group J", "3rd Group G/H/I/L", "2026-07-02T21:00:00Z"],
-    ["Winner Group K", "3rd Group G/H/I/J", "2026-07-03T18:00:00Z"],
-    ["Winner Group L", "3rd Group G/I/K/L", "2026-07-03T21:00:00Z"],
-    ["Runner-up Group A", "Runner-up Group B", "2026-06-28T15:00:00Z"],
-    ["Runner-up Group C", "Runner-up Group D", "2026-06-29T15:00:00Z"],
-    ["Runner-up Group E", "Runner-up Group F", "2026-06-30T15:00:00Z"],
-    ["Runner-up Group G", "Runner-up Group H", "2026-07-01T15:00:00Z"],
+  const ordered = [
+    ...R32_PLACEHOLDERS,
+    ...R16_PAIRINGS,
+    ...QF_PAIRINGS,
+    ...SF_PAIRINGS,
+    THIRD_PLACE_PAIRING,
+    FINAL_PAIRING,
   ];
 
-  for (const [home, away, date] of r32) {
-    matches.push({
-      matchNumber: n++,
-      stage: MatchStage.ROUND_OF_32,
-      group: null,
-      datetime: date,
-      homeTeamCode: null,
-      awayTeamCode: null,
-      placeholderHome: home,
-      placeholderAway: away,
-    });
+  // Sanity check: the layout module assumes match numbering continues
+  // immediately after the group stage. If the group stage is ever resized,
+  // the layout module needs updating.
+  if (ordered[0].matchNumber !== startNumber) {
+    throw new Error(
+      `Knockout layout starts at match ${ordered[0].matchNumber} but seed expected ${startNumber}. ` +
+        `Update prisma/data/knockout-layout.ts if the group stage was resized.`
+    );
   }
 
-  // Round of 16 — 8 matches (Jul 4–7)
-  const r16Dates = [
-    "2026-07-04T18:00:00Z",
-    "2026-07-04T21:00:00Z",
-    "2026-07-05T18:00:00Z",
-    "2026-07-05T21:00:00Z",
-    "2026-07-06T18:00:00Z",
-    "2026-07-06T21:00:00Z",
-    "2026-07-07T18:00:00Z",
-    "2026-07-07T21:00:00Z",
-  ];
-
-  for (let i = 0; i < 8; i++) {
-    matches.push({
-      matchNumber: n++,
-      stage: MatchStage.ROUND_OF_16,
-      group: null,
-      datetime: r16Dates[i],
-      homeTeamCode: null,
-      awayTeamCode: null,
-      placeholderHome: `Winner Match ${startNumber + i * 2}`,
-      placeholderAway: `Winner Match ${startNumber + i * 2 + 1}`,
-    });
-  }
-
-  // Quarter-finals — 4 matches (Jul 9–11)
-  const qfDates = [
-    "2026-07-09T18:00:00Z",
-    "2026-07-09T21:00:00Z",
-    "2026-07-10T18:00:00Z",
-    "2026-07-10T21:00:00Z",
-  ];
-  const r16Start = startNumber + 16; // first R16 match number
-
-  for (let i = 0; i < 4; i++) {
-    matches.push({
-      matchNumber: n++,
-      stage: MatchStage.QUARTER_FINAL,
-      group: null,
-      datetime: qfDates[i],
-      homeTeamCode: null,
-      awayTeamCode: null,
-      placeholderHome: `Winner Match ${r16Start + i * 2}`,
-      placeholderAway: `Winner Match ${r16Start + i * 2 + 1}`,
-    });
-  }
-
-  // Semi-finals — 2 matches (Jul 14–15)
-  const qfStart = r16Start + 8; // first QF match number
-
-  matches.push({
-    matchNumber: n++,
-    stage: MatchStage.SEMI_FINAL,
+  return ordered.map((entry) => ({
+    matchNumber: entry.matchNumber,
+    stage: stageByMatchNumber.get(entry.matchNumber)!,
     group: null,
-    datetime: "2026-07-14T21:00:00Z",
+    datetime: entry.datetime,
     homeTeamCode: null,
     awayTeamCode: null,
-    placeholderHome: `Winner Match ${qfStart}`,
-    placeholderAway: `Winner Match ${qfStart + 1}`,
-  });
-
-  matches.push({
-    matchNumber: n++,
-    stage: MatchStage.SEMI_FINAL,
-    group: null,
-    datetime: "2026-07-15T21:00:00Z",
-    homeTeamCode: null,
-    awayTeamCode: null,
-    placeholderHome: `Winner Match ${qfStart + 2}`,
-    placeholderAway: `Winner Match ${qfStart + 3}`,
-  });
-
-  // Third-place match (Jul 18)
-  const sfStart = qfStart + 4; // first SF match number
-
-  matches.push({
-    matchNumber: n++,
-    stage: MatchStage.THIRD_PLACE,
-    group: null,
-    datetime: "2026-07-18T21:00:00Z",
-    homeTeamCode: null,
-    awayTeamCode: null,
-    placeholderHome: `Loser Match ${sfStart}`,
-    placeholderAway: `Loser Match ${sfStart + 1}`,
-  });
-
-  // Final (Jul 19)
-  matches.push({
-    matchNumber: n++,
-    stage: MatchStage.FINAL,
-    group: null,
-    datetime: "2026-07-19T21:00:00Z",
-    homeTeamCode: null,
-    awayTeamCode: null,
-    placeholderHome: `Winner Match ${sfStart}`,
-    placeholderAway: `Winner Match ${sfStart + 1}`,
-  });
-
-  return matches;
+    placeholderHome: entry.placeholderHome,
+    placeholderAway: entry.placeholderAway,
+  }));
 }
 
 // ─── Main Seed Function ─────────────────────────────────
