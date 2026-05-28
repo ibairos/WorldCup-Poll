@@ -4,6 +4,42 @@ import { adaptAndComputeStandings } from "./group-scoring";
 
 type ScoringRuleMap = Map<string, number>;
 
+export interface AdvancementPredictionRow {
+  id: string;
+  stage: string;
+  teamId: string;
+  pointsEarned: number;
+}
+
+/**
+ * Pure function: given the set of teams that have actually advanced to each
+ * knockout stage, the existing advancement predictions, and the scoring rules,
+ * return the list of prediction rows whose `pointsEarned` should be updated.
+ *
+ * Returns a diff (only rows whose points have actually changed) so the caller
+ * can decide how to persist the change.
+ */
+export function evaluateAdvancementUpdates(
+  advancedTeams: Map<string, Set<string>>,
+  predictions: AdvancementPredictionRow[],
+  rules: ScoringRuleMap,
+): { id: string; pointsEarned: number }[] {
+  const updates: { id: string; pointsEarned: number }[] = [];
+
+  for (const pred of predictions) {
+    const teams = advancedTeams.get(pred.stage);
+    const ruleName = `ADVANCEMENT_${pred.stage}`;
+    const rulePoints = rules.get(ruleName) ?? 0;
+    const earned = teams && teams.has(pred.teamId) ? rulePoints : 0;
+
+    if (earned !== pred.pointsEarned) {
+      updates.push({ id: pred.id, pointsEarned: earned });
+    }
+  }
+
+  return updates;
+}
+
 export async function scoreAdvancementPredictions(
   competitionId: string,
   rules: ScoringRuleMap
@@ -41,18 +77,7 @@ export async function scoreAdvancementPredictions(
     where: { cupPrediction: { competitionId } },
   });
 
-  const updates: { id: string; pointsEarned: number }[] = [];
-
-  for (const pred of predictions) {
-    const teams = advancedTeams.get(pred.stage);
-    const ruleName = `ADVANCEMENT_${pred.stage}`;
-    const rulePoints = rules.get(ruleName) ?? 0;
-    const earned = teams && teams.has(pred.teamId) ? rulePoints : 0;
-
-    if (earned !== pred.pointsEarned) {
-      updates.push({ id: pred.id, pointsEarned: earned });
-    }
-  }
+  const updates = evaluateAdvancementUpdates(advancedTeams, predictions, rules);
 
   if (updates.length > 0) {
     await prisma.$transaction(

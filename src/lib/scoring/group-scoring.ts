@@ -3,6 +3,16 @@ import { computeGroupStandingsFromScores, type MatchScore, type TeamGroupStats }
 
 type ScoringRuleMap = Map<string, number>;
 
+export interface GroupPositionPredictionRow {
+  id: string;
+  group: string;
+  firstPlaceTeamId: string;
+  secondPlaceTeamId: string;
+  thirdPlaceTeamId: string;
+  fourthPlaceTeamId: string;
+  pointsEarned: number;
+}
+
 function adaptAndComputeStandings(
   matches: { group: string | null; homeTeamId: string | null; awayTeamId: string | null; homeScore: number | null; awayScore: number | null }[]
 ): Map<string, TeamGroupStats[]> {
@@ -19,6 +29,56 @@ function adaptAndComputeStandings(
     });
   }
   return computeGroupStandingsFromScores(scores);
+}
+
+/**
+ * Pure function: given the actual group standings, the set of fully-completed
+ * groups, the existing group-position predictions, and the points-per-correct
+ * rule value, return the list of prediction rows whose `pointsEarned` should
+ * be updated.
+ *
+ * Returns a diff (only rows whose points have actually changed) so the caller
+ * can decide how to persist the change.
+ */
+export function evaluateGroupPositionUpdates(
+  actualStandings: Map<string, TeamGroupStats[]>,
+  completedGroups: Set<string>,
+  predictions: GroupPositionPredictionRow[],
+  pointsPerCorrect: number,
+): { id: string; pointsEarned: number }[] {
+  if (pointsPerCorrect === 0) return [];
+  if (completedGroups.size === 0) return [];
+
+  const actualPositions = new Map<string, Map<string, number>>();
+  for (const group of completedGroups) {
+    const standings = actualStandings.get(group);
+    if (!standings || standings.length < 4) continue;
+    const posMap = new Map<string, number>();
+    for (let i = 0; i < standings.length; i++) {
+      posMap.set(standings[i].teamId, i);
+    }
+    actualPositions.set(group, posMap);
+  }
+
+  const updates: { id: string; pointsEarned: number }[] = [];
+
+  for (const pred of predictions) {
+    const posMap = actualPositions.get(pred.group);
+    if (!posMap) continue;
+
+    let correctCount = 0;
+    if (posMap.get(pred.firstPlaceTeamId) === 0) correctCount++;
+    if (posMap.get(pred.secondPlaceTeamId) === 1) correctCount++;
+    if (posMap.get(pred.thirdPlaceTeamId) === 2) correctCount++;
+    if (posMap.get(pred.fourthPlaceTeamId) === 3) correctCount++;
+
+    const newPoints = correctCount * pointsPerCorrect;
+    if (newPoints !== pred.pointsEarned) {
+      updates.push({ id: pred.id, pointsEarned: newPoints });
+    }
+  }
+
+  return updates;
 }
 
 export async function scoreGroupPositionPredictions(
@@ -54,17 +114,6 @@ export async function scoreGroupPositionPredictions(
 
   if (completedGroups.size === 0) return 0;
 
-  const actualPositions = new Map<string, Map<string, number>>();
-  for (const group of completedGroups) {
-    const standings = actualStandings.get(group);
-    if (!standings || standings.length < 4) continue;
-    const posMap = new Map<string, number>();
-    for (let i = 0; i < standings.length; i++) {
-      posMap.set(standings[i].teamId, i);
-    }
-    actualPositions.set(group, posMap);
-  }
-
   const predictions = await prisma.groupPositionPrediction.findMany({
     where: {
       cupPrediction: { competitionId },
@@ -81,29 +130,16 @@ export async function scoreGroupPositionPredictions(
     },
   });
 
-  let updated = 0;
+  const updates = evaluateGroupPositionUpdates(actualStandings, completedGroups, predictions, pointsPerCorrect);
 
-  for (const pred of predictions) {
-    const posMap = actualPositions.get(pred.group);
-    if (!posMap) continue;
-
-    let correctCount = 0;
-    if (posMap.get(pred.firstPlaceTeamId) === 0) correctCount++;
-    if (posMap.get(pred.secondPlaceTeamId) === 1) correctCount++;
-    if (posMap.get(pred.thirdPlaceTeamId) === 2) correctCount++;
-    if (posMap.get(pred.fourthPlaceTeamId) === 3) correctCount++;
-
-    const newPoints = correctCount * pointsPerCorrect;
-    if (newPoints !== pred.pointsEarned) {
-      await prisma.groupPositionPrediction.update({
-        where: { id: pred.id },
-        data: { pointsEarned: newPoints },
-      });
-      updated++;
-    }
+  for (const u of updates) {
+    await prisma.groupPositionPrediction.update({
+      where: { id: u.id },
+      data: { pointsEarned: u.pointsEarned },
+    });
   }
 
-  return updated;
+  return updates.length;
 }
 
 export { adaptAndComputeStandings };
