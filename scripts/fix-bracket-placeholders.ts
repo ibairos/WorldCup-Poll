@@ -9,9 +9,15 @@
  *
  * Usage:
  *   npx tsx scripts/fix-bracket-placeholders.ts
- *   COMPETITION_NAME="2026 World Cup" npx tsx scripts/fix-bracket-placeholders.ts
+ *   COMPETITION_NAME="2026 FIFA World Cup" npx tsx scripts/fix-bracket-placeholders.ts
  *   npm run migrate:bracket
+ *
+ * The DEFAULT_COMPETITION_NAME is set to "2026 FIFA World Cup" — this is the
+ * name used in the production database. Note that prisma/seed.ts currently
+ * creates a competition named "2026 World Cup", so a fresh seed produces a
+ * mismatch; if you reseed locally you must pass `COMPETITION_NAME="2026 World Cup"`.
  */
+
 
 import { PrismaClient } from "@prisma/client";
 
@@ -19,7 +25,8 @@ import { KNOCKOUT_PLACEHOLDERS } from "../prisma/data/knockout-layout";
 
 const prisma = new PrismaClient();
 
-const DEFAULT_COMPETITION_NAME = "2026 World Cup";
+const DEFAULT_COMPETITION_NAME = "2026 FIFA World Cup";
+
 
 interface ChangeRow {
   matchNumber: number;
