@@ -41,10 +41,10 @@ interface EnterResultFormProps {
 export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
   const router = useRouter();
   const [selectedMatchId, setSelectedMatchId] = useState("");
-  const [homeScore, setHomeScore] = useState(0);
-  const [awayScore, setAwayScore] = useState(0);
-  const [homePenalty, setHomePenalty] = useState<number | undefined>(undefined);
-  const [awayPenalty, setAwayPenalty] = useState<number | undefined>(undefined);
+  const [homeScore, setHomeScore] = useState<number | "">("");
+  const [awayScore, setAwayScore] = useState<number | "">("");
+  const [homePenalty, setHomePenalty] = useState<number | "">("");
+  const [awayPenalty, setAwayPenalty] = useState<number | "">("");
   const [advancingTeamId, setAdvancingTeamId] = useState<string | undefined>(undefined);
   const [assignHomeTeamId, setAssignHomeTeamId] = useState("");
   const [assignAwayTeamId, setAssignAwayTeamId] = useState("");
@@ -57,7 +57,11 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
   const needsTeamAssignment = isKnockout && !selectedMatch.hasTeams;
   const effectiveHomeTeamId = needsTeamAssignment ? assignHomeTeamId : selectedMatch?.homeTeamId;
   const effectiveAwayTeamId = needsTeamAssignment ? assignAwayTeamId : selectedMatch?.awayTeamId;
-  const isKnockoutDraw = isKnockout && homeScore === awayScore;
+  const homeScoreValue = homeScore === "" ? 0 : homeScore;
+  const awayScoreValue = awayScore === "" ? 0 : awayScore;
+  const homePenaltyValue = homePenalty === "" ? undefined : homePenalty;
+  const awayPenaltyValue = awayPenalty === "" ? undefined : awayPenalty;
+  const isKnockoutDraw = isKnockout && homeScoreValue === awayScoreValue;
 
   const effectiveHomeLabel = needsTeamAssignment
     ? (teams.find((t) => t.id === assignHomeTeamId)?.label ?? selectedMatch?.homeLabel ?? "")
@@ -78,11 +82,21 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
     setAdvancingTeamId(undefined);
     const match = matches.find((m) => m.id === matchId);
     if (match?.homeScore !== null && match?.homeScore !== undefined) setHomeScore(match.homeScore);
-    else setHomeScore(0);
+    else setHomeScore("");
     if (match?.awayScore !== null && match?.awayScore !== undefined) setAwayScore(match.awayScore);
-    else setAwayScore(0);
-    setHomePenalty(undefined);
-    setAwayPenalty(undefined);
+    else setAwayScore("");
+    setHomePenalty("");
+    setAwayPenalty("");
+  }
+
+  function handleScoreChange(value: string, setter: (v: number | "") => void) {
+    if (value === "") {
+      setter("");
+      return;
+    }
+    const parsed = parseInt(value, 10);
+    if (Number.isNaN(parsed)) return;
+    setter(Math.max(0, parsed));
   }
 
   function handleSubmit() {
@@ -102,10 +116,10 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
 
       const result = await enterMatchResultAction({
         matchId: selectedMatchId,
-        homeScore,
-        awayScore,
-        homePenaltyScore: isKnockout ? homePenalty : undefined,
-        awayPenaltyScore: isKnockout ? awayPenalty : undefined,
+        homeScore: homeScoreValue,
+        awayScore: awayScoreValue,
+        homePenaltyScore: isKnockout ? homePenaltyValue : undefined,
+        awayPenaltyScore: isKnockout ? awayPenaltyValue : undefined,
         advancingTeamId: isKnockoutDraw ? advancingTeamId : undefined,
       });
       if (result.error) {
@@ -113,10 +127,10 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
       } else {
         toast.success(t("resultSaved"));
         setSelectedMatchId("");
-        setHomeScore(0);
-        setAwayScore(0);
-        setHomePenalty(undefined);
-        setAwayPenalty(undefined);
+        setHomeScore("");
+        setAwayScore("");
+        setHomePenalty("");
+        setAwayPenalty("");
         setAdvancingTeamId(undefined);
         setAssignHomeTeamId("");
         setAssignAwayTeamId("");
@@ -198,22 +212,54 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>{t("score", { team: needsTeamAssignment ? effectiveHomeLabel || selectedMatch.homeLabel : selectedMatch.homeLabel })}</Label>
-              <Input type="number" min={0} value={homeScore} onChange={(e) => setHomeScore(Math.max(0, parseInt(e.target.value) || 0))} />
+              <Input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={homeScore}
+                placeholder="0"
+                onChange={(e) => handleScoreChange(e.target.value, setHomeScore)}
+                onFocus={(e) => e.target.select()}
+              />
             </div>
             <div className="space-y-1.5">
               <Label>{t("score", { team: needsTeamAssignment ? effectiveAwayLabel || selectedMatch.awayLabel : selectedMatch.awayLabel })}</Label>
-              <Input type="number" min={0} value={awayScore} onChange={(e) => setAwayScore(Math.max(0, parseInt(e.target.value) || 0))} />
+              <Input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={awayScore}
+                placeholder="0"
+                onChange={(e) => handleScoreChange(e.target.value, setAwayScore)}
+                onFocus={(e) => e.target.select()}
+              />
             </div>
           </div>
           {isKnockout && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label>{t("penaltyScore")}</Label>
-                <Input type="number" min={0} value={homePenalty ?? ""} placeholder="—" onChange={(e) => setHomePenalty(e.target.value ? parseInt(e.target.value) || 0 : undefined)} />
+                <Input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  value={homePenalty}
+                  placeholder="—"
+                  onChange={(e) => handleScoreChange(e.target.value, setHomePenalty)}
+                  onFocus={(e) => e.target.select()}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>{t("penaltyScore")}</Label>
-                <Input type="number" min={0} value={awayPenalty ?? ""} placeholder="—" onChange={(e) => setAwayPenalty(e.target.value ? parseInt(e.target.value) || 0 : undefined)} />
+                <Input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  value={awayPenalty}
+                  placeholder="—"
+                  onChange={(e) => handleScoreChange(e.target.value, setAwayPenalty)}
+                  onFocus={(e) => e.target.select()}
+                />
               </div>
             </div>
           )}
