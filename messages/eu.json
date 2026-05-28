@@ -143,6 +143,7 @@
     "team": "Taldea",
     "p": "P",
     "gd": "GA",
+    "ga": "GK",
     "gf": "GF"
   },
   "wizard": {
@@ -505,7 +506,8 @@
     "example3Detail": "Espainia Finalera iristen bada eta irabazten badu: aurrerapen puntuak irabazten dituzu fase bakoitzean (1+2+3+4+5 = 15 ptu) + Txapeldun bonusa (15 ptu) + beren partiden puntuak. Potentzialki 30 puntu baino gehiago talde batetik!",
     "leaguesTitle": "Ligak eta Sailkapena",
     "leaguesP1": "Sortu edo sartu pasahitzarekin babestutako liga pribatuetan. Liga bakoitzak bere sailkapena du lagunekin, familiarekin edo lankideekin lehiatzeko.",
-    "leaguesP2": "Sailkapen globalak jokalari bakoitzaren aurreikuspen onena erakusten du bere liga guztietan, denek baldintza berdinetan lehia dezaten."
+    "leaguesP2": "Sailkapen globalak jokalari bakoitzaren aurreikuspen onena erakusten du bere liga guztietan, denek baldintza berdinetan lehia dezaten.",
+    "tiebreakers": "FIFAren berdinketak hausteko irizpideak aplikatzen dira"
   },
   "stages": {
     "GROUP": "Taldeen Fasea",

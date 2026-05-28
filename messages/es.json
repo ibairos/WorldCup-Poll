@@ -143,6 +143,7 @@
     "team": "Equipo",
     "p": "P",
     "gd": "DG",
+    "ga": "GC",
     "gf": "GF"
   },
   "wizard": {
@@ -505,7 +506,8 @@
     "example3Detail": "Si España llega a la Final y gana: ganas puntos de avance en cada fase (1+2+3+4+5 = 15 pts) + bonus de Campeón (15 pts) + puntos de sus partidos. ¡Potencialmente más de 30 puntos de un solo equipo!",
     "leaguesTitle": "Ligas y Clasificación",
     "leaguesP1": "Crea o únete a ligas privadas con contraseña. Cada liga tiene su propia clasificación para que compitas con amigos, familia o compañeros de trabajo.",
-    "leaguesP2": "La clasificación global muestra la mejor predicción de cada jugador en todas sus ligas, para que todos compitan en igualdad de condiciones."
+    "leaguesP2": "La clasificación global muestra la mejor predicción de cada jugador en todas sus ligas, para que todos compitan en igualdad de condiciones.",
+    "tiebreakers": "Se aplican los desempates de FIFA"
   },
   "stages": {
     "GROUP": "Fase de Grupos",

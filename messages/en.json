@@ -143,6 +143,7 @@
     "team": "Team",
     "p": "P",
     "gd": "GD",
+    "ga": "GA",
     "gf": "GF"
   },
   "wizard": {
@@ -505,7 +506,8 @@
     "example3Detail": "If Spain reaches the Final and wins: you earn advancement points at every stage (1+2+3+4+5 = 15 pts) + Champion bonus (15 pts) + match points from their games. That's potentially 30+ points from one team!",
     "leaguesTitle": "Leagues & Leaderboard",
     "leaguesP1": "Create or join private leagues with a password. Each league has its own leaderboard so you can compete with friends, family, or colleagues.",
-    "leaguesP2": "The global leaderboard shows the best prediction from each player across all their leagues, so everyone competes on an equal footing."
+    "leaguesP2": "The global leaderboard shows the best prediction from each player across all their leagues, so everyone competes on an equal footing.",
+    "tiebreakers": "FIFA tiebreakers apply"
   },
   "stages": {
     "GROUP": "Group Stage",

@@ -159,6 +159,8 @@ export default function RulesPage() {
             <p className="text-sm font-semibold">{t("maxTotalTitle")}</p>
             <p className="text-xs text-muted-foreground">{t("maxTotalBreakdown")}</p>
           </div>
+
+          <p className="text-xs text-muted-foreground">⚖️ {t("tiebreakers")}</p>
         </CardContent>
       </Card>
 

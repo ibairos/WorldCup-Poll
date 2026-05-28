@@ -83,6 +83,7 @@ export function GroupStep({
                   <TableHead>Team</TableHead>
                   <TableHead className="w-10 text-center">{t("pts")}</TableHead>
                   <TableHead className="w-10 text-center">GD</TableHead>
+                  <TableHead className="w-10 text-center">GA</TableHead>
                   <TableHead className="w-10 text-center">GF</TableHead>
                 </TableRow>
               </TableHeader>
@@ -96,6 +97,7 @@ export function GroupStep({
                     <TableCell className="font-medium">{teamName(team.teamId)}</TableCell>
                     <TableCell className="text-center">{team.points}</TableCell>
                     <TableCell className="text-center">{team.goalDifference}</TableCell>
+                    <TableCell className="text-center">{team.goalsAgainst}</TableCell>
                     <TableCell className="text-center">{team.goalsScored}</TableCell>
                   </TableRow>
                 ))}

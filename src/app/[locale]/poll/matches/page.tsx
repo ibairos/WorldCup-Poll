@@ -175,6 +175,7 @@ export default async function MatchesPage() {
                               <TableHead>{t("team")}</TableHead>
                               <TableHead className="w-8 text-center">{t("p")}</TableHead>
                               <TableHead className="w-8 text-center">{t("gd")}</TableHead>
+                              <TableHead className="w-8 text-center">{t("ga")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -186,6 +187,7 @@ export default async function MatchesPage() {
                                 </TableCell>
                                 <TableCell className="text-center text-xs">{team.points}</TableCell>
                                 <TableCell className="text-center text-xs">{team.goalDifference}</TableCell>
+                                <TableCell className="text-center text-xs">{team.goalsAgainst}</TableCell>
                               </TableRow>
                             ))}
                           </TableBody>

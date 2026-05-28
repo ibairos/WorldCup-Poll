@@ -143,6 +143,7 @@
     "team": "Equip",
     "p": "P",
     "gd": "DG",
+    "ga": "GE",
     "gf": "GF"
   },
   "wizard": {
@@ -505,7 +506,8 @@
     "example3Detail": "Si Espanya arriba a la Final i guanya: guanyes punts d'avanç a cada fase (1+2+3+4+5 = 15 pts) + bonus de Campió (15 pts) + punts dels seus partits. Potencialment més de 30 punts d'un sol equip!",
     "leaguesTitle": "Lligues i Classificació",
     "leaguesP1": "Crea o uneix-te a lligues privades amb contrasenya. Cada lliga té la seva pròpia classificació perquè competeixis amb amics, família o companys de feina.",
-    "leaguesP2": "La classificació global mostra la millor predicció de cada jugador a totes les seves lligues, perquè tothom competeixi en igualtat de condicions."
+    "leaguesP2": "La classificació global mostra la millor predicció de cada jugador a totes les seves lligues, perquè tothom competeixi en igualtat de condicions.",
+    "tiebreakers": "S'apliquen els desempats de FIFA"
   },
   "stages": {
     "GROUP": "Fase de Grups",
