@@ -35,6 +35,7 @@ export async function scoreAllMatchPredictions(
   const completedMatches = await prisma.match.findMany({
     where: { competitionId, homeScore: { not: null } },
     select: { id: true, homeScore: true, awayScore: true, stage: true },
+    orderBy: { matchNumber: "asc" },
   });
 
   const matchMap = new Map(completedMatches.map((m) => [m.id, m]));

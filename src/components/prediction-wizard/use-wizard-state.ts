@@ -6,7 +6,7 @@ import {
 } from "@/lib/prediction-utils";
 import type { MatchScore } from "@/lib/prediction-utils";
 import { loadState, saveState } from "./wizard-storage";
-import type { MatchData, WizardState, MatchScoreEntry, InitialPrediction } from "./types";
+import type { MatchData, TeamData, WizardState, MatchScoreEntry, InitialPrediction } from "./types";
 import { TOTAL_STEPS } from "./types";
 
 function resolveKnockoutTeam(
@@ -139,8 +139,13 @@ function getInitialState(leagueId: string, competitionId: string, matches: Match
   };
 }
 
-export function useWizardState(leagueId: string, competitionId: string, matches: MatchData[], initialPrediction?: InitialPrediction) {
+export function useWizardState(leagueId: string, competitionId: string, matches: MatchData[], teams: TeamData[], initialPrediction?: InitialPrediction) {
   const [state, setState] = useState<WizardState>(() => getInitialState(leagueId, competitionId, matches, initialPrediction));
+
+  const teamCodeById = useMemo(
+    () => new Map(teams.map((t) => [t.id, t.code])),
+    [teams]
+  );
 
   const groupMatches = useMemo(
     () => matches.filter((m) => m.stage === "GROUP"),
@@ -169,8 +174,8 @@ export function useWizardState(leagueId: string, competitionId: string, matches:
         awayScore: state.matchScores[m.id].awayScore,
         group: m.group!,
       }));
-    return computeGroupStandingsFromScores(scores);
-  }, [groupMatches, state.matchScores, state.touchedMatches]);
+    return computeGroupStandingsFromScores(scores, teamCodeById);
+  }, [groupMatches, state.matchScores, state.touchedMatches, teamCodeById]);
 
   const r32TeamIds = useMemo(
     () => deriveR32Teams(groupStandings),

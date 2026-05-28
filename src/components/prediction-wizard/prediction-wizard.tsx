@@ -104,7 +104,7 @@ export function PredictionWizard({
   const {
     state, groupMatches, knockoutMatches, groupStandings, r32TeamIds,
     getKnockoutTeamForMatch, updateMatchScore, setKnockoutAdvancer, goToStep, setPlayerPick,
-  } = useWizardState(leagueId, competitionId, matches, initialPrediction);
+  } = useWizardState(leagueId, competitionId, matches, teams, initialPrediction);
 
   useEffect(() => {
     if (state.touchedMatches.length === 0) return;

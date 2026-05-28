@@ -14,7 +14,8 @@ export interface GroupPositionPredictionRow {
 }
 
 function adaptAndComputeStandings(
-  matches: { group: string | null; homeTeamId: string | null; awayTeamId: string | null; homeScore: number | null; awayScore: number | null }[]
+  matches: { group: string | null; homeTeamId: string | null; awayTeamId: string | null; homeScore: number | null; awayScore: number | null }[],
+  teamCodeById: Map<string, string>,
 ): Map<string, TeamGroupStats[]> {
   const scores: MatchScore[] = [];
   for (const m of matches) {
@@ -28,7 +29,7 @@ function adaptAndComputeStandings(
       group: m.group,
     });
   }
-  return computeGroupStandingsFromScores(scores);
+  return computeGroupStandingsFromScores(scores, teamCodeById);
 }
 
 /**
@@ -91,9 +92,15 @@ export async function scoreGroupPositionPredictions(
   const groupMatches = await prisma.match.findMany({
     where: { competitionId, stage: "GROUP" },
     select: { group: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true },
+    orderBy: { matchNumber: "asc" },
   });
 
-  const actualStandings = adaptAndComputeStandings(groupMatches);
+  const teams = await prisma.team.findMany({
+    select: { id: true, code: true },
+  });
+  const teamCodeById = new Map(teams.map((t) => [t.id, t.code]));
+
+  const actualStandings = adaptAndComputeStandings(groupMatches, teamCodeById);
 
   const completedGroups = new Set<string>();
   const groupMatchCounts = new Map<string, { total: number; completed: number }>();

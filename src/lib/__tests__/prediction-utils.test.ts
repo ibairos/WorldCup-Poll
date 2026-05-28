@@ -44,15 +44,37 @@ function totallyOrderedGroup(group: string, teams: [string, string, string, stri
   return ms;
 }
 
+/**
+ * Build a `teamCodeById` map where each team's code equals its id (so the
+ * deterministic alphabetical fallback sorts on the test-supplied id).
+ */
+function identityCodes(...ids: string[]): Map<string, string> {
+  return new Map(ids.map((id) => [id, id]));
+}
+
 describe("computeGroupStandingsFromScores", () => {
   it("orders a 4-team group by points/GD/GF when there are no ties", () => {
     const scores = totallyOrderedGroup("A", ["t1", "t2", "t3", "t4"]);
-    const standings = computeGroupStandingsFromScores(scores);
+    const standings = computeGroupStandingsFromScores(scores, identityCodes("t1", "t2", "t3", "t4"));
     const a = standings.get("A");
     expect(a).toBeDefined();
     expect(a!.map((s) => s.teamId)).toEqual(["t1", "t2", "t3", "t4"]);
-    expect(a![0]).toMatchObject({ teamId: "t1", points: 9, goalDifference: 6, goalsScored: 6 });
-    expect(a![3]).toMatchObject({ teamId: "t4", points: 0, goalDifference: -6, goalsScored: 0 });
+    expect(a![0]).toMatchObject({
+      teamId: "t1",
+      teamCode: "t1",
+      points: 9,
+      goalDifference: 6,
+      goalsScored: 6,
+      goalsAgainst: 0,
+    });
+    expect(a![3]).toMatchObject({
+      teamId: "t4",
+      teamCode: "t4",
+      points: 0,
+      goalDifference: -6,
+      goalsScored: 0,
+      goalsAgainst: 6,
+    });
   });
 
   it("computes points correctly for wins, draws, and losses", () => {
@@ -61,12 +83,12 @@ describe("computeGroupStandingsFromScores", () => {
       rrMatch("A", "t1", "t3", 1, 1),
       rrMatch("A", "t2", "t3", 0, 0),
     ];
-    const standings = computeGroupStandingsFromScores(scores);
+    const standings = computeGroupStandingsFromScores(scores, identityCodes("t1", "t2", "t3"));
     const a = standings.get("A")!;
     const byTeam = new Map(a.map((s) => [s.teamId, s]));
-    expect(byTeam.get("t1")).toMatchObject({ points: 4, goalDifference: 1, goalsScored: 3 });
-    expect(byTeam.get("t2")).toMatchObject({ points: 1, goalDifference: -1, goalsScored: 1 });
-    expect(byTeam.get("t3")).toMatchObject({ points: 2, goalDifference: 0, goalsScored: 1 });
+    expect(byTeam.get("t1")).toMatchObject({ points: 4, goalDifference: 1, goalsScored: 3, goalsAgainst: 2 });
+    expect(byTeam.get("t2")).toMatchObject({ points: 1, goalDifference: -1, goalsScored: 1, goalsAgainst: 2 });
+    expect(byTeam.get("t3")).toMatchObject({ points: 2, goalDifference: 0, goalsScored: 1, goalsAgainst: 1 });
   });
 });
 
@@ -76,7 +98,10 @@ describe("deriveR32Teams", () => {
     const groups = "ABCDEFGHIJKL".split("");
     for (const g of groups) {
       const ms = totallyOrderedGroup(g, [`${g}1`, `${g}2`, `${g}3`, `${g}4`]);
-      const local = computeGroupStandingsFromScores(ms);
+      const local = computeGroupStandingsFromScores(
+        ms,
+        identityCodes(`${g}1`, `${g}2`, `${g}3`, `${g}4`)
+      );
       standings.set(g, local.get(g)!);
     }
 
@@ -96,16 +121,16 @@ describe("buildR32PlaceholderMapping", () => {
   it("maps Winner / Runner-up placeholders for a simple case", () => {
     const standings = new Map<string, TeamGroupStats[]>();
     standings.set("A", [
-      { teamId: "A1", points: 9, goalDifference: 6, goalsScored: 6 },
-      { teamId: "A2", points: 6, goalDifference: 2, goalsScored: 4 },
-      { teamId: "A3", points: 3, goalDifference: -2, goalsScored: 2 },
-      { teamId: "A4", points: 0, goalDifference: -6, goalsScored: 0 },
+      { teamId: "A1", teamCode: "A1", points: 9, goalDifference: 6, goalsScored: 6, goalsAgainst: 0 },
+      { teamId: "A2", teamCode: "A2", points: 6, goalDifference: 2, goalsScored: 4, goalsAgainst: 2 },
+      { teamId: "A3", teamCode: "A3", points: 3, goalDifference: -2, goalsScored: 2, goalsAgainst: 4 },
+      { teamId: "A4", teamCode: "A4", points: 0, goalDifference: -6, goalsScored: 0, goalsAgainst: 6 },
     ]);
     standings.set("B", [
-      { teamId: "B1", points: 9, goalDifference: 6, goalsScored: 6 },
-      { teamId: "B2", points: 6, goalDifference: 2, goalsScored: 4 },
-      { teamId: "B3", points: 3, goalDifference: -2, goalsScored: 2 },
-      { teamId: "B4", points: 0, goalDifference: -6, goalsScored: 0 },
+      { teamId: "B1", teamCode: "B1", points: 9, goalDifference: 6, goalsScored: 6, goalsAgainst: 0 },
+      { teamId: "B2", teamCode: "B2", points: 6, goalDifference: 2, goalsScored: 4, goalsAgainst: 2 },
+      { teamId: "B3", teamCode: "B3", points: 3, goalDifference: -2, goalsScored: 2, goalsAgainst: 4 },
+      { teamId: "B4", teamCode: "B4", points: 0, goalDifference: -6, goalsScored: 0, goalsAgainst: 6 },
     ]);
 
     const mapping = buildR32PlaceholderMapping(standings, [
@@ -123,10 +148,10 @@ describe("evaluateGroupPositionUpdates", () => {
   function buildStandings(): Map<string, TeamGroupStats[]> {
     const standings = new Map<string, TeamGroupStats[]>();
     standings.set("A", [
-      { teamId: "A1", points: 9, goalDifference: 6, goalsScored: 6 },
-      { teamId: "A2", points: 6, goalDifference: 2, goalsScored: 4 },
-      { teamId: "A3", points: 3, goalDifference: -2, goalsScored: 2 },
-      { teamId: "A4", points: 0, goalDifference: -6, goalsScored: 0 },
+      { teamId: "A1", teamCode: "A1", points: 9, goalDifference: 6, goalsScored: 6, goalsAgainst: 0 },
+      { teamId: "A2", teamCode: "A2", points: 6, goalDifference: 2, goalsScored: 4, goalsAgainst: 2 },
+      { teamId: "A3", teamCode: "A3", points: 3, goalDifference: -2, goalsScored: 2, goalsAgainst: 4 },
+      { teamId: "A4", teamCode: "A4", points: 0, goalDifference: -6, goalsScored: 0, goalsAgainst: 6 },
     ]);
     return standings;
   }
@@ -262,30 +287,101 @@ describe("evaluateAdvancementUpdates", () => {
 });
 
 /**
- * Skip-marked tests pinning the expected behaviour for Phases 2–4.
+ * Phase 3 tests: FIFA Annex 8 tiebreakers.
  *
- * Each `it.skip(...)` documents an invariant we know is currently broken or
- * non-deterministic. Phase 3 and Phase 4 will un-skip these as they land.
+ * Each test pins down a specific case from the FIFA tiebreaker chain. The
+ * 8/9-boundary test is left in [phase 4] because it depends on the slot-count
+ * plumbing that Phase 4 adds.
  */
-describe("[phase 3] FIFA tiebreakers — to be implemented", () => {
-  it.skip("breaks a 2-way tie on overall stats using head-to-head goal difference", () => {
-    // Phase 3: sortStandingsWithTiebreakers should resolve overall ties via
-    // FIFA Annex 8 head-to-head before falling back to team code.
+describe("[phase 3] FIFA tiebreakers", () => {
+  it("breaks a 2-way tie on overall stats using head-to-head goal difference", () => {
+    // Two-team true-tie scenario: AAA and BBB are tied on overall (same pts,
+    // GD, GF), but AAA beat BBB head-to-head.
+    //
+    // AAA: W vs BBB (2-0), L vs CCC (0-1), W vs DDD (3-1)  → 6 pts, GF 5 GA 2, GD +3
+    // BBB: L vs AAA (0-2), W vs CCC (2-0), W vs DDD (3-0)  → 6 pts, GF 5 GA 2, GD +3
+    // CCC: W vs AAA (1-0), L vs BBB (0-2), L vs DDD (0-1) → 3 pts, GF 1 GA 3
+    // DDD: L vs AAA (1-3), L vs BBB (0-3), W vs CCC (1-0) → 3 pts, GF 2 GA 6
+    const scores: MatchScore[] = [
+      rrMatch("A", "AAA", "BBB", 2, 0),
+      rrMatch("A", "CCC", "AAA", 1, 0),
+      rrMatch("A", "AAA", "DDD", 3, 1),
+      rrMatch("A", "BBB", "CCC", 2, 0),
+      rrMatch("A", "BBB", "DDD", 3, 0),
+      rrMatch("A", "DDD", "CCC", 1, 0),
+    ];
+    const codes = identityCodes("AAA", "BBB", "CCC", "DDD");
+    const a = computeGroupStandingsFromScores(scores, codes).get("A")!;
+
+    // AAA and BBB tied on overall; H2H GD favours AAA (won 2-0 head-to-head).
+    expect(a.map((s) => s.teamId)).toEqual(["AAA", "BBB", "CCC", "DDD"]);
+    expect(a[0]).toMatchObject({ points: 6, goalDifference: 3 });
+    expect(a[1]).toMatchObject({ points: 6, goalDifference: 3 });
   });
 
-  it.skip("breaks a 3-way 'rock-paper-scissors' tie using deterministic team-code fallback", () => {
-    // A beats B, B beats C, C beats A all 1-0; overall and H2H stats are
-    // identical for all three teams — fallback is alphabetical team code.
+  it("breaks a 3-way 'rock-paper-scissors' tie using deterministic team-code fallback", () => {
+    // Rock-paper-scissors: AAA beats BBB, BBB beats CCC, CCC beats AAA, all
+    // 1-0. Each team also beats DDD 1-0. Overall stats are identical for
+    // AAA, BBB, CCC; H2H stats among the three are also identical (1W/1L,
+    // 1 GF / 1 GA each). The recursive H2H sees the same tied set and falls
+    // back to alphabetical team code → AAA, BBB, CCC.
+    const scores: MatchScore[] = [
+      rrMatch("A", "AAA", "BBB", 1, 0),
+      rrMatch("A", "BBB", "CCC", 1, 0),
+      rrMatch("A", "CCC", "AAA", 1, 0),
+      rrMatch("A", "AAA", "DDD", 1, 0),
+      rrMatch("A", "BBB", "DDD", 1, 0),
+      rrMatch("A", "CCC", "DDD", 1, 0),
+    ];
+    const codes = identityCodes("AAA", "BBB", "CCC", "DDD");
+    const a = computeGroupStandingsFromScores(scores, codes).get("A")!;
+
+    expect(a.map((s) => s.teamId)).toEqual(["AAA", "BBB", "CCC", "DDD"]);
+    // The top three are all on 6 points with GD 0 (1-1) and 2 GF / 1 GA.
+    expect(a[0].points).toBe(6);
+    expect(a[1].points).toBe(6);
+    expect(a[2].points).toBe(6);
   });
 
-  it.skip("breaks a 4-way tie (all matches 0-0) deterministically by team code", () => {
-    // All four teams have identical {points, GD, GF, GA}. Result must be the
-    // alphabetical team-code order, not insertion order.
+  it("breaks a 4-way tie (all matches 0-0) deterministically by team code", () => {
+    // All 6 matches drawn 0-0. Every team has identical {points: 3, GD: 0,
+    // GF: 0, GA: 0}. H2H sub-stats are also identical for the full 4-team
+    // set, so the termination guard fires and we fall back to alphabetical
+    // team code.
+    const scores: MatchScore[] = [
+      rrMatch("A", "DOG", "CAT", 0, 0),
+      rrMatch("A", "BAT", "ANT", 0, 0),
+      rrMatch("A", "DOG", "BAT", 0, 0),
+      rrMatch("A", "CAT", "ANT", 0, 0),
+      rrMatch("A", "DOG", "ANT", 0, 0),
+      rrMatch("A", "CAT", "BAT", 0, 0),
+    ];
+    const codes = identityCodes("ANT", "BAT", "CAT", "DOG");
+    const a = computeGroupStandingsFromScores(scores, codes).get("A")!;
+
+    expect(a.map((s) => s.teamId)).toEqual(["ANT", "BAT", "CAT", "DOG"]);
+    for (const s of a) {
+      expect(s).toMatchObject({ points: 3, goalDifference: 0, goalsScored: 0, goalsAgainst: 0 });
+    }
   });
 
-  it.skip("selects a deterministic 8-of-12 set when the 8/9 boundary is tied", () => {
-    // getQualifyingThirdPlaceGroups currently inherits the unstable sort and
-    // can select different groups across runs.
+  it("returns the same standings on every call for the same input", () => {
+    // Determinism check: the rock-paper-scissors group should produce the
+    // same ordering on repeated calls (no run-to-run drift).
+    const scores: MatchScore[] = [
+      rrMatch("A", "AAA", "BBB", 1, 0),
+      rrMatch("A", "BBB", "CCC", 1, 0),
+      rrMatch("A", "CCC", "AAA", 1, 0),
+      rrMatch("A", "AAA", "DDD", 1, 0),
+      rrMatch("A", "BBB", "DDD", 1, 0),
+      rrMatch("A", "CCC", "DDD", 1, 0),
+    ];
+    const codes = identityCodes("AAA", "BBB", "CCC", "DDD");
+    const first = computeGroupStandingsFromScores(scores, codes).get("A")!.map((s) => s.teamId);
+    for (let i = 0; i < 10; i++) {
+      const next = computeGroupStandingsFromScores(scores, codes).get("A")!.map((s) => s.teamId);
+      expect(next).toEqual(first);
+    }
   });
 });
 
@@ -304,5 +400,10 @@ describe("[phase 4] R32 derivation and tie-tolerant scoring — to be implemente
   it.skip("assignThirdPlaceToSlots is stable across permutations of input order", () => {
     // The current backtracker depends on input order; Phase 4 makes the
     // assignment canonical (FIFA lookup or a stable algorithm).
+  });
+
+  it.skip("selects a deterministic 8-of-12 set when the 8/9 boundary is tied", () => {
+    // getQualifyingThirdPlaceGroups currently inherits the unstable sort and
+    // can select different groups across runs.
   });
 });

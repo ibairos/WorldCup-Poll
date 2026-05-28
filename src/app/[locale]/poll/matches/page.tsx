@@ -144,7 +144,8 @@ export default async function MatchesPage() {
                       awayScore: m.awayScore!,
                       group: m.group!,
                     }));
-                  const allStandings = computeGroupStandingsFromScores(scores);
+                  const teamCodeById = new Map(teams.map((t) => [t.id, t.code]));
+                  const allStandings = computeGroupStandingsFromScores(scores, teamCodeById);
 
                   return GROUPS.map((group) => {
                     const standings = allStandings.get(group) ?? [];
@@ -152,7 +153,14 @@ export default async function MatchesPage() {
                     const standingIds = new Set(standings.map((s) => s.teamId));
                     const unranked = groupTeamIds
                       .filter((id) => !standingIds.has(id))
-                      .map((id) => ({ teamId: id, points: 0, goalDifference: 0, goalsScored: 0 }));
+                      .map((id) => ({
+                        teamId: id,
+                        teamCode: teamCodeById.get(id) ?? id,
+                        points: 0,
+                        goalDifference: 0,
+                        goalsScored: 0,
+                        goalsAgainst: 0,
+                      }));
                     const sorted = [...standings, ...unranked];
 
                     return (

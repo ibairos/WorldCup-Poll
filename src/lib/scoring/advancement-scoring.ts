@@ -47,6 +47,7 @@ export async function scoreAdvancementPredictions(
   const completedMatches = await prisma.match.findMany({
     where: { competitionId, homeScore: { not: null }, stage: { not: "GROUP" } },
     select: { stage: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true, homePenaltyScore: true, awayPenaltyScore: true },
+    orderBy: { matchNumber: "asc" },
   });
 
   const advancedTeams = new Map<string, Set<string>>();
@@ -63,9 +64,15 @@ export async function scoreAdvancementPredictions(
   const groupMatches = await prisma.match.findMany({
     where: { competitionId, stage: "GROUP", homeScore: { not: null } },
     select: { group: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true },
+    orderBy: { matchNumber: "asc" },
   });
 
-  const groupStandings = adaptAndComputeStandings(groupMatches);
+  const teams = await prisma.team.findMany({
+    select: { id: true, code: true },
+  });
+  const teamCodeById = new Map(teams.map((t) => [t.id, t.code]));
+
+  const groupStandings = adaptAndComputeStandings(groupMatches, teamCodeById);
   const r32TeamIds = deriveR32Teams(groupStandings);
   const r32Teams = new Set(r32TeamIds);
 
