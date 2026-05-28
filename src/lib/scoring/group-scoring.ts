@@ -41,6 +41,15 @@ function adaptAndComputeStandings(
  * Returns a diff (only rows whose points have actually changed) so the caller
  * can decide how to persist the change.
  */
+function tuplesEqual(a: TeamGroupStats, b: TeamGroupStats): boolean {
+  return (
+    a.points === b.points &&
+    a.goalDifference === b.goalDifference &&
+    a.goalsScored === b.goalsScored &&
+    a.goalsAgainst === b.goalsAgainst
+  );
+}
+
 export function evaluateGroupPositionUpdates(
   actualStandings: Map<string, TeamGroupStats[]>,
   completedGroups: Set<string>,
@@ -50,28 +59,40 @@ export function evaluateGroupPositionUpdates(
   if (pointsPerCorrect === 0) return [];
   if (completedGroups.size === 0) return [];
 
-  const actualPositions = new Map<string, Map<string, number>>();
+  // Per Phase 4: scoring is tie-tolerant. Build a teamId → stats map per
+  // completed group; a prediction at position i is credited if the predicted
+  // team's (points, GD, GF, GA) tuple equals the actual position-i team's
+  // tuple. This means any team genuinely indistinguishable on stats from the
+  // team in position `i` is credited, so the user isn't penalised when our
+  // tiebreaker chain happens to flip two truly-tied teams.
+  const statsByTeam = new Map<string, Map<string, TeamGroupStats>>();
   for (const group of completedGroups) {
     const standings = actualStandings.get(group);
     if (!standings || standings.length < 4) continue;
-    const posMap = new Map<string, number>();
-    for (let i = 0; i < standings.length; i++) {
-      posMap.set(standings[i].teamId, i);
-    }
-    actualPositions.set(group, posMap);
+    const teamMap = new Map<string, TeamGroupStats>();
+    for (const s of standings) teamMap.set(s.teamId, s);
+    statsByTeam.set(group, teamMap);
   }
 
   const updates: { id: string; pointsEarned: number }[] = [];
 
   for (const pred of predictions) {
-    const posMap = actualPositions.get(pred.group);
-    if (!posMap) continue;
+    const teamMap = statsByTeam.get(pred.group);
+    const standings = actualStandings.get(pred.group);
+    if (!teamMap || !standings || standings.length < 4) continue;
+
+    const predTeamIds = [
+      pred.firstPlaceTeamId,
+      pred.secondPlaceTeamId,
+      pred.thirdPlaceTeamId,
+      pred.fourthPlaceTeamId,
+    ];
 
     let correctCount = 0;
-    if (posMap.get(pred.firstPlaceTeamId) === 0) correctCount++;
-    if (posMap.get(pred.secondPlaceTeamId) === 1) correctCount++;
-    if (posMap.get(pred.thirdPlaceTeamId) === 2) correctCount++;
-    if (posMap.get(pred.fourthPlaceTeamId) === 3) correctCount++;
+    for (let i = 0; i < 4; i++) {
+      const predStats = teamMap.get(predTeamIds[i]);
+      if (predStats && tuplesEqual(predStats, standings[i])) correctCount++;
+    }
 
     const newPoints = correctCount * pointsPerCorrect;
     if (newPoints !== pred.pointsEarned) {

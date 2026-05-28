@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { deriveR32Teams } from "@/lib/prediction-utils";
+import { countThirdPlaceSlotsFromMatches, deriveR32Teams } from "@/lib/prediction-utils";
 import { adaptAndComputeStandings } from "./group-scoring";
 
 type ScoringRuleMap = Map<string, number>;
@@ -72,11 +72,18 @@ export async function scoreAdvancementPredictions(
   });
   const teamCodeById = new Map(teams.map((t) => [t.id, t.code]));
 
+  const r32Matches = await prisma.match.findMany({
+    where: { competitionId, stage: "ROUND_OF_32" },
+    select: { placeholderHome: true, placeholderAway: true },
+    orderBy: { matchNumber: "asc" },
+  });
+  const slotCount = countThirdPlaceSlotsFromMatches(r32Matches);
+
   const groupStandings = adaptAndComputeStandings(groupMatches, teamCodeById);
-  const r32TeamIds = deriveR32Teams(groupStandings);
+  const r32TeamIds = deriveR32Teams(groupStandings, slotCount);
   const r32Teams = new Set(r32TeamIds);
 
-  if (r32Teams.size >= 32) {
+  if (r32Teams.size === 32) {
     advancedTeams.set("ROUND_OF_32", r32Teams);
   }
 

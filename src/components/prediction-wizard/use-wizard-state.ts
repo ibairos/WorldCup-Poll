@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import {
   computeGroupStandingsFromScores,
+  countThirdPlaceSlotsFromMatches,
   deriveR32Teams,
   buildR32PlaceholderMapping,
 } from "@/lib/prediction-utils";
@@ -177,9 +178,14 @@ export function useWizardState(leagueId: string, competitionId: string, matches:
     return computeGroupStandingsFromScores(scores, teamCodeById);
   }, [groupMatches, state.matchScores, state.touchedMatches, teamCodeById]);
 
+  const thirdPlaceSlotCount = useMemo(
+    () => countThirdPlaceSlotsFromMatches(r32Matches),
+    [r32Matches]
+  );
+
   const r32TeamIds = useMemo(
-    () => deriveR32Teams(groupStandings),
-    [groupStandings]
+    () => deriveR32Teams(groupStandings, thirdPlaceSlotCount),
+    [groupStandings, thirdPlaceSlotCount]
   );
 
   const r32PlaceholderMap = useMemo(

@@ -1,4 +1,5 @@
 import { GROUPS, KNOCKOUT_STAGES } from "@/lib/constants";
+import { FIFA_2026_THIRD_PLACE_LOOKUP } from "@/lib/data/fifa-third-place-slots-2026";
 
 export { GROUPS, KNOCKOUT_STAGES };
 
@@ -319,7 +320,30 @@ function parseThirdPlaceSlotGroups(placeholder: string): string[] {
   return match[1].split("/");
 }
 
-function assignThirdPlaceToSlots(
+/**
+ * Count how many R32 placeholder slots reference a third-placed group
+ * (i.e. start with `"3rd Group "`). Used to size the qualifying-thirds set
+ * passed into `deriveR32Teams`. The FIFA 2026 bracket has 8 such slots.
+ */
+export function countThirdPlaceSlotsFromMatches(
+  r32Matches: { placeholderHome: string | null; placeholderAway: string | null }[]
+): number {
+  let n = 0;
+  for (const m of r32Matches) {
+    if (/^3rd Group /i.test(m.placeholderHome ?? "")) n++;
+    if (/^3rd Group /i.test(m.placeholderAway ?? "")) n++;
+  }
+  return n;
+}
+
+/**
+ * Deterministic backtracking fallback used when the FIFA Annex C lookup
+ * doesn't have an entry for the qualifying-groups key. Walks groups in the
+ * supplied (Phase-3-canonical) order and slots in their input order, picking
+ * the first valid assignment found. Returns an empty `Map` if no valid
+ * assignment exists; the caller is responsible for warning in that case.
+ */
+function backtrackAssignment(
   qualifyingGroups: string[],
   slots: { placeholder: string; acceptedGroups: string[] }[]
 ): Map<string, string> {
@@ -351,6 +375,37 @@ function assignThirdPlaceToSlots(
 
   backtrack();
   return assignment;
+}
+
+/**
+ * Map each R32 third-place slot placeholder to a qualifying group letter.
+ *
+ * 1. Build a canonical lookup key by alphabetically sorting the qualifying
+ *    group letters and concatenating them (e.g. `["C", "A", "B"] →
+ *    `"ABC"`).
+ * 2. If `FIFA_2026_THIRD_PLACE_LOOKUP` has an entry for that key, use it
+ *    verbatim — only retaining placeholders that actually appear in the
+ *    supplied `slots`.
+ * 3. Otherwise fall back to the deterministic backtracking algorithm. After
+ *    Phase 3 the input `qualifyingGroups` order is canonical, so the
+ *    fallback is itself deterministic.
+ */
+export function assignThirdPlaceToSlots(
+  qualifyingGroups: string[],
+  slots: { placeholder: string; acceptedGroups: string[] }[]
+): Map<string, string> {
+  const lookupKey = [...qualifyingGroups].sort().join("");
+  const fifaEntry = FIFA_2026_THIRD_PLACE_LOOKUP.get(lookupKey);
+  if (fifaEntry) {
+    const out = new Map<string, string>();
+    for (const slot of slots) {
+      const assignedGroup = fifaEntry[slot.placeholder];
+      if (assignedGroup) out.set(slot.placeholder, assignedGroup);
+    }
+    return out;
+  }
+
+  return backtrackAssignment(qualifyingGroups, slots);
 }
 
 export function buildR32PlaceholderMapping(
