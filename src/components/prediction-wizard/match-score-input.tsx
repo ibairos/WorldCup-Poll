@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 
 interface MatchScoreInputProps {
@@ -12,6 +12,10 @@ interface MatchScoreInputProps {
   disabled?: boolean;
 }
 
+function toInputValue(score: number | undefined): string {
+  return score === undefined ? "" : String(score);
+}
+
 export function MatchScoreInput({
   homeLabel,
   awayLabel,
@@ -20,8 +24,47 @@ export function MatchScoreInput({
   onChange,
   disabled = false,
 }: MatchScoreInputProps) {
-  const isTouched = homeScore !== undefined && awayScore !== undefined;
   const awayRef = useRef<HTMLInputElement>(null);
+  const [homeStr, setHomeStr] = useState<string>(() => toInputValue(homeScore));
+  const [awayStr, setAwayStr] = useState<string>(() => toInputValue(awayScore));
+
+  useEffect(() => {
+    setHomeStr(toInputValue(homeScore));
+  }, [homeScore]);
+
+  useEffect(() => {
+    setAwayStr(toInputValue(awayScore));
+  }, [awayScore]);
+
+  function handleHomeChange(raw: string) {
+    if (raw === "") {
+      setHomeStr("");
+      return;
+    }
+    const parsed = parseInt(raw, 10);
+    if (Number.isNaN(parsed)) return;
+    const clamped = Math.max(0, Math.min(20, parsed));
+    setHomeStr(String(clamped));
+    if (awayStr !== "") {
+      onChange(clamped, parseInt(awayStr, 10));
+    } else if (homeScore === undefined && awayScore === undefined) {
+      setTimeout(() => awayRef.current?.focus(), 0);
+    }
+  }
+
+  function handleAwayChange(raw: string) {
+    if (raw === "") {
+      setAwayStr("");
+      return;
+    }
+    const parsed = parseInt(raw, 10);
+    if (Number.isNaN(parsed)) return;
+    const clamped = Math.max(0, Math.min(20, parsed));
+    setAwayStr(String(clamped));
+    if (homeStr !== "") {
+      onChange(parseInt(homeStr, 10), clamped);
+    }
+  }
 
   return (
     <div className="flex items-center gap-2">
@@ -32,19 +75,10 @@ export function MatchScoreInput({
         type="number"
         min={0}
         max={20}
-        value={isTouched ? homeScore : ""}
+        inputMode="numeric"
+        value={homeStr}
         placeholder="–"
-        onChange={(e) => {
-          const raw = e.target.value;
-          if (raw === "") return;
-          const newHome = Math.max(0, parseInt(raw) || 0);
-          if (!isTouched) {
-            onChange(newHome, 0);
-            setTimeout(() => awayRef.current?.focus(), 0);
-          } else {
-            onChange(newHome, awayScore ?? 0);
-          }
-        }}
+        onChange={(e) => handleHomeChange(e.target.value)}
         className="w-14 text-center"
         disabled={disabled}
       />
@@ -54,18 +88,10 @@ export function MatchScoreInput({
         type="number"
         min={0}
         max={20}
-        value={isTouched ? awayScore : ""}
+        inputMode="numeric"
+        value={awayStr}
         placeholder="–"
-        onChange={(e) => {
-          const raw = e.target.value;
-          if (raw === "") return;
-          const newAway = Math.max(0, parseInt(raw) || 0);
-          if (!isTouched) {
-            onChange(0, newAway);
-          } else {
-            onChange(homeScore ?? 0, newAway);
-          }
-        }}
+        onChange={(e) => handleAwayChange(e.target.value)}
         className="w-14 text-center"
         disabled={disabled}
       />
