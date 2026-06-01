@@ -41,8 +41,8 @@ interface EnterResultFormProps {
 export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
   const router = useRouter();
   const [selectedMatchId, setSelectedMatchId] = useState("");
-  const [homeScore, setHomeScore] = useState<number | "">("");
-  const [awayScore, setAwayScore] = useState<number | "">("");
+  const [homeScore, setHomeScore] = useState<number | "">(0);
+  const [awayScore, setAwayScore] = useState<number | "">(0);
   const [homePenalty, setHomePenalty] = useState<number | "">("");
   const [awayPenalty, setAwayPenalty] = useState<number | "">("");
   const [advancingTeamId, setAdvancingTeamId] = useState<string | undefined>(undefined);
@@ -82,9 +82,9 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
     setAdvancingTeamId(undefined);
     const match = matches.find((m) => m.id === matchId);
     if (match?.homeScore !== null && match?.homeScore !== undefined) setHomeScore(match.homeScore);
-    else setHomeScore("");
+    else setHomeScore(0);
     if (match?.awayScore !== null && match?.awayScore !== undefined) setAwayScore(match.awayScore);
-    else setAwayScore("");
+    else setAwayScore(0);
     setHomePenalty("");
     setAwayPenalty("");
   }
@@ -97,6 +97,14 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
     const parsed = parseInt(value, 10);
     if (Number.isNaN(parsed)) return;
     setter(Math.max(0, parsed));
+  }
+
+  function handleScoreFocus(setter: (v: number | "") => void) {
+    setter("");
+  }
+
+  function handleScoreBlur(value: number | "", setter: (v: number | "") => void, fallback: number | "") {
+    if (value === "") setter(fallback);
   }
 
   function handleSubmit() {
@@ -127,8 +135,8 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
       } else {
         toast.success(t("resultSaved"));
         setSelectedMatchId("");
-        setHomeScore("");
-        setAwayScore("");
+        setHomeScore(0);
+        setAwayScore(0);
         setHomePenalty("");
         setAwayPenalty("");
         setAdvancingTeamId(undefined);
@@ -219,7 +227,8 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
                 value={homeScore}
                 placeholder="0"
                 onChange={(e) => handleScoreChange(e.target.value, setHomeScore)}
-                onFocus={(e) => e.target.select()}
+                onFocus={() => handleScoreFocus(setHomeScore)}
+                onBlur={() => handleScoreBlur(homeScore, setHomeScore, 0)}
               />
             </div>
             <div className="space-y-1.5">
@@ -231,7 +240,8 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
                 value={awayScore}
                 placeholder="0"
                 onChange={(e) => handleScoreChange(e.target.value, setAwayScore)}
-                onFocus={(e) => e.target.select()}
+                onFocus={() => handleScoreFocus(setAwayScore)}
+                onBlur={() => handleScoreBlur(awayScore, setAwayScore, 0)}
               />
             </div>
           </div>
@@ -246,7 +256,8 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
                   value={homePenalty}
                   placeholder="—"
                   onChange={(e) => handleScoreChange(e.target.value, setHomePenalty)}
-                  onFocus={(e) => e.target.select()}
+                  onFocus={() => handleScoreFocus(setHomePenalty)}
+                  onBlur={() => handleScoreBlur(homePenalty, setHomePenalty, "")}
                 />
               </div>
               <div className="space-y-1.5">
@@ -258,7 +269,8 @@ export function EnterResultForm({ matches, teams }: EnterResultFormProps) {
                   value={awayPenalty}
                   placeholder="—"
                   onChange={(e) => handleScoreChange(e.target.value, setAwayPenalty)}
-                  onFocus={(e) => e.target.select()}
+                  onFocus={() => handleScoreFocus(setAwayPenalty)}
+                  onBlur={() => handleScoreBlur(awayPenalty, setAwayPenalty, "")}
                 />
               </div>
             </div>
