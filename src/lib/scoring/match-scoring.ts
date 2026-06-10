@@ -3,25 +3,57 @@ import type { MatchStage } from "@prisma/client";
 
 type ScoringRuleMap = Map<string, number>;
 
-function computeMatchPredictionPoints(
-  predictedHome: number,
-  predictedAway: number,
-  actualHome: number,
-  actualAway: number,
-  stage: MatchStage,
+export interface MatchPredictionScoringInput {
+  predictedHomeScore: number;
+  predictedAwayScore: number;
+  predictedHomeTeamId: string | null;
+  predictedAwayTeamId: string | null;
+  actualHomeScore: number;
+  actualAwayScore: number;
+  actualHomeTeamId: string | null;
+  actualAwayTeamId: string | null;
+  stage: MatchStage;
+}
+
+export function computeMatchPredictionPoints(
+  input: MatchPredictionScoringInput,
   rules: ScoringRuleMap
 ): number {
+  const {
+    predictedHomeScore,
+    predictedAwayScore,
+    predictedHomeTeamId,
+    predictedAwayTeamId,
+    actualHomeScore,
+    actualAwayScore,
+    actualHomeTeamId,
+    actualAwayTeamId,
+    stage,
+  } = input;
+
+  if (stage !== "GROUP") {
+    const teamsMatch =
+      predictedHomeTeamId !== null &&
+      predictedAwayTeamId !== null &&
+      predictedHomeTeamId === actualHomeTeamId &&
+      predictedAwayTeamId === actualAwayTeamId;
+
+    if (!teamsMatch) {
+      return 0;
+    }
+  }
+
   let points = 0;
 
-  const predictedSign = Math.sign(predictedHome - predictedAway);
-  const actualSign = Math.sign(actualHome - actualAway);
+  const predictedSign = Math.sign(predictedHomeScore - predictedAwayScore);
+  const actualSign = Math.sign(actualHomeScore - actualAwayScore);
   const correctOutcome = predictedSign === actualSign;
 
   if (correctOutcome) {
     points += rules.get(`${stage}_CORRECT_OUTCOME`) ?? 0;
   }
 
-  if (predictedHome === actualHome && predictedAway === actualAway) {
+  if (predictedHomeScore === actualHomeScore && predictedAwayScore === actualAwayScore) {
     points += rules.get(`${stage}_EXACT_SCORE`) ?? 0;
   }
 
@@ -34,7 +66,7 @@ export async function scoreAllMatchPredictions(
 ): Promise<number> {
   const completedMatches = await prisma.match.findMany({
     where: { competitionId, homeScore: { not: null } },
-    select: { id: true, homeScore: true, awayScore: true, stage: true },
+    select: { id: true, homeScore: true, awayScore: true, stage: true, homeTeamId: true, awayTeamId: true },
     orderBy: { matchNumber: "asc" },
   });
 
@@ -51,16 +83,23 @@ export async function scoreAllMatchPredictions(
     if (!match || match.homeScore === null || match.awayScore === null) continue;
 
     const points = computeMatchPredictionPoints(
-      pred.predictedHomeScore,
-      pred.predictedAwayScore,
-      match.homeScore,
-      match.awayScore,
-      match.stage,
+      {
+        predictedHomeScore: pred.predictedHomeScore,
+        predictedAwayScore: pred.predictedAwayScore,
+        predictedHomeTeamId: pred.predictedHomeTeamId,
+        predictedAwayTeamId: pred.predictedAwayTeamId,
+        actualHomeScore: match.homeScore,
+        actualAwayScore: match.awayScore,
+        actualHomeTeamId: match.homeTeamId,
+        actualAwayTeamId: match.awayTeamId,
+        stage: match.stage,
+      },
       rules
     );
 
     if (points !== pred.pointsEarned) {
       updates.push({ id: pred.id, pointsEarned: points });
+
     }
   }
 

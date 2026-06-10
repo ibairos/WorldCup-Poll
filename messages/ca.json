@@ -478,6 +478,8 @@
     "scoringTitle": "Sistema de Puntuació",
     "matchPredictionsTitle": "Prediccions de Partits",
     "matchPredictionsDesc": "S'atorguen punts per predir el resultat correcte (victòria/empat/derrota) i per encertar el marcador exacte. Els bonus s'acumulen: un marcador exacte suma tant el bonus de resultat com el d'exactitud. Els punts escalen en rondes posteriors per recompensar les prediccions més difícils.",
+    "knockoutTeamMatchNote": "En els partits eliminatoris, només guanyes punts de resultat i marcador exacte si també vas encertar els dos equips que disputen aquell partit. Predir fins a quina fase avança un equip es puntua per separat.",
+
     "stage": "Fase",
     "correctOutcome": "Resultat",
     "exactScore": "Exacte",

@@ -478,6 +478,8 @@
     "scoringTitle": "Sistema de Puntuación",
     "matchPredictionsTitle": "Predicciones de Partidos",
     "matchPredictionsDesc": "Se otorgan puntos por predecir el resultado correcto (victoria/empate/derrota) y por acertar el marcador exacto. Los bonus se acumulan: un marcador exacto suma tanto el bonus de resultado como el de exactitud. Los puntos escalan en rondas posteriores para recompensar las predicciones más difíciles.",
+    "knockoutTeamMatchNote": "En los partidos eliminatorios, solo ganas puntos de resultado y marcador exacto si también acertaste los dos equipos que disputan ese partido. Predecir hasta qué fase avanza un equipo se puntúa por separado.",
+
     "stage": "Fase",
     "correctOutcome": "Resultado",
     "exactScore": "Exacto",

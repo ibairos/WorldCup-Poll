@@ -478,6 +478,8 @@
     "scoringTitle": "Scoring System",
     "matchPredictionsTitle": "Match Predictions",
     "matchPredictionsDesc": "Points are awarded for predicting the correct outcome (win/draw/loss) and for nailing the exact score. These bonuses stack: an exact score earns both the outcome bonus and the exact bonus. Points escalate in later rounds to reward the harder predictions.",
+    "knockoutTeamMatchNote": "In knockout matches, you only earn outcome and exact-score points if you also predicted the correct two teams playing that match. Predicting how far a team advances is scored separately.",
+
     "stage": "Stage",
     "correctOutcome": "Outcome",
     "exactScore": "Exact Score",

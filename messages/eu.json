@@ -478,6 +478,8 @@
     "scoringTitle": "Puntuazio Sistema",
     "matchPredictionsTitle": "Partiden Aurreikuspenak",
     "matchPredictionsDesc": "Puntuak ematen dira emaitza zuzena (irabazi/berdinketa/galera) aurreikusteagatik eta emaitza zehatza asmatzeagatik. Bonusak pilatzen dira: emaitza zehatz batek emaitza bonusa eta zehaztasun bonusa jasotzen ditu. Puntuak handitzen dira ondorengo txandetan aurreikuspen zailagoak saritzeko.",
+    "knockoutTeamMatchNote": "Kanporaketako partidetan, emaitza eta emaitza zehatzeko puntuak bakarrik irabaziko dituzu partida hori jokatzen duten bi taldeak ere zuzen asmatu badituzu. Talde bat zein fasetaraino iristen den aurreikustea bereiz puntuatzen da.",
+
     "stage": "Fasea",
     "correctOutcome": "Emaitza",
     "exactScore": "Zehatza",

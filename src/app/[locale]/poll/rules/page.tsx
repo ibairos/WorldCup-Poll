@@ -56,6 +56,10 @@ export default function RulesPage() {
           <div>
             <h3 className="mb-2 text-sm font-semibold">{t("matchPredictionsTitle")}</h3>
             <p className="mb-3 text-xs text-muted-foreground">{t("matchPredictionsDesc")}</p>
+            <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
+              ⚠️ {t("knockoutTeamMatchNote")}
+            </div>
+
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
