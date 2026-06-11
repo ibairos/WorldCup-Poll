@@ -22,7 +22,7 @@ export default async function PollDashboardPage() {
 
   const [myLeagues, todayMatches, leaderboard] = await Promise.all([
     getMyLeaguesAction(competition?.id),
-    getTodayMatchesAction(),
+    getTodayMatchesAction(competition?.id),
     competition ? getLeaderboardAction(competition.id) : Promise.resolve({ data: [] }),
   ]);
 
@@ -74,18 +74,27 @@ export default async function PollDashboardPage() {
             ) : (
               <div className="space-y-2">
                 {todayMatches.slice(0, 4).map((match) => (
-                  <div key={match.id} className="flex items-center justify-between text-sm">
-                    <span className="font-medium">
-                      {match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : (match.placeholderHome ? translatePlaceholder(match.placeholderHome, tPh) : tc("tbd"))}
+                  <div key={match.id} className="flex flex-col gap-0.5">
+                    <span className="text-center text-xs text-muted-foreground">
+                      {new Date(match.datetime).toLocaleTimeString("en-GB", {
+                        timeZone: "Europe/Madrid",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
-                    <span className="text-muted-foreground">
-                      {match.homeScore !== null && match.awayScore !== null
-                        ? `${match.homeScore} - ${match.awayScore}`
-                        : tc("vs")}
-                    </span>
-                    <span className="font-medium">
-                      {match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : (match.placeholderAway ? translatePlaceholder(match.placeholderAway, tPh) : tc("tbd"))}
-                    </span>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium">
+                        {match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : (match.placeholderHome ? translatePlaceholder(match.placeholderHome, tPh) : tc("tbd"))}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {match.homeScore !== null && match.awayScore !== null
+                          ? `${match.homeScore} - ${match.awayScore}`
+                          : tc("vs")}
+                      </span>
+                      <span className="font-medium">
+                        {match.awayTeam ? teamDisplayName(tTeams(match.awayTeam.code), match.awayTeam.code) : (match.placeholderAway ? translatePlaceholder(match.placeholderAway, tPh) : tc("tbd"))}
+                      </span>
+                    </div>
                   </div>
                 ))}
                 {todayMatches.length > 4 && (

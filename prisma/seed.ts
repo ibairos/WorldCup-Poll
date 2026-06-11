@@ -213,10 +213,10 @@ async function main() {
 
   // 1. Upsert Competition
   const competition = await prisma.competition.upsert({
-    where: { name: "2026 World Cup" },
+    where: { name: "2026 FIFA World Cup" },
     update: {},
     create: {
-      name: "2026 World Cup",
+      name: "2026 FIFA World Cup",
       description:
         "The 23rd World Cup, hosted by Canada, Mexico, and the United States. " +
         "48 teams in 12 groups, 104 matches from June 11 to July 19, 2026.",

@@ -13,10 +13,11 @@
  *   npm run migrate:bracket
  *
  * The DEFAULT_COMPETITION_NAME is set to "2026 FIFA World Cup" — this is the
- * name used in the production database. Note that prisma/seed.ts currently
- * creates a competition named "2026 World Cup", so a fresh seed produces a
- * mismatch; if you reseed locally you must pass `COMPETITION_NAME="2026 World Cup"`.
+ * name used in the production database and by prisma/seed.ts, so a fresh seed
+ * and this migration always agree. Override via `COMPETITION_NAME=...` only if
+ * you intentionally use a different competition name.
  */
+
 
 
 import { PrismaClient } from "@prisma/client";
