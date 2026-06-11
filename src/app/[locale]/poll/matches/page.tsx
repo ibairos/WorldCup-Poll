@@ -8,7 +8,9 @@ import { GROUPS } from "@/lib/constants";
 import { computeGroupStandingsFromScores } from "@/lib/prediction-utils";
 import type { MatchScore } from "@/lib/prediction-utils";
 import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
+import { formatMadridDate, formatMadridTime } from "@/lib/utils";
 import { MatchesKnockoutBracket } from "./matches-knockout-bracket";
+
 
 export const dynamic = "force-dynamic";
 
@@ -37,23 +39,8 @@ export default async function MatchesPage() {
     return tc("tbd");
   }
 
-  function formatMatchDate(datetime: Date): string {
-    return new Date(datetime).toLocaleDateString("en-GB", {
-      timeZone: "Europe/Madrid",
-      day: "numeric",
-      month: "short",
-    });
-  }
-
-  function formatMatchTime(datetime: Date): string {
-    return new Date(datetime).toLocaleTimeString("en-GB", {
-      timeZone: "Europe/Madrid",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  }
-
   const knockoutData = knockoutMatches.map((m) => ({
+
     id: m.id,
     matchNumber: m.matchNumber,
     stage: m.stage,
@@ -117,10 +104,11 @@ export default async function MatchesPage() {
                           </span>
                         </div>
                         <p className="mt-0.5 text-center text-xs text-muted-foreground">
-                          {formatMatchDate(match.datetime)} · {formatMatchTime(match.datetime)}
+                          {formatMadridDate(match.datetime)} · {formatMadridTime(match.datetime)}
                         </p>
                       </div>
                     ))}
+
                   </CardContent>
                 </Card>
               );

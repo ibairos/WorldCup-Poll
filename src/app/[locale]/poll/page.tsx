@@ -9,6 +9,8 @@ import { getCompetitionAction, getMyLeaguesAction, getTodayMatchesAction } from 
 import { getLeaderboardAction } from "@/app/[locale]/poll/leaderboard/actions";
 import { isCompetitionLocked } from "@/lib/action-utils";
 import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
+import { formatMadridTime } from "@/lib/utils";
+
 
 export const dynamic = "force-dynamic";
 
@@ -76,12 +78,9 @@ export default async function PollDashboardPage() {
                 {todayMatches.slice(0, 4).map((match) => (
                   <div key={match.id} className="flex flex-col gap-0.5">
                     <span className="text-center text-xs text-muted-foreground">
-                      {new Date(match.datetime).toLocaleTimeString("en-GB", {
-                        timeZone: "Europe/Madrid",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatMadridTime(match.datetime)}
                     </span>
+
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium">
                         {match.homeTeam ? teamDisplayName(tTeams(match.homeTeam.code), match.homeTeam.code) : (match.placeholderHome ? translatePlaceholder(match.placeholderHome, tPh) : tc("tbd"))}

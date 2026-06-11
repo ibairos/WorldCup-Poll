@@ -167,14 +167,15 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                     <p className="mb-1 text-xs font-semibold text-muted-foreground">{tMatches("group", { letter: group })}</p>
                     <div className="space-y-1">
                       {gMatches.map((mp) => (
-                        <div key={mp.id} className="flex items-center justify-between text-xs">
-                          <span className="min-w-[4rem] text-right font-medium">{mp.match.homeTeam ? teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code) : tc("tbd")}</span>
-                          <Badge variant="secondary" className="text-xs">{mp.predictedHomeScore} – {mp.predictedAwayScore}</Badge>
-                          <span className="min-w-[4rem] font-medium">{mp.match.awayTeam ? teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code) : tc("tbd")}</span>
-                          {mp.pointsEarned > 0 && <Badge className="ml-1 text-xs">{mp.pointsEarned}pts</Badge>}
+                        <div key={mp.id} className="grid grid-cols-[1fr_auto_1fr_2.5rem] items-center gap-1.5 text-xs">
+                          <span className="truncate text-right font-medium">{mp.match.homeTeam ? teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code) : tc("tbd")}</span>
+                          <Badge variant="secondary" className="justify-self-center text-xs">{mp.predictedHomeScore} – {mp.predictedAwayScore}</Badge>
+                          <span className="truncate font-medium">{mp.match.awayTeam ? teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code) : tc("tbd")}</span>
+                          {mp.pointsEarned > 0 ? <Badge className="justify-self-end text-xs">{mp.pointsEarned}pts</Badge> : <span />}
                         </div>
                       ))}
                     </div>
+
                   </div>
                 );
               })}

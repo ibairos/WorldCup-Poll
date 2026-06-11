@@ -7,6 +7,8 @@ import { Copy, Link2, Loader2, Trash2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatMadridDate } from "@/lib/utils";
+
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
@@ -203,9 +205,10 @@ export function InviteLinkManager({ leagueId, leagueName }: InviteLinkManagerPro
                           ? t("usesCount", { used: link.useCount, max: link.maxUses })
                           : t("usesUnlimited", { used: link.useCount })}
                         {link.expiresAt &&
-                          ` · ${t("expiresOn", { date: new Date(link.expiresAt).toLocaleDateString() })}`}
+                          ` · ${t("expiresOn", { date: formatMadridDate(link.expiresAt, { day: "numeric", month: "short", year: "numeric" }) })}`}
                       </span>
                     </div>
+
                     <div className="flex gap-1">
                       <Button
                         variant="ghost"

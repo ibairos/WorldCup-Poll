@@ -35,18 +35,6 @@ export default async function LeaguesPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{ta("createLeague")}</CardTitle>
-          <CardDescription>{ta("createLeagueDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CreateLeagueForm />
-        </CardContent>
-      </Card>
-
-      <Separator />
-
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t("myLeagues")}</h2>
         {myLeagues.length === 0 ? (
@@ -90,8 +78,21 @@ export default async function LeaguesPage() {
 
       <Separator />
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{ta("createLeague")}</CardTitle>
+          <CardDescription>{ta("createLeagueDescription")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CreateLeagueForm />
+        </CardContent>
+      </Card>
+
+      <Separator />
+
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t("joinLeague")}</h2>
+
         {availableLeagues.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center">
