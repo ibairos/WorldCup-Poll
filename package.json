@@ -19,7 +19,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
-    "migrate:bracket": "tsx scripts/fix-bracket-placeholders.ts"
+    "migrate:bracket": "tsx scripts/fix-bracket-placeholders.ts",
+    "fix:scoring-rules": "tsx scripts/fix-scoring-rules.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
