@@ -16,13 +16,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface LeaveLeagueButtonProps {
   leagueId: string;
   leagueName?: string;
+  isLocked?: boolean;
+  isLeagueAdmin?: boolean;
 }
 
-export function LeaveLeagueButton({ leagueId, leagueName }: LeaveLeagueButtonProps) {
+export function LeaveLeagueButton({
+  leagueId,
+  leagueName,
+  isLocked = false,
+  isLeagueAdmin = false,
+}: LeaveLeagueButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const hasRedirected = useRef(false);
@@ -38,6 +51,31 @@ export function LeaveLeagueButton({ leagueId, leagueName }: LeaveLeagueButtonPro
       router.push("/poll/leagues");
     }
   }, [state, pending, leagueName, router, t]);
+
+  const blocked = isLocked && !isLeagueAdmin;
+
+  if (blocked) {
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="destructive"
+                size="sm"
+                aria-disabled
+                className="cursor-not-allowed opacity-50"
+                onClick={(e) => e.preventDefault()}
+              />
+            }
+          >
+            {t("leaveLeague")}
+          </TooltipTrigger>
+          <TooltipContent>{t("leaveLockedTooltip")}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

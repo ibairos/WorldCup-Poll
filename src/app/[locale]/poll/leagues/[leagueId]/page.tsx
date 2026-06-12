@@ -93,7 +93,12 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
               {t("makePredictions")}
             </Link>
           )}
-          <LeaveLeagueButton leagueId={leagueId} leagueName={league.name} />
+          <LeaveLeagueButton
+            leagueId={leagueId}
+            leagueName={league.name}
+            isLocked={isLocked}
+            isLeagueAdmin={isLeagueAdmin}
+          />
         </div>
       </div>
 

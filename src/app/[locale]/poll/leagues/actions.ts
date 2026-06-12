@@ -3,7 +3,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
-import { handleActionError, isUniqueConstraintError } from "@/lib/action-utils";
+import { handleActionError, isUniqueConstraintError, isCompetitionLocked } from "@/lib/action-utils";
 import { createLeagueSchema, joinLeagueSchema, leaveLeagueSchema } from "@/lib/validation/league";
 import { revalidatePath } from "next/cache";
 
@@ -205,6 +205,16 @@ export async function leaveLeagueAction(
 
     if (!membership) {
       return { error: "NOT_A_MEMBER", success: false };
+    }
+
+    if (membership.role !== "ADMIN") {
+      const competition = await prisma.competition.findFirst({
+        select: { predictionsLockedAt: true },
+      });
+
+      if (isCompetitionLocked(competition)) {
+        return { error: "LEAGUE_LOCKED", success: false };
+      }
     }
 
     if (membership.role === "ADMIN") {
