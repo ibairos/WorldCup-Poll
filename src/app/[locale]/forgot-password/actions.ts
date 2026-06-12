@@ -41,16 +41,22 @@ export async function forgotPasswordAction(
     const resetUrl = `${getSiteUrl()}${prefix}/reset-password/${rawToken}`;
 
     const t = await getTranslations("auth");
+    const intro = t("resetEmailIntro");
+    const linkText = t("resetEmailLinkText");
+    const expiryNote = t("resetEmailExpiryNote");
+    const text = `${intro}\n\n${resetUrl}\n\n${expiryNote}`;
+    const html = `<p>${intro}</p><p><a href="${resetUrl}">${linkText}</a></p><p>${expiryNote}</p>`;
     try {
       await sendMail({
         to: email,
         subject: t("resetEmailSubject"),
-        text: t("resetEmailBody", { url: resetUrl }),
-        html: t("resetEmailHtml", { url: resetUrl }),
+        text,
+        html,
       });
     } catch (e) {
       console.error("[forgotPasswordAction] Failed to send reset email:", e);
     }
+
   }
 
   return { success: true, error: null };

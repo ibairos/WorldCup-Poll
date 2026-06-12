@@ -80,8 +80,10 @@
     "resetLinkInvalidHint": "Els enllaços caduquen després d'1 hora. Sol·licita'n un de nou.",
     "requestNewLink": "Sol·licitar un nou enllaç",
     "resetEmailSubject": "Restableix la teva contrasenya de WC 2026 Poll",
-    "resetEmailBody": "Hem rebut una sol·licitud per restablir la teva contrasenya. Obre l'enllaç de sota per triar una nova contrasenya. Aquest enllaç caduca en 1 hora. Si no ho has sol·licitat, pots ignorar aquest correu.\n\n{url}",
-    "resetEmailHtml": "<p>Hem rebut una sol·licitud per restablir la teva contrasenya.</p><p><a href=\"{url}\">Fes clic aquí per triar una nova contrasenya</a></p><p>Aquest enllaç caduca en 1 hora. Si no ho has sol·licitat, pots ignorar aquest correu.</p>"
+    "resetEmailIntro": "Hem rebut una sol·licitud per restablir la teva contrasenya. Utilitza l'enllaç de sota per triar una nova contrasenya.",
+    "resetEmailLinkText": "Triar una nova contrasenya",
+    "resetEmailExpiryNote": "Aquest enllaç caduca en 1 hora. Si no ho has sol·licitat, pots ignorar aquest correu."
+
   },
 
   "dashboard": {

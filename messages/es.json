@@ -80,8 +80,10 @@
     "resetLinkInvalidHint": "Los enlaces caducan después de 1 hora. Solicita uno nuevo.",
     "requestNewLink": "Solicitar un nuevo enlace",
     "resetEmailSubject": "Restablece tu contraseña de WC 2026 Poll",
-    "resetEmailBody": "Hemos recibido una solicitud para restablecer tu contraseña. Abre el enlace de abajo para elegir una nueva contraseña. Este enlace caduca en 1 hora. Si no lo solicitaste, puedes ignorar este correo.\n\n{url}",
-    "resetEmailHtml": "<p>Hemos recibido una solicitud para restablecer tu contraseña.</p><p><a href=\"{url}\">Haz clic aquí para elegir una nueva contraseña</a></p><p>Este enlace caduca en 1 hora. Si no lo solicitaste, puedes ignorar este correo.</p>"
+    "resetEmailIntro": "Hemos recibido una solicitud para restablecer tu contraseña. Usa el enlace de abajo para elegir una nueva contraseña.",
+    "resetEmailLinkText": "Elegir una nueva contraseña",
+    "resetEmailExpiryNote": "Este enlace caduca en 1 hora. Si no lo solicitaste, puedes ignorar este correo."
+
   },
 
   "dashboard": {

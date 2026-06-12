@@ -80,8 +80,10 @@
     "resetLinkInvalidHint": "Estekak ordubete igarota iraungitzen dira. Eskatu berri bat.",
     "requestNewLink": "Eskatu esteka berri bat",
     "resetEmailSubject": "Berrezarri zure WC 2026 Poll pasahitza",
-    "resetEmailBody": "Zure pasahitza berrezartzeko eskaera bat jaso dugu. Ireki beheko esteka pasahitz berri bat aukeratzeko. Esteka hau ordubete barru iraungitzen da. Zuk eskatu ez baduzu, mezu hau alde batera utz dezakezu.\n\n{url}",
-    "resetEmailHtml": "<p>Zure pasahitza berrezartzeko eskaera bat jaso dugu.</p><p><a href=\"{url}\">Egin klik hemen pasahitz berri bat aukeratzeko</a></p><p>Esteka hau ordubete barru iraungitzen da. Zuk eskatu ez baduzu, mezu hau alde batera utz dezakezu.</p>"
+    "resetEmailIntro": "Zure pasahitza berrezartzeko eskaera bat jaso dugu. Erabili beheko esteka pasahitz berri bat aukeratzeko.",
+    "resetEmailLinkText": "Aukeratu pasahitz berri bat",
+    "resetEmailExpiryNote": "Esteka hau ordubete barru iraungitzen da. Zuk eskatu ez baduzu, mezu hau alde batera utz dezakezu."
+
   },
 
   "dashboard": {

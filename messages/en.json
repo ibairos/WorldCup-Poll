@@ -80,8 +80,10 @@
     "resetLinkInvalidHint": "Reset links expire after 1 hour. Please request a new one.",
     "requestNewLink": "Request a new link",
     "resetEmailSubject": "Reset your WC 2026 Poll password",
-    "resetEmailBody": "We received a request to reset your password. Open the link below to choose a new password. This link expires in 1 hour. If you didn't request this, you can safely ignore this email.\n\n{url}",
-    "resetEmailHtml": "<p>We received a request to reset your password.</p><p><a href=\"{url}\">Click here to choose a new password</a></p><p>This link expires in 1 hour. If you didn't request this, you can safely ignore this email.</p>"
+    "resetEmailIntro": "We received a request to reset your password. Use the link below to choose a new password.",
+    "resetEmailLinkText": "Choose a new password",
+    "resetEmailExpiryNote": "This link expires in 1 hour. If you didn't request this, you can safely ignore this email."
+
   },
 
   "dashboard": {
