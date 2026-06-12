@@ -63,8 +63,27 @@
     "googleNotVerified": "El email de la cuenta de Google no está verificado.",
     "oauthNotLinked": "Usa el mismo método de inicio de sesión que usaste originalmente.",
     "authFailed": "Error de autenticación. Inténtalo de nuevo.",
-    "invalidCredentials": "Credenciales no válidas."
+    "invalidCredentials": "Credenciales no válidas.",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "forgotPasswordTitle": "Restablece tu contraseña",
+    "forgotPasswordDescription": "Introduce tu correo y te enviaremos un enlace para restablecer tu contraseña.",
+    "sendResetLink": "Enviar enlace",
+    "backToLogin": "Volver a iniciar sesión",
+    "resetRequestSent": "Revisa tu correo",
+    "resetRequestSentDescription": "Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contraseña. El enlace caduca en 1 hora.",
+    "resetPasswordTitle": "Elige una nueva contraseña",
+    "resetPasswordDescription": "Introduce una nueva contraseña para tu cuenta.",
+    "newPassword": "Nueva contraseña",
+    "resetPasswordButton": "Restablecer contraseña",
+    "resetSuccess": "Contraseña actualizada. Ya puedes iniciar sesión.",
+    "resetLinkInvalidDescription": "Este enlace para restablecer la contraseña no es válido o ha caducado.",
+    "resetLinkInvalidHint": "Los enlaces caducan después de 1 hora. Solicita uno nuevo.",
+    "requestNewLink": "Solicitar un nuevo enlace",
+    "resetEmailSubject": "Restablece tu contraseña de WC 2026 Poll",
+    "resetEmailBody": "Hemos recibido una solicitud para restablecer tu contraseña. Abre el enlace de abajo para elegir una nueva contraseña. Este enlace caduca en 1 hora. Si no lo solicitaste, puedes ignorar este correo.\n\n{url}",
+    "resetEmailHtml": "<p>Hemos recibido una solicitud para restablecer tu contraseña.</p><p><a href=\"{url}\">Haz clic aquí para elegir una nueva contraseña</a></p><p>Este enlace caduca en 1 hora. Si no lo solicitaste, puedes ignorar este correo.</p>"
   },
+
   "dashboard": {
     "title": "Inicio",
     "welcome": "Bienvenido a la porra de predicciones del Mundial 2026.",
@@ -416,7 +435,9 @@
     "EMAIL_LINKED_TO_GOOGLE": "Este email está vinculado a Google. Usa el inicio de sesión con Google.",
     "SIGNUP_OK_SIGNIN_FAILED": "Cuenta creada pero el inicio de sesión falló. Intenta iniciar sesión.",
     "INVALID_INPUT": "Datos no válidos.",
+    "INVALID_OR_EXPIRED_TOKEN": "Este enlace para restablecer la contraseña no es válido o ha caducado.",
     "NAME_TOO_SHORT": "El nombre debe tener al menos 3 caracteres.",
+
     "NAME_TOO_LONG": "El nombre debe tener como máximo 50 caracteres.",
     "PASSWORD_TOO_SHORT": "La contraseña debe tener al menos 8 caracteres.",
     "PASSWORD_TOO_LONG": "La contraseña debe tener como máximo 72 caracteres.",

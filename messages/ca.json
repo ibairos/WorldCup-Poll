@@ -63,8 +63,27 @@
     "googleNotVerified": "L'email del compte de Google no està verificat.",
     "oauthNotLinked": "Utilitza el mateix mètode d'inici de sessió que vas fer servir originalment.",
     "authFailed": "Error d'autenticació. Torna-ho a provar.",
-    "invalidCredentials": "Credencials no vàlides."
+    "invalidCredentials": "Credencials no vàlides.",
+    "forgotPassword": "Has oblidat la contrasenya?",
+    "forgotPasswordTitle": "Restableix la teva contrasenya",
+    "forgotPasswordDescription": "Introdueix el teu correu i t'enviarem un enllaç per restablir la teva contrasenya.",
+    "sendResetLink": "Enviar enllaç",
+    "backToLogin": "Tornar a iniciar sessió",
+    "resetRequestSent": "Revisa el teu correu",
+    "resetRequestSentDescription": "Si existeix un compte amb aquest correu, t'hem enviat un enllaç per restablir la teva contrasenya. L'enllaç caduca en 1 hora.",
+    "resetPasswordTitle": "Tria una nova contrasenya",
+    "resetPasswordDescription": "Introdueix una nova contrasenya per al teu compte.",
+    "newPassword": "Nova contrasenya",
+    "resetPasswordButton": "Restablir contrasenya",
+    "resetSuccess": "Contrasenya actualitzada. Ja pots iniciar sessió.",
+    "resetLinkInvalidDescription": "Aquest enllaç per restablir la contrasenya no és vàlid o ha caducat.",
+    "resetLinkInvalidHint": "Els enllaços caduquen després d'1 hora. Sol·licita'n un de nou.",
+    "requestNewLink": "Sol·licitar un nou enllaç",
+    "resetEmailSubject": "Restableix la teva contrasenya de WC 2026 Poll",
+    "resetEmailBody": "Hem rebut una sol·licitud per restablir la teva contrasenya. Obre l'enllaç de sota per triar una nova contrasenya. Aquest enllaç caduca en 1 hora. Si no ho has sol·licitat, pots ignorar aquest correu.\n\n{url}",
+    "resetEmailHtml": "<p>Hem rebut una sol·licitud per restablir la teva contrasenya.</p><p><a href=\"{url}\">Fes clic aquí per triar una nova contrasenya</a></p><p>Aquest enllaç caduca en 1 hora. Si no ho has sol·licitat, pots ignorar aquest correu.</p>"
   },
+
   "dashboard": {
     "title": "Inici",
     "welcome": "Benvingut a la porra de prediccions del Mundial 2026.",
@@ -416,7 +435,9 @@
     "EMAIL_LINKED_TO_GOOGLE": "Aquest email està vinculat a Google. Utilitza l'inici de sessió amb Google.",
     "SIGNUP_OK_SIGNIN_FAILED": "Compte creat però l'inici de sessió ha fallat. Prova d'iniciar sessió.",
     "INVALID_INPUT": "Dades no vàlides.",
+    "INVALID_OR_EXPIRED_TOKEN": "Aquest enllaç per restablir la contrasenya no és vàlid o ha caducat.",
     "NAME_TOO_SHORT": "El nom ha de tenir almenys 3 caràcters.",
+
     "NAME_TOO_LONG": "El nom ha de tenir com a màxim 50 caràcters.",
     "PASSWORD_TOO_SHORT": "La contrasenya ha de tenir almenys 8 caràcters.",
     "PASSWORD_TOO_LONG": "La contrasenya ha de tenir com a màxim 72 caràcters.",

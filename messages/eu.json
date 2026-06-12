@@ -63,8 +63,27 @@
     "googleNotVerified": "Google kontuaren emaila ez dago egiaztatuta.",
     "oauthNotLinked": "Erabili jatorriz erabili zenuen saioa hasteko metodo bera.",
     "authFailed": "Autentifikazio errorea. Saiatu berriro.",
-    "invalidCredentials": "Kredentzial baliogabeak."
+    "invalidCredentials": "Kredentzial baliogabeak.",
+    "forgotPassword": "Pasahitza ahaztu duzu?",
+    "forgotPasswordTitle": "Berrezarri zure pasahitza",
+    "forgotPasswordDescription": "Sartu zure helbide elektronikoa eta pasahitza berrezartzeko esteka bat bidaliko dizugu.",
+    "sendResetLink": "Bidali esteka",
+    "backToLogin": "Itzuli saioa hastera",
+    "resetRequestSent": "Begiratu zure posta",
+    "resetRequestSentDescription": "Helbide horrekin konturen bat existitzen bada, pasahitza berrezartzeko esteka bat bidali dugu. Esteka ordubete barru iraungitzen da.",
+    "resetPasswordTitle": "Aukeratu pasahitz berri bat",
+    "resetPasswordDescription": "Sartu pasahitz berri bat zure konturako.",
+    "newPassword": "Pasahitz berria",
+    "resetPasswordButton": "Berrezarri pasahitza",
+    "resetSuccess": "Pasahitza eguneratuta. Orain saioa has dezakezu.",
+    "resetLinkInvalidDescription": "Pasahitza berrezartzeko esteka hau baliogabea da edo iraungi egin da.",
+    "resetLinkInvalidHint": "Estekak ordubete igarota iraungitzen dira. Eskatu berri bat.",
+    "requestNewLink": "Eskatu esteka berri bat",
+    "resetEmailSubject": "Berrezarri zure WC 2026 Poll pasahitza",
+    "resetEmailBody": "Zure pasahitza berrezartzeko eskaera bat jaso dugu. Ireki beheko esteka pasahitz berri bat aukeratzeko. Esteka hau ordubete barru iraungitzen da. Zuk eskatu ez baduzu, mezu hau alde batera utz dezakezu.\n\n{url}",
+    "resetEmailHtml": "<p>Zure pasahitza berrezartzeko eskaera bat jaso dugu.</p><p><a href=\"{url}\">Egin klik hemen pasahitz berri bat aukeratzeko</a></p><p>Esteka hau ordubete barru iraungitzen da. Zuk eskatu ez baduzu, mezu hau alde batera utz dezakezu.</p>"
   },
+
   "dashboard": {
     "title": "Hasiera",
     "welcome": "Ongi etorri 2026ko Mundialeko aurreikuspen porrara.",
@@ -416,7 +435,9 @@
     "EMAIL_LINKED_TO_GOOGLE": "Email hau Google-rekin lotuta dago. Erabili Google-rekin saioa hastea.",
     "SIGNUP_OK_SIGNIN_FAILED": "Kontua sortuta baina saioa hasteak huts egin du. Saiatu saioa hasten.",
     "INVALID_INPUT": "Datu baliogabeak.",
+    "INVALID_OR_EXPIRED_TOKEN": "Pasahitza berrezartzeko esteka hau baliogabea da edo iraungi egin da.",
     "NAME_TOO_SHORT": "Izenak gutxienez 3 karaktere izan behar ditu.",
+
     "NAME_TOO_LONG": "Izenak gehienez 50 karaktere izan ditzake.",
     "PASSWORD_TOO_SHORT": "Pasahitzak gutxienez 8 karaktere izan behar ditu.",
     "PASSWORD_TOO_LONG": "Pasahitzak gehienez 72 karaktere izan ditzake.",

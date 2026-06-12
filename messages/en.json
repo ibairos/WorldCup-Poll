@@ -63,8 +63,27 @@
     "googleNotVerified": "Google account email is not verified.",
     "oauthNotLinked": "Use the same sign-in method you used originally.",
     "authFailed": "Authentication failed. Please try again.",
-    "invalidCredentials": "Invalid credentials."
+    "invalidCredentials": "Invalid credentials.",
+    "forgotPassword": "Forgot password?",
+    "forgotPasswordTitle": "Reset your password",
+    "forgotPasswordDescription": "Enter your email and we'll send you a link to reset your password.",
+    "sendResetLink": "Send reset link",
+    "backToLogin": "Back to sign in",
+    "resetRequestSent": "Check your email",
+    "resetRequestSentDescription": "If an account exists for that email, we've sent a link to reset your password. The link expires in 1 hour.",
+    "resetPasswordTitle": "Choose a new password",
+    "resetPasswordDescription": "Enter a new password for your account.",
+    "newPassword": "New Password",
+    "resetPasswordButton": "Reset Password",
+    "resetSuccess": "Password updated. You can now sign in.",
+    "resetLinkInvalidDescription": "This password reset link is invalid or has expired.",
+    "resetLinkInvalidHint": "Reset links expire after 1 hour. Please request a new one.",
+    "requestNewLink": "Request a new link",
+    "resetEmailSubject": "Reset your WC 2026 Poll password",
+    "resetEmailBody": "We received a request to reset your password. Open the link below to choose a new password. This link expires in 1 hour. If you didn't request this, you can safely ignore this email.\n\n{url}",
+    "resetEmailHtml": "<p>We received a request to reset your password.</p><p><a href=\"{url}\">Click here to choose a new password</a></p><p>This link expires in 1 hour. If you didn't request this, you can safely ignore this email.</p>"
   },
+
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome to the 2026 World Cup prediction poll.",
@@ -416,7 +435,9 @@
     "EMAIL_LINKED_TO_GOOGLE": "This email is linked to Google. Use Google sign in.",
     "SIGNUP_OK_SIGNIN_FAILED": "Account created but sign-in failed. Please try logging in.",
     "INVALID_INPUT": "Invalid input.",
+    "INVALID_OR_EXPIRED_TOKEN": "This password reset link is invalid or has expired.",
     "NAME_TOO_SHORT": "Name must be at least 3 characters.",
+
     "NAME_TOO_LONG": "Name must be at most 50 characters.",
     "PASSWORD_TOO_SHORT": "Password must be at least 8 characters.",
     "PASSWORD_TOO_LONG": "Password must be at most 72 characters.",

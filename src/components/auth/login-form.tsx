@@ -5,8 +5,10 @@ import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { useTranslations, useLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import { loginSchema } from "@/lib/validation/auth";
 import { Label } from "@/components/ui/label";
+
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
@@ -95,10 +97,17 @@ export default function LoginForm({ action, oauthError, callbackUrl }: LoginForm
           className="h-11"
           required
         />
+        <Link
+          href="/forgot-password"
+          className="self-end text-sm font-medium text-primary hover:underline"
+        >
+          {t("forgotPassword")}
+        </Link>
       </div>
       <Button type="submit" size="lg" className="h-11 w-full">
         {t("signIn")}
       </Button>
+
       <Button
         type="button"
         variant="outline"
