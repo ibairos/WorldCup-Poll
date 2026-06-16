@@ -28,11 +28,11 @@
  * GroupPositionPrediction, ROUND_OF_32 advancement, GOLDEN_BOOT/GOLDEN_BALL.
  *
  * Idempotency: a marker is used to make re-runs safe. The R32 relocation is a
- * permutation that is NOT an involution, so it must run exactly once. We detect
- * "already remediated" by checking whether any R32 MatchPrediction still sits on
- * a matchId whose placeholder no longer matches what the user predicted is not
- * reliable; instead we use a dedicated `BracketRemediationLog` row keyed by
- * competition. If that row exists, the script is a no-op.
+ * permutation that is NOT an involution, so it must run exactly once. We record
+ * "already remediated" by stamping `Competition.bracketRemediatedAt`. If that
+ * timestamp is already set, the script is a no-op (unless FORCE=1, which aborts
+ * rather than risk a double-permutation).
+
  *
  * Usage:
  *   DRY_RUN=1 npx tsx scripts/remediate-bracket-predictions.ts   # preview
@@ -56,7 +56,7 @@ import {
 const prisma = new PrismaClient();
 
 const DEFAULT_COMPETITION_NAME = "2026 FIFA World Cup";
-const REMEDIATION_MARKER = "BRACKET_WIRING_2026_06";
+
 
 async function main(): Promise<void> {
   const competitionName = process.env.COMPETITION_NAME ?? DEFAULT_COMPETITION_NAME;
@@ -75,7 +75,7 @@ async function main(): Promise<void> {
 
   const competition = await prisma.competition.findUnique({
     where: { name: competitionName },
-    select: { id: true, name: true },
+    select: { id: true, name: true, bracketRemediatedAt: true },
   });
 
   if (!competition) {
@@ -86,25 +86,26 @@ async function main(): Promise<void> {
   }
 
   // ── Idempotency guard ────────────────────────────────────
-  const alreadyDone = await prisma.scoringRule.findFirst({
-    where: { competitionId: competition.id, name: REMEDIATION_MARKER },
-    select: { id: true },
-  });
+  // `Competition.bracketRemediatedAt` is stamped once this runs to WRITE. The
+  // R32 relocation is a permutation (not an involution), so it must never be
+  // applied twice.
+  const alreadyDone = competition.bracketRemediatedAt !== null;
   if (alreadyDone && !force) {
     console.log(
-      `✅ Remediation marker "${REMEDIATION_MARKER}" already present — nothing to do. ` +
+      `✅ Already remediated (Competition.bracketRemediatedAt = ${competition.bracketRemediatedAt?.toISOString()}) — nothing to do. ` +
         `(Use FORCE=1 to override, but the R32 relocation must NOT be applied twice.)`
     );
     return;
   }
   if (alreadyDone && force) {
     console.warn(
-      `⚠️  Marker present but FORCE=1 set. Re-applying the R32 relocation will DOUBLE-permute ` +
-        `and corrupt R32 predictions. Aborting for safety — remove the marker manually if you ` +
-        `truly intend to re-run from a restored backup.`
+      `⚠️  Already remediated but FORCE=1 set. Re-applying the R32 relocation will DOUBLE-permute ` +
+        `and corrupt R32 predictions. Aborting for safety — clear Competition.bracketRemediatedAt ` +
+        `manually if you truly intend to re-run from a restored backup.`
     );
     process.exit(2);
   }
+
 
   // ── Resolve match numbers → matchIds for THIS competition ──
   const knockoutMatches = await prisma.match.findMany({
@@ -254,14 +255,14 @@ async function main(): Promise<void> {
   advancementDeleted = dryRun ? advToDelete : 0;
   tournamentDeleted = dryRun ? tourToDelete : 0;
 
-  // ── Write the idempotency marker (as a ScoringRule sentinel, points=0). ──
+  // ── Stamp the idempotency marker on the competition. ──
   if (!dryRun) {
-    await prisma.scoringRule.upsert({
-      where: { competitionId_name: { competitionId: competition.id, name: REMEDIATION_MARKER } },
-      update: {},
-      create: { competitionId: competition.id, name: REMEDIATION_MARKER, points: 0 },
+    await prisma.competition.update({
+      where: { id: competition.id },
+      data: { bracketRemediatedAt: new Date() },
     });
   }
+
 
   // ── Guards ───────────────────────────────────────────────
   const cupPredAfter = await prisma.cupPrediction.count({ where: { competitionId: competition.id } });
@@ -282,8 +283,9 @@ async function main(): Promise<void> {
   if (dryRun) {
     console.log(`\nℹ️  DRY RUN — no changes written. Re-run without DRY_RUN to apply.`);
   } else {
-    console.log(`\n✅ Remediation complete. Marker "${REMEDIATION_MARKER}" written.`);
+    console.log(`\n✅ Remediation complete. Competition.bracketRemediatedAt stamped.`);
     console.log(
+
       `\nNext: open the knockout re-entry window (admin → "Open knockout re-entry"), ` +
         `notify users, then re-score once knockout results are entered.`
     );
