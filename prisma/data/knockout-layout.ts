@@ -6,13 +6,23 @@
  *   - prisma/seed.ts                     (fresh-DB seeding)
  *   - scripts/fix-bracket-placeholders.ts (in-place migration of existing DBs)
  *
- * Source: FIFA Tournament Regulations, Annex C — see
- * docs/group-stage-tiebreaker-fix-plan.md §3.4–3.7 and Appendix A for
- * the full table.
+ * Source: FIFA Tournament Regulations, Annex C, and the official FIFA World
+ * Cup 26 Match Schedule. Cross-checked against the Wikipedia "2026 FIFA World
+ * Cup knockout stage" bracket (which cites the FIFA regulations PDF) — see
+ * docs/group-stage-tiebreaker-fix-plan.md §3.4–3.7 and Appendix A.
  *
- * Datetimes are intentionally preserved from the original seed.ts to
- * avoid changing scheduled match windows; only placeholder strings are
- * being corrected to match Annex C.
+ * IMPORTANT (2026-06 correction): the R32 matchups were previously attached to
+ * the WRONG match numbers. The set of 16 matchups was correct, but 12 of them
+ * sat on a different match number than FIFA assigns, and because the R16
+ * pairings reference R32 by match NUMBER, this scrambled who-plays-who from the
+ * Round of 16 onward. The R32 placeholders below and the two affected R16
+ * references (matches 89 and 90) are now realigned to FIFA's published bracket.
+ *
+ * Datetimes are intentionally preserved against their match NUMBER (not moved
+ * with the matchup) to avoid changing scheduled match windows; only placeholder
+ * strings are corrected. `scripts/fix-bracket-placeholders.ts` likewise only
+ * updates placeholderHome/placeholderAway and never datetimes. Revisit the
+ * kickoff schedule separately if precise per-match timing matters.
  */
 
 export interface KnockoutPlaceholder {
@@ -23,29 +33,29 @@ export interface KnockoutPlaceholder {
 }
 
 /**
- * Round of 32 — matches 73–88.
+ * Round of 32 — matches 73–88 (FIFA Annex C / official match schedule).
  *
- * Datetimes come from the original `seed.ts` mapping match-number → date
- * (i.e. match 73 keeps `2026-06-28T18:00:00Z`, etc.); only the placeholder
- * strings are realigned to FIFA's published bracket.
+ * Datetimes are kept attached to their match number from the original seed
+ * (match 73 keeps `2026-06-28T18:00:00Z`, etc.); only the placeholder strings
+ * are realigned to FIFA's published bracket.
  */
 export const R32_PLACEHOLDERS: KnockoutPlaceholder[] = [
   { matchNumber: 73, placeholderHome: "Runner-up Group A", placeholderAway: "Runner-up Group B", datetime: "2026-06-28T18:00:00Z" },
-  { matchNumber: 74, placeholderHome: "Winner Group C", placeholderAway: "Runner-up Group F", datetime: "2026-06-28T21:00:00Z" },
-  { matchNumber: 75, placeholderHome: "Winner Group E", placeholderAway: "3rd Group A/B/C/D/F", datetime: "2026-06-29T18:00:00Z" },
-  { matchNumber: 76, placeholderHome: "Winner Group F", placeholderAway: "Runner-up Group C", datetime: "2026-06-29T21:00:00Z" },
-  { matchNumber: 77, placeholderHome: "Runner-up Group E", placeholderAway: "Runner-up Group I", datetime: "2026-06-30T18:00:00Z" },
-  { matchNumber: 78, placeholderHome: "Winner Group I", placeholderAway: "3rd Group C/D/F/G/H", datetime: "2026-06-30T21:00:00Z" },
+  { matchNumber: 74, placeholderHome: "Winner Group E", placeholderAway: "3rd Group A/B/C/D/F", datetime: "2026-06-28T21:00:00Z" },
+  { matchNumber: 75, placeholderHome: "Winner Group F", placeholderAway: "Runner-up Group C", datetime: "2026-06-29T18:00:00Z" },
+  { matchNumber: 76, placeholderHome: "Winner Group C", placeholderAway: "Runner-up Group F", datetime: "2026-06-29T21:00:00Z" },
+  { matchNumber: 77, placeholderHome: "Winner Group I", placeholderAway: "3rd Group C/D/F/G/H", datetime: "2026-06-30T18:00:00Z" },
+  { matchNumber: 78, placeholderHome: "Runner-up Group E", placeholderAway: "Runner-up Group I", datetime: "2026-06-30T21:00:00Z" },
   { matchNumber: 79, placeholderHome: "Winner Group A", placeholderAway: "3rd Group C/E/F/H/I", datetime: "2026-07-01T18:00:00Z" },
   { matchNumber: 80, placeholderHome: "Winner Group L", placeholderAway: "3rd Group E/H/I/J/K", datetime: "2026-07-01T21:00:00Z" },
-  { matchNumber: 81, placeholderHome: "Winner Group G", placeholderAway: "3rd Group A/E/H/I/J", datetime: "2026-07-02T18:00:00Z" },
-  { matchNumber: 82, placeholderHome: "Winner Group D", placeholderAway: "3rd Group B/E/F/I/J", datetime: "2026-07-02T21:00:00Z" },
-  { matchNumber: 83, placeholderHome: "Winner Group H", placeholderAway: "Runner-up Group J", datetime: "2026-07-03T18:00:00Z" },
-  { matchNumber: 84, placeholderHome: "Runner-up Group K", placeholderAway: "Runner-up Group L", datetime: "2026-07-03T21:00:00Z" },
+  { matchNumber: 81, placeholderHome: "Winner Group D", placeholderAway: "3rd Group B/E/F/I/J", datetime: "2026-07-02T18:00:00Z" },
+  { matchNumber: 82, placeholderHome: "Winner Group G", placeholderAway: "3rd Group A/E/H/I/J", datetime: "2026-07-02T21:00:00Z" },
+  { matchNumber: 83, placeholderHome: "Runner-up Group K", placeholderAway: "Runner-up Group L", datetime: "2026-07-03T18:00:00Z" },
+  { matchNumber: 84, placeholderHome: "Winner Group H", placeholderAway: "Runner-up Group J", datetime: "2026-07-03T21:00:00Z" },
   { matchNumber: 85, placeholderHome: "Winner Group B", placeholderAway: "3rd Group E/F/G/I/J", datetime: "2026-06-28T15:00:00Z" },
-  { matchNumber: 86, placeholderHome: "Runner-up Group D", placeholderAway: "Runner-up Group G", datetime: "2026-06-29T15:00:00Z" },
-  { matchNumber: 87, placeholderHome: "Winner Group J", placeholderAway: "Runner-up Group H", datetime: "2026-06-30T15:00:00Z" },
-  { matchNumber: 88, placeholderHome: "Winner Group K", placeholderAway: "3rd Group D/E/I/J/L", datetime: "2026-07-01T15:00:00Z" },
+  { matchNumber: 86, placeholderHome: "Winner Group J", placeholderAway: "Runner-up Group H", datetime: "2026-06-29T15:00:00Z" },
+  { matchNumber: 87, placeholderHome: "Winner Group K", placeholderAway: "3rd Group D/E/I/J/L", datetime: "2026-06-30T15:00:00Z" },
+  { matchNumber: 88, placeholderHome: "Runner-up Group D", placeholderAway: "Runner-up Group G", datetime: "2026-07-01T15:00:00Z" },
 ];
 
 /**
@@ -53,11 +63,12 @@ export const R32_PLACEHOLDERS: KnockoutPlaceholder[] = [
  * specific R32 matches (NOT a sequential `73 vs 74` pairing — see
  * Appendix A for the FIFA-published cross-bracket layout).
  *
- * Datetimes are inherited from the original `seed.ts` schedule.
+ * FIFA pairs match 89 = Winner 74 vs Winner 77 and match 90 = Winner 73 vs
+ * Winner 75. Datetimes are inherited from the original `seed.ts` schedule.
  */
 export const R16_PAIRINGS: KnockoutPlaceholder[] = [
-  { matchNumber: 89, placeholderHome: "Winner Match 73", placeholderAway: "Winner Match 75", datetime: "2026-07-04T18:00:00Z" },
-  { matchNumber: 90, placeholderHome: "Winner Match 74", placeholderAway: "Winner Match 77", datetime: "2026-07-04T21:00:00Z" },
+  { matchNumber: 89, placeholderHome: "Winner Match 74", placeholderAway: "Winner Match 77", datetime: "2026-07-04T18:00:00Z" },
+  { matchNumber: 90, placeholderHome: "Winner Match 73", placeholderAway: "Winner Match 75", datetime: "2026-07-04T21:00:00Z" },
   { matchNumber: 91, placeholderHome: "Winner Match 76", placeholderAway: "Winner Match 78", datetime: "2026-07-05T18:00:00Z" },
   { matchNumber: 92, placeholderHome: "Winner Match 79", placeholderAway: "Winner Match 80", datetime: "2026-07-05T21:00:00Z" },
   { matchNumber: 93, placeholderHome: "Winner Match 83", placeholderAway: "Winner Match 84", datetime: "2026-07-06T18:00:00Z" },
