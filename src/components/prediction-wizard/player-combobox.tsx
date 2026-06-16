@@ -14,9 +14,10 @@ interface PlayerComboboxProps {
   players: PlayerData[];
   value: string;
   onSelect: (playerId: string) => void;
+  disabled?: boolean;
 }
 
-export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps) {
+export function PlayerCombobox({ players, value, onSelect, disabled = false }: PlayerComboboxProps) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("wizard");
   const tTeams = useTranslations("teams");
@@ -33,10 +34,10 @@ export function PlayerCombobox({ players, value, onSelect }: PlayerComboboxProps
   const sortedTeams = Array.from(teamGroups.values()).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={disabled ? false : open} onOpenChange={(next) => { if (!disabled) setOpen(next); }}>
       <PopoverTrigger
         render={
-          <Button variant="outline" role="combobox" aria-expanded={open} className="w-full justify-between text-sm font-normal" />
+          <Button variant="outline" role="combobox" aria-expanded={open} disabled={disabled} className="w-full justify-between text-sm font-normal" />
         }
       >
         {selectedPlayer

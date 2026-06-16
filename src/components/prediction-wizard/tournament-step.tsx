@@ -15,6 +15,7 @@ interface TournamentStepProps {
   teamName: (teamId: string | null) => string;
   getKnockoutTeamForMatch: (match: MatchData, side: "home" | "away") => string | null;
   setPlayerPick: (field: "goldenBootPlayerId" | "goldenBallPlayerId", value: string) => void;
+  readOnly?: boolean;
 }
 
 function getWinner(
@@ -29,6 +30,7 @@ function getWinner(
 export function TournamentStep({
   matches, players, matchScores, knockoutAdvancers,
   goldenBootPlayerId, goldenBallPlayerId, teamName, getKnockoutTeamForMatch, setPlayerPick,
+  readOnly = false,
 }: TournamentStepProps) {
   const t = useTranslations("wizard");
   const tc = useTranslations("common");
@@ -55,12 +57,19 @@ export function TournamentStep({
         </CardContent>
       </Card>
 
+      {readOnly && (
+        <div className="rounded-lg border border-muted bg-muted/40 p-3 text-xs text-muted-foreground">
+          {t("playerPicksFrozenDuringReentry")}
+        </div>
+      )}
+
       <div className="space-y-3">
         <div className="space-y-1.5">
           <Label>{t("goldenBoot")}</Label>
           <PlayerCombobox
             players={players} value={goldenBootPlayerId}
             onSelect={(id) => setPlayerPick("goldenBootPlayerId", id)}
+            disabled={readOnly}
           />
         </div>
         <div className="space-y-1.5">
@@ -68,6 +77,7 @@ export function TournamentStep({
           <PlayerCombobox
             players={players} value={goldenBallPlayerId}
             onSelect={(id) => setPlayerPick("goldenBallPlayerId", id)}
+            disabled={readOnly}
           />
         </div>
       </div>

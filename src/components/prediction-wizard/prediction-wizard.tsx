@@ -333,7 +333,7 @@ export function PredictionWizard({
       return <TournamentStep matches={matches} players={players} matchScores={state.matchScores}
         knockoutAdvancers={state.knockoutAdvancers} goldenBootPlayerId={state.goldenBootPlayerId}
         goldenBallPlayerId={state.goldenBallPlayerId} teamName={teamName}
-        getKnockoutTeamForMatch={getKnockoutTeamForMatch} setPlayerPick={setPlayerPick} />;
+        getKnockoutTeamForMatch={getKnockoutTeamForMatch} setPlayerPick={setPlayerPick} readOnly={knockoutReentryOnly} />;
     }
 
     if (step === 20) {

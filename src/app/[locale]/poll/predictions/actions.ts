@@ -333,9 +333,12 @@ export async function submitFullCupPredictionAction(data: {
       }
 
       for (const p of tournamentPredictions) {
-        // GOLDEN_BOOT / GOLDEN_BALL are unaffected by the bracket; in re-entry
-        // mode we still allow CHAMPION/RUNNER_UP/THIRD_PLACE (re-derived from
-        // the re-entered knockout bracket) and the golden awards to be saved.
+        // In re-entry mode, CHAMPION/RUNNER_UP/THIRD_PLACE are re-derived from the
+        // re-entered bracket and may change. GOLDEN_BOOT / GOLDEN_BALL are FROZEN
+        // (group games already played could shift the stats), so skip them.
+        if (knockoutReentryOnly && (p.type === "GOLDEN_BOOT" || p.type === "GOLDEN_BALL")) {
+          continue;
+        }
         await tx.tournamentPrediction.upsert({
           where: {
             cupPredictionId_type: {

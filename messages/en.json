@@ -229,7 +229,8 @@
     "tournamentAwards": "Tournament Awards",
     "reviewAndSubmit": "Review & Submit",
     "groupFrozenDuringReentry": "Group-stage picks are frozen during knockout re-entry and shown for reference only.",
-    "roundFrozenDuringReentry": "This round is frozen during knockout re-entry — it was preserved and is shown for reference only."
+    "roundFrozenDuringReentry": "This round is frozen during knockout re-entry — it was preserved and is shown for reference only.",
+    "playerPicksFrozenDuringReentry": "Golden Boot and Golden Ball picks are frozen — group-stage matches have already been played."
   },
   "predictions": {
     "title": "{name}'s Predictions",

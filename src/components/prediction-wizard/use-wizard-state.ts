@@ -285,13 +285,15 @@ export function useWizardState(
 
   const setPlayerPick = useCallback(
     (field: "goldenBootPlayerId" | "goldenBallPlayerId", value: string) => {
+      // Golden Boot / Ball are frozen during knockout re-entry.
+      if (knockoutReentryOnly) return;
       setState((prev) => {
         const next = { ...prev, [field]: value };
         saveState(leagueId, next);
         return next;
       });
     },
-    [leagueId]
+    [leagueId, knockoutReentryOnly]
   );
 
   return {

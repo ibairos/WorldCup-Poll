@@ -229,7 +229,8 @@
     "tournamentAwards": "Premios del Torneo",
     "reviewAndSubmit": "Revisar y Enviar",
     "groupFrozenDuringReentry": "Los pronósticos de la fase de grupos están congelados durante la reedición de eliminatorias y se muestran solo como referencia.",
-    "roundFrozenDuringReentry": "Esta ronda está congelada durante la reedición de eliminatorias; se conservó y se muestra solo como referencia."
+    "roundFrozenDuringReentry": "Esta ronda está congelada durante la reedición de eliminatorias; se conservó y se muestra solo como referencia.",
+    "playerPicksFrozenDuringReentry": "Las elecciones de Bota de Oro y Balón de Oro están congeladas: ya se han jugado partidos de la fase de grupos."
   },
   "predictions": {
     "title": "Predicciones de {name}",

@@ -229,7 +229,8 @@
     "tournamentAwards": "Txapelketako Sariak",
     "reviewAndSubmit": "Berrikusi eta Bidali",
     "groupFrozenDuringReentry": "Talde-faseko iragarpenak izoztuta daude kanporaketen berrirekitzean eta erreferentzia gisa baino ez dira erakusten.",
-    "roundFrozenDuringReentry": "Erronda hau izoztuta dago kanporaketen berrirekitzean; gorde egin da eta erreferentzia gisa baino ez da erakusten."
+    "roundFrozenDuringReentry": "Erronda hau izoztuta dago kanporaketen berrirekitzean; gorde egin da eta erreferentzia gisa baino ez da erakusten.",
+    "playerPicksFrozenDuringReentry": "Urrezko Bota eta Urrezko Baloi hautaketak izoztuta daude: talde-faseko partidak jokatu dira jada."
   },
   "predictions": {
     "title": "{name}-ren Aurreikuspenak",

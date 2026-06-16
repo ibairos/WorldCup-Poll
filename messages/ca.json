@@ -229,7 +229,8 @@
     "tournamentAwards": "Premis del Torneig",
     "reviewAndSubmit": "Revisar i Enviar",
     "groupFrozenDuringReentry": "Els pronòstics de la fase de grups estan congelats durant la reedició d'eliminatòries i es mostren només com a referència.",
-    "roundFrozenDuringReentry": "Aquesta ronda està congelada durant la reedició d'eliminatòries; s'ha conservat i es mostra només com a referència."
+    "roundFrozenDuringReentry": "Aquesta ronda està congelada durant la reedició d'eliminatòries; s'ha conservat i es mostra només com a referència.",
+    "playerPicksFrozenDuringReentry": "Les eleccions de Bota d'Or i Pilota d'Or estan congelades: ja s'han jugat partits de la fase de grups."
   },
   "predictions": {
     "title": "Prediccions de {name}",
