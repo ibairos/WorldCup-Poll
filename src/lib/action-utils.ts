@@ -6,6 +6,30 @@ export function isCompetitionLocked(competition: { predictionsLockedAt: Date | n
   return new Date(competition.predictionsLockedAt) <= new Date();
 }
 
+/**
+ * Whether the knockout-only re-entry window is currently open. When true, users
+ * may re-edit their knockout-stage predictions (Round of 32 onward) even though
+ * the competition is otherwise locked; group-stage and group-position
+ * predictions remain frozen. See the 2026-06 bracket-wiring correction.
+ */
+export function isKnockoutReentryOpen(
+  competition: { knockoutReentryOpenAt: Date | null } | null
+): boolean {
+  if (!competition?.knockoutReentryOpenAt) return false;
+  return new Date(competition.knockoutReentryOpenAt) <= new Date();
+}
+
+/**
+ * A user may edit predictions when either the competition is not locked, or the
+ * knockout-only re-entry window is open (in which case edits are restricted to
+ * knockout matches — enforced separately on the submit path).
+ */
+export function canEditPredictions(
+  competition: { predictionsLockedAt: Date | null; knockoutReentryOpenAt: Date | null } | null
+): boolean {
+  return !isCompetitionLocked(competition) || isKnockoutReentryOpen(competition);
+}
+
 export async function assertNotLocked(competitionId: string): Promise<void> {
   const competition = await prisma.competition.findUnique({
     where: { id: competitionId },
@@ -19,6 +43,33 @@ export async function assertNotLocked(competitionId: string): Promise<void> {
   if (isCompetitionLocked(competition)) {
     throw new Error("PREDICTIONS_LOCKED");
   }
+}
+
+/**
+ * Guard for the submit path: throws unless edits are allowed. Returns a flag
+ * indicating whether we are in knockout-only re-entry mode (locked + window
+ * open), so the caller can restrict which rows it persists (knockout only).
+ */
+export async function assertEditableAndGetMode(
+  competitionId: string
+): Promise<{ knockoutReentryOnly: boolean }> {
+  const competition = await prisma.competition.findUnique({
+    where: { id: competitionId },
+    select: { predictionsLockedAt: true, knockoutReentryOpenAt: true },
+  });
+
+  if (!competition) {
+    throw new Error("COMPETITION_NOT_FOUND");
+  }
+
+  const locked = isCompetitionLocked(competition);
+  const reentry = isKnockoutReentryOpen(competition);
+
+  if (locked && !reentry) {
+    throw new Error("PREDICTIONS_LOCKED");
+  }
+
+  return { knockoutReentryOnly: locked && reentry };
 }
 
 const KNOWN_ERROR_CODES = new Set([

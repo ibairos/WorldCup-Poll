@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
-import { handleActionError, isCompetitionLocked, assertNotLocked } from "@/lib/action-utils";
+import { handleActionError, isCompetitionLocked, assertNotLocked, assertEditableAndGetMode } from "@/lib/action-utils";
 import {
   createCupPredictionSchema,
   submitFullCupPredictionSchema,
@@ -246,7 +246,27 @@ export async function submitFullCupPredictionAction(data: {
       return { error: "NOT_A_MEMBER", cupPredictionId: null };
     }
 
-    await assertNotLocked(competitionId);
+    // Allow the submit when the competition is open, OR when the knockout-only
+    // re-entry window is open. In the latter case `knockoutReentryOnly` is true
+    // and we persist ONLY knockout-stage data (group + group-position picks
+    // stay frozen — they were scored during the group stage).
+    const { knockoutReentryOnly } = await assertEditableAndGetMode(competitionId);
+
+    // In re-entry mode, restrict match predictions to knockout matches only.
+    // Build the set of knockout matchIds for this competition so a tampered
+    // payload can't sneak group-stage edits through.
+    let knockoutMatchIdSet: Set<string> | null = null;
+    if (knockoutReentryOnly) {
+      const knockoutMatches = await prisma.match.findMany({
+        where: { competitionId, stage: { not: "GROUP" } },
+        select: { id: true },
+      });
+      knockoutMatchIdSet = new Set(knockoutMatches.map((m) => m.id));
+    }
+
+    const effectiveMatchPredictions = knockoutReentryOnly
+      ? matchPredictions.filter((p) => knockoutMatchIdSet!.has(p.matchId))
+      : matchPredictions;
 
     const cupPredictionId = await prisma.$transaction(async (tx) => {
       const cupPrediction = await tx.cupPrediction.upsert({
@@ -257,7 +277,7 @@ export async function submitFullCupPredictionAction(data: {
 
       const cpId = cupPrediction.id;
 
-      for (const p of matchPredictions) {
+      for (const p of effectiveMatchPredictions) {
         await tx.matchPrediction.upsert({
           where: { cupPredictionId_matchId: { cupPredictionId: cpId, matchId: p.matchId } },
           update: {
@@ -279,26 +299,32 @@ export async function submitFullCupPredictionAction(data: {
         });
       }
 
-      for (const p of groupPositionPredictions) {
-        await tx.groupPositionPrediction.upsert({
-          where: { cupPredictionId_group: { cupPredictionId: cpId, group: p.group } },
-          update: {
-            firstPlaceTeamId: p.firstPlaceTeamId,
-            secondPlaceTeamId: p.secondPlaceTeamId,
-            thirdPlaceTeamId: p.thirdPlaceTeamId,
-            fourthPlaceTeamId: p.fourthPlaceTeamId,
-          },
-          create: {
-            cupPredictionId: cpId,
-            group: p.group,
-            firstPlaceTeamId: p.firstPlaceTeamId,
-            secondPlaceTeamId: p.secondPlaceTeamId,
-            thirdPlaceTeamId: p.thirdPlaceTeamId,
-            fourthPlaceTeamId: p.fourthPlaceTeamId,
-          },
-        });
+      // Group-position predictions are frozen during knockout re-entry.
+      if (!knockoutReentryOnly) {
+        for (const p of groupPositionPredictions) {
+          await tx.groupPositionPrediction.upsert({
+            where: { cupPredictionId_group: { cupPredictionId: cpId, group: p.group } },
+            update: {
+              firstPlaceTeamId: p.firstPlaceTeamId,
+              secondPlaceTeamId: p.secondPlaceTeamId,
+              thirdPlaceTeamId: p.thirdPlaceTeamId,
+              fourthPlaceTeamId: p.fourthPlaceTeamId,
+            },
+            create: {
+              cupPredictionId: cpId,
+              group: p.group,
+              firstPlaceTeamId: p.firstPlaceTeamId,
+              secondPlaceTeamId: p.secondPlaceTeamId,
+              thirdPlaceTeamId: p.thirdPlaceTeamId,
+              fourthPlaceTeamId: p.fourthPlaceTeamId,
+            },
+          });
+        }
       }
 
+      // Advancement predictions are knockout-related and always replaced.
+      // (In re-entry mode the ROUND_OF_32 set is recomputed identically from
+      // the still-frozen group picks, so this remains correct.)
       await tx.advancementPrediction.deleteMany({ where: { cupPredictionId: cpId } });
       if (advancementPredictions.length > 0) {
         await tx.advancementPrediction.createMany({
@@ -311,6 +337,9 @@ export async function submitFullCupPredictionAction(data: {
       }
 
       for (const p of tournamentPredictions) {
+        // GOLDEN_BOOT / GOLDEN_BALL are unaffected by the bracket; in re-entry
+        // mode we still allow CHAMPION/RUNNER_UP/THIRD_PLACE (re-derived from
+        // the re-entered knockout bracket) and the golden awards to be saved.
         await tx.tournamentPrediction.upsert({
           where: {
             cupPredictionId_type: {

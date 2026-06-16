@@ -16,6 +16,7 @@ export async function getCompetitionAction() {
       startDate: true,
       endDate: true,
       predictionsLockedAt: true,
+      knockoutReentryOpenAt: true,
     },
   });
 

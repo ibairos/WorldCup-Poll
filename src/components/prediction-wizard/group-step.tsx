@@ -19,10 +19,12 @@ interface GroupStepProps {
   touchedMatches: string[];
   teamName: (teamId: string | null) => string;
   updateMatchScore: (matchId: string, homeScore: number, awayScore: number) => void;
+  readOnly?: boolean;
 }
 
 export function GroupStep({
   groupIndex, groupMatches, matchScores, groupStandings, touchedMatches, teamName, updateMatchScore,
+  readOnly = false,
 }: GroupStepProps) {
   const t = useTranslations("wizard");
   const tc = useTranslations("common");
@@ -46,6 +48,11 @@ export function GroupStep({
 
   return (
     <div className="space-y-6">
+      {readOnly && (
+        <div className="rounded-lg border border-muted bg-muted/40 p-3 text-xs text-muted-foreground">
+          {t("groupFrozenDuringReentry")}
+        </div>
+      )}
       <div className="space-y-5">
         {matchDays.map((dayMatches, dayIndex) => (
           <div key={dayIndex} className="space-y-3">
@@ -64,6 +71,7 @@ export function GroupStep({
                 homeScore={matchScores[match.id]?.homeScore}
                 awayScore={matchScores[match.id]?.awayScore}
                 onChange={(h, a) => updateMatchScore(match.id, h, a)}
+                disabled={readOnly}
               />
             ))}
           </div>

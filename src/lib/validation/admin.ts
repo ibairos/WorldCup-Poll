@@ -13,6 +13,10 @@ export const lockPredictionsSchema = z.object({
   competitionId: z.string().min(1),
 });
 
+export const knockoutReentrySchema = z.object({
+  competitionId: z.string().min(1),
+});
+
 export const assignKnockoutTeamSchema = z.object({
   matchId: z.string().min(1),
   homeTeamId: z.string().min(1).optional(),

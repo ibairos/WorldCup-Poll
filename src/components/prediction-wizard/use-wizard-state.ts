@@ -140,7 +140,14 @@ function getInitialState(leagueId: string, competitionId: string, matches: Match
   };
 }
 
-export function useWizardState(leagueId: string, competitionId: string, matches: MatchData[], teams: TeamData[], initialPrediction?: InitialPrediction) {
+export function useWizardState(
+  leagueId: string,
+  competitionId: string,
+  matches: MatchData[],
+  teams: TeamData[],
+  initialPrediction?: InitialPrediction,
+  knockoutReentryOnly: boolean = false
+) {
   const [state, setState] = useState<WizardState>(() => getInitialState(leagueId, competitionId, matches, initialPrediction));
 
   const teamCodeById = useMemo(
@@ -203,6 +210,13 @@ export function useWizardState(leagueId: string, competitionId: string, matches:
   const updateMatchScore = useCallback(
     (matchId: string, homeScore: number, awayScore: number) => {
       setState((prev) => {
+        const match = matches.find((m) => m.id === matchId);
+
+        // During knockout re-entry, group-stage scores are frozen — ignore edits.
+        if (knockoutReentryOnly && match?.stage === "GROUP") {
+          return prev;
+        }
+
         const touched = prev.touchedMatches.includes(matchId)
           ? prev.touchedMatches
           : [...prev.touchedMatches, matchId];
@@ -212,7 +226,6 @@ export function useWizardState(leagueId: string, competitionId: string, matches:
           delete newAdvancers[matchId];
         }
 
-        const match = matches.find((m) => m.id === matchId);
         if (match?.stage === "GROUP") {
           Object.keys(newAdvancers).forEach((key) => delete newAdvancers[key]);
         } else if (match && match.stage !== "GROUP") {
@@ -232,7 +245,7 @@ export function useWizardState(leagueId: string, competitionId: string, matches:
         return next;
       });
     },
-    [leagueId, matches]
+    [leagueId, matches, knockoutReentryOnly]
   );
 
   const setKnockoutAdvancer = useCallback(

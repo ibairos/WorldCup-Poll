@@ -6,6 +6,7 @@ import { handleActionError } from "@/lib/action-utils";
 import {
   enterMatchResultSchema,
   lockPredictionsSchema,
+  knockoutReentrySchema,
   assignKnockoutTeamSchema,
   setTournamentResultSchema,
   enterGoalSchema,
@@ -127,6 +128,76 @@ export async function unlockPredictionsAction(data: {
     await prisma.competition.update({
       where: { id: competitionId },
       data: { predictionsLockedAt: null },
+    });
+
+    revalidatePath("/poll", "layout");
+    return { error: null };
+  } catch (e) {
+    return { error: handleActionError(e) };
+  }
+}
+
+/**
+ * Open the knockout-only re-entry window. While open (and the competition is
+ * otherwise locked), users may re-edit their knockout-stage predictions only;
+ * group-stage and group-position predictions stay frozen. Used by the 2026-06
+ * bracket-wiring correction so players can re-enter the R16→Final picks that
+ * had to be reset.
+ */
+export async function openKnockoutReentryAction(data: {
+  competitionId: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = knockoutReentrySchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: "INVALID_INPUT" };
+    }
+
+    const { competitionId } = parsed.data;
+
+    const competition = await prisma.competition.findUnique({ where: { id: competitionId } });
+    if (!competition) {
+      return { error: "COMPETITION_NOT_FOUND" };
+    }
+
+    await prisma.competition.update({
+      where: { id: competitionId },
+      data: { knockoutReentryOpenAt: new Date() },
+    });
+
+    revalidatePath("/poll", "layout");
+    return { error: null };
+  } catch (e) {
+    return { error: handleActionError(e) };
+  }
+}
+
+/**
+ * Close the knockout-only re-entry window.
+ */
+export async function closeKnockoutReentryAction(data: {
+  competitionId: string;
+}): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin();
+
+    const parsed = knockoutReentrySchema.safeParse(data);
+    if (!parsed.success) {
+      return { error: "INVALID_INPUT" };
+    }
+
+    const { competitionId } = parsed.data;
+
+    const competition = await prisma.competition.findUnique({ where: { id: competitionId } });
+    if (!competition) {
+      return { error: "COMPETITION_NOT_FOUND" };
+    }
+
+    await prisma.competition.update({
+      where: { id: competitionId },
+      data: { knockoutReentryOpenAt: null },
     });
 
     revalidatePath("/poll", "layout");

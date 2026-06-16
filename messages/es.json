@@ -83,9 +83,7 @@
     "resetEmailIntro": "Hemos recibido una solicitud para restablecer tu contraseña. Usa el enlace de abajo para elegir una nueva contraseña.",
     "resetEmailLinkText": "Elegir una nueva contraseña",
     "resetEmailExpiryNote": "Este enlace caduca en 1 hora. Si no lo solicitaste, puedes ignorar este correo."
-
   },
-
   "dashboard": {
     "title": "Inicio",
     "welcome": "Bienvenido a la porra de predicciones del Mundial 2026.",
@@ -229,7 +227,8 @@
     "bracketOverview": "Vista General del Cuadro",
     "bracketClickToEdit": "Haz clic en cualquier tarjeta de partido para introducir tu predicción. Los ganadores avanzan automáticamente en el cuadro.",
     "tournamentAwards": "Premios del Torneo",
-    "reviewAndSubmit": "Revisar y Enviar"
+    "reviewAndSubmit": "Revisar y Enviar",
+    "groupFrozenDuringReentry": "Los pronósticos de la fase de grupos están congelados durante la reedición de eliminatorias y se muestran solo como referencia."
   },
   "predictions": {
     "title": "Predicciones de {name}",
@@ -247,7 +246,8 @@
     "makePredictions": "Haz Tus Predicciones",
     "makePredictionsSubtitle": "Predice los 104 resultados y los premios del torneo.",
     "notMemberPredict": "Debes ser miembro de esta liga para hacer predicciones.",
-    "browseLeagues": "Explorar Ligas"
+    "browseLeagues": "Explorar Ligas",
+    "knockoutReentryNotice": "Se ha corregido el cuadro de eliminatorias. Tus pronósticos de la fase de grupos están congelados y sin cambios; vuelve a introducir tus pronósticos de eliminatorias (desde octavos) y envíalos de nuevo."
   },
   "admin": {
     "title": "Admin",
@@ -409,7 +409,14 @@
     "expiresOn": "Caduca {date}",
     "copyLink": "Copiar enlace",
     "revokeLink": "Revocar enlace",
-    "done": "Listo"
+    "done": "Listo",
+    "knockoutReentryOpen": "Reapertura de eliminatorias activa",
+    "knockoutReentryOpened": "Ventana de reedición de eliminatorias abierta.",
+    "knockoutReentryClosed": "Ventana de reedición de eliminatorias cerrada.",
+    "knockoutReentryDescription": "Permite temporalmente que los jugadores reediten solo sus pronósticos de eliminatorias (desde dieciseisavos) tras la corrección del cuadro. Los pronósticos de fase de grupos y de posiciones quedan congelados.",
+    "openKnockoutReentry": "Abrir reedición de eliminatorias",
+    "closeKnockoutReentry": "Cerrar reedición de eliminatorias",
+    "knockoutReentryRequiresLock": "Bloquea primero los pronósticos para habilitar la reedición de eliminatorias."
   },
   "invite": {
     "joinTitle": "¡Estás Invitado!",
@@ -439,7 +446,6 @@
     "INVALID_INPUT": "Datos no válidos.",
     "INVALID_OR_EXPIRED_TOKEN": "Este enlace para restablecer la contraseña no es válido o ha caducado.",
     "NAME_TOO_SHORT": "El nombre debe tener al menos 3 caracteres.",
-
     "NAME_TOO_LONG": "El nombre debe tener como máximo 50 caracteres.",
     "PASSWORD_TOO_SHORT": "La contraseña debe tener al menos 8 caracteres.",
     "PASSWORD_TOO_LONG": "La contraseña debe tener como máximo 72 caracteres.",
@@ -504,7 +510,6 @@
     "matchPredictionsTitle": "Predicciones de Partidos",
     "matchPredictionsDesc": "Se otorgan puntos por predecir el resultado correcto (victoria/empate/derrota) y por acertar el marcador exacto. Los bonus se acumulan: un marcador exacto suma tanto el bonus de resultado como el de exactitud. Los puntos escalan en rondas posteriores para recompensar las predicciones más difíciles.",
     "knockoutTeamMatchNote": "En los partidos eliminatorios, solo ganas puntos de resultado y marcador exacto si también acertaste los dos equipos que disputan ese partido. Predecir hasta qué fase avanza un equipo se puntúa por separado.",
-
     "stage": "Fase",
     "correctOutcome": "Resultado",
     "exactScore": "Exacto",

@@ -83,9 +83,7 @@
     "resetEmailIntro": "Hem rebut una sol·licitud per restablir la teva contrasenya. Utilitza l'enllaç de sota per triar una nova contrasenya.",
     "resetEmailLinkText": "Triar una nova contrasenya",
     "resetEmailExpiryNote": "Aquest enllaç caduca en 1 hora. Si no ho has sol·licitat, pots ignorar aquest correu."
-
   },
-
   "dashboard": {
     "title": "Inici",
     "welcome": "Benvingut a la porra de prediccions del Mundial 2026.",
@@ -229,7 +227,8 @@
     "bracketOverview": "Vista General del Quadre",
     "bracketClickToEdit": "Fes clic a qualsevol targeta de partit per introduir la teva predicció. Els guanyadors avancen automàticament al quadre.",
     "tournamentAwards": "Premis del Torneig",
-    "reviewAndSubmit": "Revisar i Enviar"
+    "reviewAndSubmit": "Revisar i Enviar",
+    "groupFrozenDuringReentry": "Els pronòstics de la fase de grups estan congelats durant la reedició d'eliminatòries i es mostren només com a referència."
   },
   "predictions": {
     "title": "Prediccions de {name}",
@@ -247,7 +246,8 @@
     "makePredictions": "Fes Les Teves Prediccions",
     "makePredictionsSubtitle": "Prediu els 104 resultats i els premis del torneig.",
     "notMemberPredict": "Has de ser membre d'aquesta lliga per fer prediccions.",
-    "browseLeagues": "Explorar Lligues"
+    "browseLeagues": "Explorar Lligues",
+    "knockoutReentryNotice": "S'ha corregit el quadre d'eliminatòries. Els teus pronòstics de la fase de grups estan congelats i sense canvis; torna a introduir els teus pronòstics d'eliminatòries (des de vuitens) i envia'ls de nou."
   },
   "admin": {
     "title": "Admin",
@@ -409,7 +409,14 @@
     "expiresOn": "Caduca {date}",
     "copyLink": "Copiar enllaç",
     "revokeLink": "Revocar enllaç",
-    "done": "Fet"
+    "done": "Fet",
+    "knockoutReentryOpen": "Reobertura d'eliminatòries activa",
+    "knockoutReentryOpened": "Finestra de reedició d'eliminatòries oberta.",
+    "knockoutReentryClosed": "Finestra de reedició d'eliminatòries tancada.",
+    "knockoutReentryDescription": "Permet temporalment que els jugadors reeditin només els seus pronòstics d'eliminatòries (des de setzens) després de la correcció del quadre. Els pronòstics de fase de grups i de posicions queden congelats.",
+    "openKnockoutReentry": "Obrir reedició d'eliminatòries",
+    "closeKnockoutReentry": "Tancar reedició d'eliminatòries",
+    "knockoutReentryRequiresLock": "Bloqueja primer els pronòstics per habilitar la reedició d'eliminatòries."
   },
   "invite": {
     "joinTitle": "Estàs Convidat!",
@@ -439,7 +446,6 @@
     "INVALID_INPUT": "Dades no vàlides.",
     "INVALID_OR_EXPIRED_TOKEN": "Aquest enllaç per restablir la contrasenya no és vàlid o ha caducat.",
     "NAME_TOO_SHORT": "El nom ha de tenir almenys 3 caràcters.",
-
     "NAME_TOO_LONG": "El nom ha de tenir com a màxim 50 caràcters.",
     "PASSWORD_TOO_SHORT": "La contrasenya ha de tenir almenys 8 caràcters.",
     "PASSWORD_TOO_LONG": "La contrasenya ha de tenir com a màxim 72 caràcters.",
@@ -504,7 +510,6 @@
     "matchPredictionsTitle": "Prediccions de Partits",
     "matchPredictionsDesc": "S'atorguen punts per predir el resultat correcte (victòria/empat/derrota) i per encertar el marcador exacte. Els bonus s'acumulen: un marcador exacte suma tant el bonus de resultat com el d'exactitud. Els punts escalen en rondes posteriors per recompensar les prediccions més difícils.",
     "knockoutTeamMatchNote": "En els partits eliminatoris, només guanyes punts de resultat i marcador exacte si també vas encertar els dos equips que disputen aquell partit. Predir fins a quina fase avança un equip es puntua per separat.",
-
     "stage": "Fase",
     "correctOutcome": "Resultat",
     "exactScore": "Exacte",

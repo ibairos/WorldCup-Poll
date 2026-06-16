@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { requireAuth } from "@/lib/auth-utils";
-import { isCompetitionLocked } from "@/lib/action-utils";
+import { isCompetitionLocked, isKnockoutReentryOpen } from "@/lib/action-utils";
 import { getCompetitionAction, getMatchesAction, getTeamsAction, getPlayersAction, getMembershipWithPredictionsAction } from "@/app/[locale]/poll/actions";
 import { getCupPredictionAction } from "@/app/[locale]/poll/predictions/actions";
 import { PredictionWizard } from "@/components/prediction-wizard/prediction-wizard";
@@ -35,7 +35,11 @@ export default async function PredictPage({ params }: PredictPageProps) {
   const competition = await getCompetitionAction();
   if (!competition) { notFound(); }
 
-  if (isCompetitionLocked(competition)) {
+  const locked = isCompetitionLocked(competition);
+  const knockoutReentryOnly = locked && isKnockoutReentryOpen(competition);
+
+  // Fully locked (and no knockout re-entry window) → redirect away.
+  if (locked && !knockoutReentryOnly) {
     const locale = await getLocale();
     redirect({ href: `/poll/leagues/${leagueId}`, locale });
   }
@@ -79,8 +83,14 @@ export default async function PredictPage({ params }: PredictPageProps) {
         <h1 className="text-2xl font-bold tracking-tight">{t("makePredictions")}</h1>
         <p className="text-muted-foreground">{t("makePredictionsSubtitle")}</p>
       </div>
+      {knockoutReentryOnly && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
+          {t("knockoutReentryNotice")}
+        </div>
+      )}
       <PredictionWizard leagueId={leagueId} competitionId={competition.id}
-        matches={serializedMatches} teams={teams} players={players} initialPrediction={initialPrediction} />
+        matches={serializedMatches} teams={teams} players={players} initialPrediction={initialPrediction}
+        knockoutReentryOnly={knockoutReentryOnly} />
     </div>
   );
 }

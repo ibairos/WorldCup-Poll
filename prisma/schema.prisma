@@ -119,22 +119,22 @@ model PasswordResetToken {
   @@index([userId])
 }
 
-
 // ─── Competition ────────────────────────────────────────
 
 model Competition {
-  id                  String             @id @default(cuid())
-  name                String             @unique
-  description         String?
-  startDate           DateTime
-  endDate             DateTime
-  predictionsLockedAt DateTime?
-  matches             Match[]
-  cupPredictions      CupPrediction[]
-  scoringRules        ScoringRule[]
-  tournamentResults   TournamentResult[] @relation("TournamentResults")
-  createdAt           DateTime           @default(now())
-  updatedAt           DateTime           @updatedAt
+  id                    String             @id @default(cuid())
+  name                  String             @unique
+  description           String?
+  startDate             DateTime
+  endDate               DateTime
+  predictionsLockedAt   DateTime?
+  knockoutReentryOpenAt DateTime?
+  matches               Match[]
+  cupPredictions        CupPrediction[]
+  scoringRules          ScoringRule[]
+  tournamentResults     TournamentResult[] @relation("TournamentResults")
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
 }
 
 model ScoringRule {

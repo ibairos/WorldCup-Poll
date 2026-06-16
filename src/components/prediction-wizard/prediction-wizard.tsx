@@ -22,6 +22,9 @@ import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 import type { MatchData, TeamData, PlayerData, InitialPrediction, MatchScoreEntry } from "./types";
 import { TOTAL_STEPS, STEP_LABEL_KEYS, KNOCKOUT_STEP_STAGES, THIRD_PLACE_AND_FINAL } from "./types";
 
+// First knockout step (Round of 32). Steps 1–12 are the group stage.
+const FIRST_KNOCKOUT_STEP = 13;
+
 function getWinnerFromScore(
   homeTeamId: string, awayTeamId: string, score: MatchScoreEntry,
   knockoutAdvancers: Record<string, string>, matchId: string
@@ -36,12 +39,15 @@ function isStepComplete(
   touchedMatches: string[], matchScores: Record<string, MatchScoreEntry>,
   knockoutAdvancers: Record<string, string>, goldenBootPlayerId: string,
   goldenBallPlayerId: string,
-  getKnockoutTeamForMatch: (match: MatchData, side: "home" | "away") => string | null
+  getKnockoutTeamForMatch: (match: MatchData, side: "home" | "away") => string | null,
+  knockoutReentryOnly: boolean
 ): boolean {
   const GROUPS_LIST = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
   const touchedSet = new Set(touchedMatches);
 
   if (step >= 1 && step <= 12) {
+    // During knockout re-entry the group stage is frozen and already complete.
+    if (knockoutReentryOnly) return true;
     const groupLetter = GROUPS_LIST[step - 1];
     const gMatches = groupMatches.filter((m) => m.group === groupLetter);
     return gMatches.every((m) => touchedSet.has(m.id));
@@ -89,10 +95,17 @@ interface PredictionWizardProps {
   teams: TeamData[];
   players: PlayerData[];
   initialPrediction?: InitialPrediction;
+  /**
+   * When true, the competition is locked but the knockout-only re-entry window
+   * is open: the group-stage steps are shown read-only, the wizard starts on
+   * the Round of 32 step, and only knockout-stage data is persisted on submit.
+   */
+  knockoutReentryOnly?: boolean;
 }
 
 export function PredictionWizard({
   leagueId, competitionId, matches, teams, players, initialPrediction,
+  knockoutReentryOnly = false,
 }: PredictionWizardProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -104,7 +117,15 @@ export function PredictionWizard({
   const {
     state, groupMatches, knockoutMatches, groupStandings, r32TeamIds,
     getKnockoutTeamForMatch, updateMatchScore, setKnockoutAdvancer, goToStep, setPlayerPick,
-  } = useWizardState(leagueId, competitionId, matches, teams, initialPrediction);
+  } = useWizardState(leagueId, competitionId, matches, teams, initialPrediction, knockoutReentryOnly);
+
+  // In re-entry mode, jump straight to the first knockout step on mount.
+  useEffect(() => {
+    if (knockoutReentryOnly && state.currentStep < FIRST_KNOCKOUT_STEP) {
+      goToStep(FIRST_KNOCKOUT_STEP);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [knockoutReentryOnly]);
 
   useEffect(() => {
     if (state.touchedMatches.length === 0) return;
@@ -257,7 +278,8 @@ export function PredictionWizard({
 
     if (step >= 1 && step <= 12) {
       return <GroupStep groupIndex={step - 1} groupMatches={groupMatches} matchScores={state.matchScores}
-        groupStandings={groupStandings} touchedMatches={state.touchedMatches} teamName={teamName} updateMatchScore={updateMatchScore} />;
+        groupStandings={groupStandings} touchedMatches={state.touchedMatches} teamName={teamName}
+        updateMatchScore={updateMatchScore} readOnly={knockoutReentryOnly} />;
     }
 
     if (step >= 13 && step <= 17) {
@@ -332,7 +354,7 @@ export function PredictionWizard({
           {Array.from({ length: TOTAL_STEPS }, (_, i) => {
             const stepNum = i + 1;
             const complete = isStepComplete(stepNum, groupMatches, knockoutMatches, state.touchedMatches,
-              state.matchScores, state.knockoutAdvancers, state.goldenBootPlayerId, state.goldenBallPlayerId, getKnockoutTeamForMatch);
+              state.matchScores, state.knockoutAdvancers, state.goldenBootPlayerId, state.goldenBallPlayerId, getKnockoutTeamForMatch, knockoutReentryOnly);
             const isCurrent = stepNum === state.currentStep;
             return (
               <button key={stepNum} onClick={() => goToStep(stepNum)}
@@ -348,7 +370,7 @@ export function PredictionWizard({
           {Array.from({ length: TOTAL_STEPS }, (_, i) => {
             const stepNum = i + 1;
             const complete = isStepComplete(stepNum, groupMatches, knockoutMatches, state.touchedMatches,
-              state.matchScores, state.knockoutAdvancers, state.goldenBootPlayerId, state.goldenBallPlayerId, getKnockoutTeamForMatch);
+              state.matchScores, state.knockoutAdvancers, state.goldenBootPlayerId, state.goldenBallPlayerId, getKnockoutTeamForMatch, knockoutReentryOnly);
             const isCurrent = stepNum === state.currentStep;
             return (
               <button key={stepNum} onClick={() => goToStep(stepNum)}

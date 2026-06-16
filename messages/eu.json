@@ -83,9 +83,7 @@
     "resetEmailIntro": "Zure pasahitza berrezartzeko eskaera bat jaso dugu. Erabili beheko esteka pasahitz berri bat aukeratzeko.",
     "resetEmailLinkText": "Aukeratu pasahitz berri bat",
     "resetEmailExpiryNote": "Esteka hau ordubete barru iraungitzen da. Zuk eskatu ez baduzu, mezu hau alde batera utz dezakezu."
-
   },
-
   "dashboard": {
     "title": "Hasiera",
     "welcome": "Ongi etorri 2026ko Mundialeko aurreikuspen porrara.",
@@ -229,7 +227,8 @@
     "bracketOverview": "Koadroaren Ikuspegi Orokorra",
     "bracketClickToEdit": "Egin klik edozein partidu-txarteletan zure pronostikoa sartzeko. Irabazleak automatikoki aurrera egiten dute koadroan.",
     "tournamentAwards": "Txapelketako Sariak",
-    "reviewAndSubmit": "Berrikusi eta Bidali"
+    "reviewAndSubmit": "Berrikusi eta Bidali",
+    "groupFrozenDuringReentry": "Talde-faseko iragarpenak izoztuta daude kanporaketen berrirekitzean eta erreferentzia gisa baino ez dira erakusten."
   },
   "predictions": {
     "title": "{name}-ren Aurreikuspenak",
@@ -247,7 +246,8 @@
     "makePredictions": "Egin Zure Aurreikuspenak",
     "makePredictionsSubtitle": "Aurreikusi 104 emaitzak eta txapelketako sariak.",
     "notMemberPredict": "Liga honetako kidea izan behar duzu aurreikuspenak egiteko.",
-    "browseLeagues": "Ligak Arakatu"
+    "browseLeagues": "Ligak Arakatu",
+    "knockoutReentryNotice": "Kanporaketen koadroa zuzendu da. Zure talde-faseko iragarpenak izoztuta eta aldatu gabe daude; mesedez, sartu berriro zure kanporaketa-faseko iragarpenak (zortzirenetik aurrera) eta bidali berriro."
   },
   "admin": {
     "title": "Admin",
@@ -409,7 +409,14 @@
     "expiresOn": "Iraungitze-data: {date}",
     "copyLink": "Esteka kopiatu",
     "revokeLink": "Esteka errebokatu",
-    "done": "Eginda"
+    "done": "Eginda",
+    "knockoutReentryOpen": "Kanporaketen berrirekitzea irekita",
+    "knockoutReentryOpened": "Kanporaketak berriz sartzeko leihoa irekita.",
+    "knockoutReentryClosed": "Kanporaketak berriz sartzeko leihoa itxita.",
+    "knockoutReentryDescription": "Aldi baterako, jokalariek kanporaketa-faseko iragarpenak baino ezin dituzte berriz sartu (hamaseirenetik aurrera) koadroa zuzendu ondoren. Talde-faseko eta sailkapen-iragarpenak izoztuta geratzen dira.",
+    "openKnockoutReentry": "Ireki kanporaketen berrirekitzea",
+    "closeKnockoutReentry": "Itxi kanporaketen berrirekitzea",
+    "knockoutReentryRequiresLock": "Blokeatu iragarpenak lehenik kanporaketen berrirekitzea gaitzeko."
   },
   "invite": {
     "joinTitle": "Gonbidatuta Zaude!",
@@ -439,7 +446,6 @@
     "INVALID_INPUT": "Datu baliogabeak.",
     "INVALID_OR_EXPIRED_TOKEN": "Pasahitza berrezartzeko esteka hau baliogabea da edo iraungi egin da.",
     "NAME_TOO_SHORT": "Izenak gutxienez 3 karaktere izan behar ditu.",
-
     "NAME_TOO_LONG": "Izenak gehienez 50 karaktere izan ditzake.",
     "PASSWORD_TOO_SHORT": "Pasahitzak gutxienez 8 karaktere izan behar ditu.",
     "PASSWORD_TOO_LONG": "Pasahitzak gehienez 72 karaktere izan ditzake.",
@@ -504,7 +510,6 @@
     "matchPredictionsTitle": "Partiden Aurreikuspenak",
     "matchPredictionsDesc": "Puntuak ematen dira emaitza zuzena (irabazi/berdinketa/galera) aurreikusteagatik eta emaitza zehatza asmatzeagatik. Bonusak pilatzen dira: emaitza zehatz batek emaitza bonusa eta zehaztasun bonusa jasotzen ditu. Puntuak handitzen dira ondorengo txandetan aurreikuspen zailagoak saritzeko.",
     "knockoutTeamMatchNote": "Kanporaketako partidetan, emaitza eta emaitza zehatzeko puntuak bakarrik irabaziko dituzu partida hori jokatzen duten bi taldeak ere zuzen asmatu badituzu. Talde bat zein fasetaraino iristen den aurreikustea bereiz puntuatzen da.",
-
     "stage": "Fasea",
     "correctOutcome": "Emaitza",
     "exactScore": "Zehatza",

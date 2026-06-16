@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCompetitionAction } from "@/app/[locale]/poll/actions";
-import { isCompetitionLocked } from "@/lib/action-utils";
+import { isCompetitionLocked, isKnockoutReentryOpen } from "@/lib/action-utils";
 import { CompetitionControls } from "@/components/admin/competition-controls";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,7 @@ export default async function AdminCompetitionPage() {
   }
 
   const isLocked = isCompetitionLocked(competition);
+  const isKnockoutReentry = isKnockoutReentryOpen(competition);
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,6 +42,7 @@ export default async function AdminCompetitionPage() {
             competitionId={competition.id}
             competitionName={competition.name}
             isLocked={isLocked}
+            isKnockoutReentryOpen={isKnockoutReentry}
           />
         </CardContent>
       </Card>
