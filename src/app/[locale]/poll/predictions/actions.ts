@@ -34,30 +34,6 @@ const cupPredictionBaseInclude = {
   },
 };
 
-async function verifyMembershipOwnership(userId: string, cupPredictionId: string) {
-  const cupPrediction = await prisma.cupPrediction.findUnique({
-    where: { id: cupPredictionId },
-    include: {
-      membership: { select: { userId: true, leagueId: true } },
-      competition: { select: { id: true, predictionsLockedAt: true } },
-    },
-  });
-
-  if (!cupPrediction) {
-    throw new Error("PREDICTION_NOT_FOUND");
-  }
-
-  if (cupPrediction.membership.userId !== userId) {
-    throw new Error("NOT_PREDICTION_OWNER");
-  }
-
-  if (isCompetitionLocked(cupPrediction.competition)) {
-    throw new Error("PREDICTIONS_LOCKED");
-  }
-
-  return cupPrediction;
-}
-
 function handlePredictionError(e: unknown): string {
   if (e instanceof Error) {
     const knownCodes = [
@@ -252,9 +228,9 @@ export async function submitFullCupPredictionAction(data: {
     // stay frozen — they were scored during the group stage).
     const { knockoutReentryOnly } = await assertEditableAndGetMode(competitionId);
 
-        // In re-entry mode, restrict match predictions to the EDITABLE knockout
-        // rounds only (Round of 16 onward). Group stage and Round of 32 are
-        // frozen (both preserved), so a tampered payload cannot edit them.
+    // In re-entry mode, restrict match predictions to the EDITABLE knockout
+    // rounds only (Round of 16 onward). Group stage and Round of 32 are
+    // frozen (both preserved), so a tampered payload cannot edit them.
     let knockoutMatchIdSet: Set<string> | null = null;
     if (knockoutReentryOnly) {
       const knockoutMatches = await prisma.match.findMany({
@@ -322,13 +298,33 @@ export async function submitFullCupPredictionAction(data: {
         }
       }
 
-      // Advancement predictions are knockout-related and always replaced.
-      // (In re-entry mode the ROUND_OF_32 set is recomputed identically from
-      // the still-frozen group picks, so this remains correct.)
-      await tx.advancementPrediction.deleteMany({ where: { cupPredictionId: cpId } });
-      if (advancementPredictions.length > 0) {
+      // Advancement predictions are knockout-related and replaced on submit.
+      // During knockout re-entry the ROUND_OF_32 advancement is group-derived
+      // and frozen, so we scope the delete + recreate to the editable knockout
+      // stages (Round of 16 onward) and never touch the preserved R32 rows —
+      // even if the client payload still contains them.
+      const editableAdvancementStages: MatchStage[] = [
+        "ROUND_OF_16",
+        "QUARTER_FINAL",
+        "SEMI_FINAL",
+        "FINAL",
+      ];
+      const editableAdvancementStageSet = new Set<string>(editableAdvancementStages);
+
+      await tx.advancementPrediction.deleteMany({
+        where: {
+          cupPredictionId: cpId,
+          ...(knockoutReentryOnly ? { stage: { in: editableAdvancementStages } } : {}),
+        },
+      });
+
+      const effectiveAdvancementPredictions = knockoutReentryOnly
+        ? advancementPredictions.filter((p) => editableAdvancementStageSet.has(p.stage))
+        : advancementPredictions;
+
+      if (effectiveAdvancementPredictions.length > 0) {
         await tx.advancementPrediction.createMany({
-          data: advancementPredictions.map((p) => ({
+          data: effectiveAdvancementPredictions.map((p) => ({
             cupPredictionId: cpId,
             stage: p.stage as MatchStage,
             teamId: p.teamId,
