@@ -228,7 +228,8 @@
     "bracketClickToEdit": "Fes clic a qualsevol targeta de partit per introduir la teva predicció. Els guanyadors avancen automàticament al quadre.",
     "tournamentAwards": "Premis del Torneig",
     "reviewAndSubmit": "Revisar i Enviar",
-    "groupFrozenDuringReentry": "Els pronòstics de la fase de grups estan congelats durant la reedició d'eliminatòries i es mostren només com a referència."
+    "groupFrozenDuringReentry": "Els pronòstics de la fase de grups estan congelats durant la reedició d'eliminatòries i es mostren només com a referència.",
+    "roundFrozenDuringReentry": "Aquesta ronda està congelada durant la reedició d'eliminatòries; s'ha conservat i es mostra només com a referència."
   },
   "predictions": {
     "title": "Prediccions de {name}",

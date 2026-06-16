@@ -228,7 +228,8 @@
     "bracketClickToEdit": "Egin klik edozein partidu-txarteletan zure pronostikoa sartzeko. Irabazleak automatikoki aurrera egiten dute koadroan.",
     "tournamentAwards": "Txapelketako Sariak",
     "reviewAndSubmit": "Berrikusi eta Bidali",
-    "groupFrozenDuringReentry": "Talde-faseko iragarpenak izoztuta daude kanporaketen berrirekitzean eta erreferentzia gisa baino ez dira erakusten."
+    "groupFrozenDuringReentry": "Talde-faseko iragarpenak izoztuta daude kanporaketen berrirekitzean eta erreferentzia gisa baino ez dira erakusten.",
+    "roundFrozenDuringReentry": "Erronda hau izoztuta dago kanporaketen berrirekitzean; gorde egin da eta erreferentzia gisa baino ez da erakusten."
   },
   "predictions": {
     "title": "{name}-ren Aurreikuspenak",

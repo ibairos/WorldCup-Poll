@@ -252,13 +252,13 @@ export async function submitFullCupPredictionAction(data: {
     // stay frozen — they were scored during the group stage).
     const { knockoutReentryOnly } = await assertEditableAndGetMode(competitionId);
 
-    // In re-entry mode, restrict match predictions to knockout matches only.
-    // Build the set of knockout matchIds for this competition so a tampered
-    // payload can't sneak group-stage edits through.
+        // In re-entry mode, restrict match predictions to the EDITABLE knockout
+        // rounds only (Round of 16 onward). Group stage and Round of 32 are
+        // frozen (both preserved), so a tampered payload cannot edit them.
     let knockoutMatchIdSet: Set<string> | null = null;
     if (knockoutReentryOnly) {
       const knockoutMatches = await prisma.match.findMany({
-        where: { competitionId, stage: { not: "GROUP" } },
+        where: { competitionId, stage: { notIn: ["GROUP", "ROUND_OF_32"] } },
         select: { id: true },
       });
       knockoutMatchIdSet = new Set(knockoutMatches.map((m) => m.id));

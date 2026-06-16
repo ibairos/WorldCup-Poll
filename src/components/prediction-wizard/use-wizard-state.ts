@@ -212,8 +212,8 @@ export function useWizardState(
       setState((prev) => {
         const match = matches.find((m) => m.id === matchId);
 
-        // During knockout re-entry, group-stage scores are frozen — ignore edits.
-        if (knockoutReentryOnly && match?.stage === "GROUP") {
+        // Group stage AND Round of 32 are frozen during knockout re-entry (both preserved); ignore edits.
+        if (knockoutReentryOnly && (match?.stage === "GROUP" || match?.stage === "ROUND_OF_32")) {
           return prev;
         }
 

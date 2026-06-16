@@ -17,11 +17,12 @@ interface KnockoutStepProps {
   getKnockoutTeamForMatch: (match: MatchData, side: "home" | "away") => string | null;
   updateMatchScore: (matchId: string, homeScore: number, awayScore: number) => void;
   setKnockoutAdvancer: (matchId: string, teamId: string) => void;
+  readOnly?: boolean;
 }
 
 export function KnockoutStep({
   stage, knockoutMatches, matchScores, knockoutAdvancers, teamName,
-  getKnockoutTeamForMatch, updateMatchScore, setKnockoutAdvancer,
+  getKnockoutTeamForMatch, updateMatchScore, setKnockoutAdvancer, readOnly = false,
 }: KnockoutStepProps) {
   const t = useTranslations("wizard");
   const tc = useTranslations("common");
@@ -43,7 +44,12 @@ export function KnockoutStep({
 
   return (
     <div className="space-y-3">
-      {!allResolved && (
+      {readOnly && (
+        <div className="rounded-lg border border-muted bg-muted/40 p-3 text-xs text-muted-foreground">
+          {t("roundFrozenDuringReentry")}
+        </div>
+      )}
+      {!allResolved && !readOnly && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
           {t("cantDetermineYet")}
         </div>
@@ -53,7 +59,7 @@ export function KnockoutStep({
         const awayTeamId = getKnockoutTeamForMatch(match, "away");
         const homeLabel = homeTeamId ? teamName(homeTeamId) : (match.placeholderHome ? translatePlaceholder(match.placeholderHome, tPh) : tc("tbd"));
         const awayLabel = awayTeamId ? teamName(awayTeamId) : (match.placeholderAway ? translatePlaceholder(match.placeholderAway, tPh) : tc("tbd"));
-        const canPredict = !!homeTeamId && !!awayTeamId;
+        const canPredict = !!homeTeamId && !!awayTeamId && !readOnly;
         const scoreEntry = matchScores[match.id];
         const isDraw = canPredict && scoreEntry && scoreEntry.homeScore === scoreEntry.awayScore;
         const currentAdvancer = knockoutAdvancers[match.id];
@@ -72,7 +78,7 @@ export function KnockoutStep({
               onChange={(h, a) => updateMatchScore(match.id, h, a)}
               disabled={!canPredict}
             />
-            {!canPredict && (
+            {!canPredict && !readOnly && (
               <p className="text-xs text-muted-foreground italic text-center">
                 {(match.placeholderHome?.includes("3rd") || match.placeholderAway?.includes("3rd"))
                   ? t("thirdPlaceUnresolvable")
