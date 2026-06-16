@@ -138,7 +138,8 @@
     "points": "Points",
     "leagueManagement": "League Management",
     "currentLeague": "League",
-    "switchLeague": "Switch league"
+    "switchLeague": "Switch league",
+    "editKnockoutPredictions": "Edit knockout predictions"
   },
   "leaderboard": {
     "title": "Leaderboard",

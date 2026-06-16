@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getCompetitionAction, getMyLeaguesAction, getTodayMatchesAction } from "@/app/[locale]/poll/actions";
 import { getLeaderboardAction } from "@/app/[locale]/poll/leaderboard/actions";
-import { isCompetitionLocked } from "@/lib/action-utils";
+import { isCompetitionLocked, isKnockoutReentryOpen } from "@/lib/action-utils";
 import { teamDisplayName, translatePlaceholder } from "@/lib/team-display";
 import { formatMadridTime } from "@/lib/utils";
 
@@ -29,6 +29,7 @@ export default async function PollDashboardPage() {
   ]);
 
   const isLocked = isCompetitionLocked(competition);
+  const canPredict = isLocked === false || isKnockoutReentryOpen(competition);
 
   return (
     <div className="flex flex-col gap-6">
@@ -191,7 +192,7 @@ export default async function PollDashboardPage() {
         </Card>
       </div>
 
-      {!isLocked && myLeagues.length > 0 && (
+      {canPredict && myLeagues.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t("yourPredictions")}</CardTitle>

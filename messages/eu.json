@@ -138,7 +138,8 @@
     "points": "Puntuak",
     "leagueManagement": "Ligaren Kudeaketa",
     "currentLeague": "Liga",
-    "switchLeague": "Liga aldatu"
+    "switchLeague": "Liga aldatu",
+    "editKnockoutPredictions": "Editatu kanporaketen iragarpenak"
   },
   "leaderboard": {
     "title": "Sailkapena",

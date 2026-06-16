@@ -138,7 +138,8 @@
     "points": "Punts",
     "leagueManagement": "Gestió de la Lliga",
     "currentLeague": "Lliga",
-    "switchLeague": "Canviar de lliga"
+    "switchLeague": "Canviar de lliga",
+    "editKnockoutPredictions": "Editar pronòstics d'eliminatòries"
   },
   "leaderboard": {
     "title": "Classificació",

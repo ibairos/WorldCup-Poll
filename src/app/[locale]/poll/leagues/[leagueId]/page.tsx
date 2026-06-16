@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { getLeagueDetailAction, getCompetitionAction } from "@/app/[locale]/poll/actions";
-import { isCompetitionLocked } from "@/lib/action-utils";
+import { isCompetitionLocked, isKnockoutReentryOpen } from "@/lib/action-utils";
 import { getUserRoleAction } from "@/lib/auth-utils";
 import { LeaveLeagueButton } from "@/components/leave-league-button";
 import { LeagueAdminCard } from "@/components/admin/league-admin-card";
@@ -48,6 +48,8 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
   const league = leagueResult.data;
   const userId = leagueResult.userId;
   const isLocked = isCompetitionLocked(competition);
+  const reentryOpen = isKnockoutReentryOpen(competition);
+  const canPredict = (!isLocked || reentryOpen) && !!competition;
 
   const membersWithPoints = league.memberships
     .map((m) => {
@@ -84,13 +86,13 @@ export default async function LeagueDetailPage({ params }: LeagueDetailPageProps
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {!isLocked && competition && (
+          {canPredict && (
             <Link
               href={`/poll/leagues/${leagueId}/predict`}
               className={cn(buttonVariants({ size: "sm" }))}
             >
               <Trophy className="mr-1 size-4" />
-              {t("makePredictions")}
+              {reentryOpen ? t("editKnockoutPredictions") : t("makePredictions")}
             </Link>
           )}
           <LeaveLeagueButton

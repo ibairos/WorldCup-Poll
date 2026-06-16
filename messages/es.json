@@ -138,7 +138,8 @@
     "points": "Puntos",
     "leagueManagement": "Gestión de la Liga",
     "currentLeague": "Liga",
-    "switchLeague": "Cambiar de liga"
+    "switchLeague": "Cambiar de liga",
+    "editKnockoutPredictions": "Editar pronósticos de eliminatorias"
   },
   "leaderboard": {
     "title": "Clasificación",
