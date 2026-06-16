@@ -248,7 +248,8 @@
     "makePredictionsSubtitle": "Predict all 104 match scores and tournament awards.",
     "notMemberPredict": "You must be a member of this league to make predictions.",
     "browseLeagues": "Browse Leagues",
-    "knockoutReentryNotice": "The knockout bracket was corrected. Your group-stage picks are frozen and unchanged — please re-enter your knockout-stage predictions (Round of 16 onward) and submit again."
+    "knockoutReentryNotice": "The knockout bracket was corrected. Your group-stage picks are frozen and unchanged — please re-enter your knockout-stage predictions (Round of 16 onward) and submit again.",
+    "reentryBanner": "Knockout bracket corrected — your group-stage and Round-of-32 picks are unchanged. Please <link>re-enter your Round of 16 → Final predictions</link> before June 21."
   },
   "admin": {
     "title": "Admin",
