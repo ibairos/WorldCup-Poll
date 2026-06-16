@@ -183,6 +183,84 @@ describe("R16 / QF / SF / 3rd / Final placeholder structure", () => {
   });
 });
 
+describe("Exact FIFA Annex C wiring (Regulations Art. 12.6–12.11)", () => {
+  // Authoritative source: docs/FWC26_regulations_EN.pdf, Article 12 ("Group and
+  // knockout stages"). These golden assertions pin the exact match-number wiring
+  // so a future edit cannot silently re-scramble the bracket (cf. commit 0aebf83).
+  const r32ByNumber = new Map(R32_PLACEHOLDERS.map((p) => [p.matchNumber, [p.placeholderHome, p.placeholderAway] as const]));
+  const r16ByNumber = new Map(R16_PAIRINGS.map((p) => [p.matchNumber, [p.placeholderHome, p.placeholderAway] as const]));
+  const qfByNumber = new Map(QF_PAIRINGS.map((p) => [p.matchNumber, [p.placeholderHome, p.placeholderAway] as const]));
+  const sfByNumber = new Map(SF_PAIRINGS.map((p) => [p.matchNumber, [p.placeholderHome, p.placeholderAway] as const]));
+
+  it("R32 (M73–M88) matches Art. 12.6 exactly", () => {
+    const expected: Record<number, [string, string]> = {
+      73: ["Runner-up Group A", "Runner-up Group B"],
+      74: ["Winner Group E", "3rd Group A/B/C/D/F"],
+      75: ["Winner Group F", "Runner-up Group C"],
+      76: ["Winner Group C", "Runner-up Group F"],
+      77: ["Winner Group I", "3rd Group C/D/F/G/H"],
+      78: ["Runner-up Group E", "Runner-up Group I"],
+      79: ["Winner Group A", "3rd Group C/E/F/H/I"],
+      80: ["Winner Group L", "3rd Group E/H/I/J/K"],
+      81: ["Winner Group D", "3rd Group B/E/F/I/J"],
+      82: ["Winner Group G", "3rd Group A/E/H/I/J"],
+      83: ["Runner-up Group K", "Runner-up Group L"],
+      84: ["Winner Group H", "Runner-up Group J"],
+      85: ["Winner Group B", "3rd Group E/F/G/I/J"],
+      86: ["Winner Group J", "Runner-up Group H"],
+      87: ["Winner Group K", "3rd Group D/E/I/J/L"],
+      88: ["Runner-up Group D", "Runner-up Group G"],
+    };
+    for (const [num, pair] of Object.entries(expected)) {
+      expect(r32ByNumber.get(Number(num)), `M${num}`).toEqual(pair);
+    }
+  });
+
+  it("R16 (M89–M96) matches Art. 12.7 exactly", () => {
+    const expected: Record<number, [string, string]> = {
+      89: ["Winner Match 74", "Winner Match 77"],
+      90: ["Winner Match 73", "Winner Match 75"],
+      91: ["Winner Match 76", "Winner Match 78"],
+      92: ["Winner Match 79", "Winner Match 80"],
+      93: ["Winner Match 83", "Winner Match 84"],
+      94: ["Winner Match 81", "Winner Match 82"],
+      95: ["Winner Match 86", "Winner Match 88"],
+      96: ["Winner Match 85", "Winner Match 87"],
+    };
+    for (const [num, pair] of Object.entries(expected)) {
+      expect(r16ByNumber.get(Number(num)), `M${num}`).toEqual(pair);
+    }
+  });
+
+  it("QF (M97–M100) matches Art. 12.8 exactly", () => {
+    const expected: Record<number, [string, string]> = {
+      97: ["Winner Match 89", "Winner Match 90"],
+      98: ["Winner Match 93", "Winner Match 94"],
+      99: ["Winner Match 91", "Winner Match 92"],
+      100: ["Winner Match 95", "Winner Match 96"],
+    };
+    for (const [num, pair] of Object.entries(expected)) {
+      expect(qfByNumber.get(Number(num)), `M${num}`).toEqual(pair);
+    }
+  });
+
+  it("SF (M101–M102) matches Art. 12.9 exactly", () => {
+    expect(sfByNumber.get(101)).toEqual(["Winner Match 97", "Winner Match 98"]);
+    expect(sfByNumber.get(102)).toEqual(["Winner Match 99", "Winner Match 100"]);
+  });
+
+  it("third-place (M103) and final (M104) match Art. 12.10–12.11 exactly", () => {
+    expect([THIRD_PLACE_PAIRING.placeholderHome, THIRD_PLACE_PAIRING.placeholderAway]).toEqual([
+      "Loser Match 101",
+      "Loser Match 102",
+    ]);
+    expect([FINAL_PAIRING.placeholderHome, FINAL_PAIRING.placeholderAway]).toEqual([
+      "Winner Match 101",
+      "Winner Match 102",
+    ]);
+  });
+});
+
 describe("Aggregate KNOCKOUT_PLACEHOLDERS", () => {
   it("contains exactly 32 entries (16 R32 + 8 R16 + 4 QF + 2 SF + 3rd + Final)", () => {
     expect(KNOCKOUT_PLACEHOLDERS).toHaveLength(16 + 8 + 4 + 2 + 1 + 1);
