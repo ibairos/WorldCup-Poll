@@ -6,70 +6,10 @@ import {
   buildR32PlaceholderMapping,
 } from "@/lib/prediction-utils";
 import type { MatchScore } from "@/lib/prediction-utils";
+import { resolveKnockoutTeam } from "@/lib/bracket-resolution";
 import { loadState, saveState } from "./wizard-storage";
 import type { MatchData, TeamData, WizardState, MatchScoreEntry, InitialPrediction } from "./types";
 import { TOTAL_STEPS } from "./types";
-
-function resolveKnockoutTeam(
-  match: MatchData,
-  side: "home" | "away",
-  allMatches: MatchData[],
-  matchScores: Record<string, MatchScoreEntry>,
-  knockoutAdvancers: Record<string, string>,
-  r32PlaceholderMap: Map<string, string>,
-  depth: number = 0
-): string | null {
-  if (depth > 10) return null;
-
-  const placeholder = side === "home" ? match.placeholderHome : match.placeholderAway;
-
-  if (match.stage === "ROUND_OF_32") {
-    if (placeholder) {
-      return r32PlaceholderMap.get(placeholder) ?? null;
-    }
-    return side === "home" ? match.homeTeamId : match.awayTeamId;
-  }
-
-  if (!placeholder) return null;
-
-  const winnerMatch = /^Winner Match (\d+)$/i.exec(placeholder);
-  if (winnerMatch) {
-    const matchNum = parseInt(winnerMatch[1]);
-    const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
-    if (sourceMatch) {
-      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
-      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
-      if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
-        const { homeScore, awayScore } = matchScores[sourceMatch.id];
-        if (homeScore > awayScore) return sourceHome;
-        if (awayScore > homeScore) return sourceAway;
-        return knockoutAdvancers[sourceMatch.id] || null;
-      }
-    }
-  }
-
-  const loserMatch = /^Loser Match (\d+)$/i.exec(placeholder);
-  if (loserMatch) {
-    const matchNum = parseInt(loserMatch[1]);
-    const sourceMatch = allMatches.find((m) => m.matchNumber === matchNum);
-    if (sourceMatch) {
-      const sourceHome = resolveKnockoutTeam(sourceMatch, "home", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
-      const sourceAway = resolveKnockoutTeam(sourceMatch, "away", allMatches, matchScores, knockoutAdvancers, r32PlaceholderMap, depth + 1);
-      if (sourceHome && sourceAway && matchScores[sourceMatch.id]) {
-        const { homeScore, awayScore } = matchScores[sourceMatch.id];
-        if (homeScore > awayScore) return sourceAway;
-        if (awayScore > homeScore) return sourceHome;
-        const advancer = knockoutAdvancers[sourceMatch.id];
-        if (advancer) {
-          return advancer === sourceHome ? sourceAway : sourceHome;
-        }
-        return null;
-      }
-    }
-  }
-
-  return null;
-}
 
 function clearDownstreamAdvancers(
   matchNumber: number,
