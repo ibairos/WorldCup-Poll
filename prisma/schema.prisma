@@ -130,6 +130,7 @@ model Competition {
   predictionsLockedAt   DateTime?
   knockoutReentryOpenAt DateTime?
   bracketRemediatedAt   DateTime?
+  staleStatePurgedAt    DateTime?
   matches               Match[]
   cupPredictions        CupPrediction[]
 
