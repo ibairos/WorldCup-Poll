@@ -229,16 +229,18 @@ export async function submitFullCupPredictionAction(data: {
     const { knockoutReentryOnly } = await assertEditableAndGetMode(competitionId);
 
     // In re-entry mode, restrict match predictions to the EDITABLE knockout
-    // rounds only (Round of 16 onward). Group stage and Round of 32 are
-    // frozen (both preserved), so a tampered payload cannot edit them.
+    // rounds (Round of 32 onward). Only the group stage is frozen, so a
+    // tampered payload cannot edit group matches. The Round of 32 is editable
+    // because its opponents were corrected by the FIFA Annex C fix.
     let knockoutMatchIdSet: Set<string> | null = null;
     if (knockoutReentryOnly) {
       const knockoutMatches = await prisma.match.findMany({
-        where: { competitionId, stage: { notIn: ["GROUP", "ROUND_OF_32"] } },
+        where: { competitionId, stage: { not: "GROUP" } },
         select: { id: true },
       });
       knockoutMatchIdSet = new Set(knockoutMatches.map((m) => m.id));
     }
+
 
     const effectiveMatchPredictions = knockoutReentryOnly
       ? matchPredictions.filter((p) => knockoutMatchIdSet!.has(p.matchId))

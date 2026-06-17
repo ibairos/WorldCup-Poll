@@ -250,8 +250,9 @@
     "makePredictionsSubtitle": "Predice los 104 resultados y los premios del torneo.",
     "notMemberPredict": "Debes ser miembro de esta liga para hacer predicciones.",
     "browseLeagues": "Explorar Ligas",
-    "knockoutReentryNotice": "Se ha corregido el cuadro de eliminatorias. Tus pronósticos de la fase de grupos están congelados y sin cambios; vuelve a introducir tus pronósticos de eliminatorias (desde octavos) y envíalos de nuevo.",
-    "reentryBanner": "Cuadro de eliminatorias corregido — tus pronósticos de fase de grupos y de dieciseisavos no cambian. <link>Vuelve a introducir tus pronósticos desde octavos hasta la final</link> antes del 21 de junio."
+    "knockoutReentryNotice": "Se ha corregido el cuadro de eliminatorias. Tus pronósticos de la fase de grupos están congelados y sin cambios; revisa y vuelve a introducir tus pronósticos de eliminatorias (desde dieciseisavos) y envíalos de nuevo. Los rivales de los dieciseisavos se han corregido para coincidir con el cuadro oficial de la FIFA.",
+    "reentryBanner": "Cuadro de eliminatorias corregido — tus pronósticos de fase de grupos no cambian, pero se han corregido los rivales de los dieciseisavos. <link>Revisa y vuelve a introducir tus pronósticos desde dieciseisavos hasta la final</link> antes del 21 de junio."
+
   },
   "admin": {
     "title": "Admin",

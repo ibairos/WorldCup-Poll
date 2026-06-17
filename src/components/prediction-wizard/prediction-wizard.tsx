@@ -23,11 +23,12 @@ import type { MatchData, TeamData, PlayerData, InitialPrediction, MatchScoreEntr
 import { TOTAL_STEPS, STEP_LABEL_KEYS, KNOCKOUT_STEP_STAGES, THIRD_PLACE_AND_FINAL } from "./types";
 
 // Wizard steps: 1–12 group stage, 13 Round of 32, 14 Round of 16, 15 QF,
-// 16 SF, 17 3rd/Final. During knockout re-entry the group stage AND the
-// Round of 32 are frozen (R32 was preserved losslessly), so re-entry starts
-// on the Round of 16 (step 14).
-const ROUND_OF_32_STEP = 13;
-const REENTRY_FIRST_EDITABLE_STEP = 14;
+// 16 SF, 17 3rd/Final. During knockout re-entry only the group stage is
+// frozen (already scored); the Round of 32 IS editable (its opponents were
+// corrected by the FIFA Annex C fix), so re-entry starts on the Round of 32
+// (step 13).
+const REENTRY_FIRST_EDITABLE_STEP = 13;
+
 
 function getWinnerFromScore(
   homeTeamId: string, awayTeamId: string, score: MatchScoreEntry,
@@ -58,10 +59,8 @@ function isStepComplete(
   }
 
   if (step >= 13 && step <= 17) {
-    // During knockout re-entry the Round of 32 is frozen (preserved) and
-    // already complete — it is not re-edited.
-    if (knockoutReentryOnly && step === ROUND_OF_32_STEP) return true;
     const stageKey = KNOCKOUT_STEP_STAGES[step];
+
     const stageMatches = knockoutMatches.filter((m) => {
       if (stageKey === THIRD_PLACE_AND_FINAL) {
         return m.stage === "THIRD_PLACE" || m.stage === "FINAL";
@@ -104,11 +103,13 @@ interface PredictionWizardProps {
   initialPrediction?: InitialPrediction;
   /**
    * When true, the competition is locked but the knockout-only re-entry window
-   * is open: the group-stage steps and the Round of 32 are shown read-only
-   * (both were preserved), the wizard starts on the Round of 16 step, and only
-   * Round-of-16-onward data is persisted on submit.
+   * is open: the group-stage steps are shown read-only (already scored), the
+   * wizard starts on the Round of 32 step, and only knockout-stage data
+   * (Round of 32 onward) is persisted on submit. The Round of 32 is editable
+   * because its opponents were corrected by the FIFA Annex C fix.
    */
   knockoutReentryOnly?: boolean;
+
 }
 
 export function PredictionWizard({
@@ -292,8 +293,7 @@ export function PredictionWizard({
 
     if (step >= 13 && step <= 17) {
       const stageKey = KNOCKOUT_STEP_STAGES[step];
-      // The Round of 32 is frozen during knockout re-entry (it was preserved).
-      const stepReadOnly = knockoutReentryOnly && step === ROUND_OF_32_STEP;
+      // All knockout rounds (Round of 32 onward) are editable during re-entry.
       return (
         <KnockoutStep
           stage={typeof stageKey === "string" ? stageKey : stageKey[0]}
@@ -304,10 +304,11 @@ export function PredictionWizard({
           getKnockoutTeamForMatch={getKnockoutTeamForMatch}
           updateMatchScore={updateMatchScore}
           setKnockoutAdvancer={setKnockoutAdvancer}
-          readOnly={stepReadOnly}
+          readOnly={false}
         />
       );
     }
+
 
     if (step === 18) {
       return (

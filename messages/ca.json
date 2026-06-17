@@ -250,8 +250,9 @@
     "makePredictionsSubtitle": "Prediu els 104 resultats i els premis del torneig.",
     "notMemberPredict": "Has de ser membre d'aquesta lliga per fer prediccions.",
     "browseLeagues": "Explorar Lligues",
-    "knockoutReentryNotice": "S'ha corregit el quadre d'eliminatòries. Els teus pronòstics de la fase de grups estan congelats i sense canvis; torna a introduir els teus pronòstics d'eliminatòries (des de vuitens) i envia'ls de nou.",
-    "reentryBanner": "Quadre d'eliminatòries corregit — els teus pronòstics de fase de grups i de setzens no canvien. <link>Torna a introduir els teus pronòstics des de vuitens fins a la final</link> abans del 21 de juny."
+    "knockoutReentryNotice": "S'ha corregit el quadre d'eliminatòries. Els teus pronòstics de la fase de grups estan congelats i sense canvis; revisa i torna a introduir els teus pronòstics d'eliminatòries (des de setzens) i envia'ls de nou. Els rivals dels setzens s'han corregit per coincidir amb el quadre oficial de la FIFA.",
+    "reentryBanner": "Quadre d'eliminatòries corregit — els teus pronòstics de fase de grups no canvien, però s'han corregit els rivals dels setzens. <link>Revisa i torna a introduir els teus pronòstics des de setzens fins a la final</link> abans del 21 de juny."
+
   },
   "admin": {
     "title": "Admin",

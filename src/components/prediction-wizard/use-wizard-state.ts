@@ -152,10 +152,13 @@ export function useWizardState(
       setState((prev) => {
         const match = matches.find((m) => m.id === matchId);
 
-        // Group stage AND Round of 32 are frozen during knockout re-entry (both preserved); ignore edits.
-        if (knockoutReentryOnly && (match?.stage === "GROUP" || match?.stage === "ROUND_OF_32")) {
+        // Group stage is frozen during knockout re-entry (already scored);
+        // ignore edits. Round of 32 IS editable in re-entry — its opponents
+        // were corrected by the FIFA Annex C fix and users may revise picks.
+        if (knockoutReentryOnly && match?.stage === "GROUP") {
           return prev;
         }
+
 
         const touched = prev.touchedMatches.includes(matchId)
           ? prev.touchedMatches

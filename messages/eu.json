@@ -250,8 +250,9 @@
     "makePredictionsSubtitle": "Aurreikusi 104 emaitzak eta txapelketako sariak.",
     "notMemberPredict": "Liga honetako kidea izan behar duzu aurreikuspenak egiteko.",
     "browseLeagues": "Ligak Arakatu",
-    "knockoutReentryNotice": "Kanporaketen koadroa zuzendu da. Zure talde-faseko iragarpenak izoztuta eta aldatu gabe daude; mesedez, sartu berriro zure kanporaketa-faseko iragarpenak (zortzirenetik aurrera) eta bidali berriro.",
-    "reentryBanner": "Kanporaketen koadroa zuzendu da — zure talde-faseko eta hamaseirenetako iragarpenak ez dira aldatu. <link>Sartu berriro zortzirenetik finalera arteko iragarpenak</link> ekainaren 21a baino lehen."
+    "knockoutReentryNotice": "Kanporaketen koadroa zuzendu da. Zure talde-faseko iragarpenak izoztuta eta aldatu gabe daude; mesedez, berrikusi eta sartu berriro zure kanporaketa-faseko iragarpenak (hamaseirenetik aurrera) eta bidali berriro. Hamaseirenetako aurkariak FIFAren koadro ofizialarekin bat etortzeko zuzendu dira.",
+    "reentryBanner": "Kanporaketen koadroa zuzendu da — zure talde-faseko iragarpenak ez dira aldatu, baina hamaseirenetako aurkariak zuzendu dira. <link>Berrikusi eta sartu berriro hamaseirenetik finalera arteko iragarpenak</link> ekainaren 21a baino lehen."
+
   },
   "admin": {
     "title": "Admin",
