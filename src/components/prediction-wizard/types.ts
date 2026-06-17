@@ -34,6 +34,7 @@ export interface MatchScoreEntry {
 
 export interface WizardState {
   competitionId?: string;
+  schemaVersion?: number;
   currentStep: number;
   matchScores: Record<string, MatchScoreEntry>;
   knockoutAdvancers: Record<string, string>;
