@@ -553,15 +553,23 @@ describe("[phase 4] assignThirdPlaceToSlots determinism", () => {
     return out;
   }
 
-  it("uses the empty FIFA lookup and falls back to the algorithm", () => {
-    // Sanity: the lookup is empty until the FIFA Annex C is transcribed,
-    // so every call goes through the deterministic backtracking algorithm.
-    expect(FIFA_2026_THIRD_PLACE_LOOKUP.size).toBe(0);
-    const result = assignThirdPlaceToSlots(qualifyingGroups, slots);
-    expect(result.size).toBe(8);
+  it("falls back to the deterministic algorithm when the key is not in the FIFA lookup", () => {
+    // The FIFA Annex C lookup only contains keys for the 8-of-12 qualifying
+    // combinations (8-letter keys). A shorter custom set with its own slots
+    // has no entry, so it exercises the deterministic backtracking fallback.
+    const customSlots = [
+      { placeholder: "3rd Group A/B/C/D/F", acceptedGroups: ["A", "B", "C", "D", "F"] },
+      { placeholder: "3rd Group C/D/F/G/H", acceptedGroups: ["C", "D", "F", "G", "H"] },
+      { placeholder: "3rd Group B/E/F/I/J", acceptedGroups: ["B", "E", "F", "I", "J"] },
+      { placeholder: "3rd Group D/E/I/J/L", acceptedGroups: ["D", "E", "I", "J", "L"] },
+    ];
+    const customGroups = ["A", "B", "C", "D"];
+    expect(FIFA_2026_THIRD_PLACE_LOOKUP.has("ABCD")).toBe(false);
+    const result = assignThirdPlaceToSlots(customGroups, customSlots);
+    expect(result.size).toBe(4);
     // Every assigned group must come from the qualifying set.
     for (const g of result.values()) {
-      expect(qualifyingGroups).toContain(g);
+      expect(customGroups).toContain(g);
     }
   });
 
@@ -579,10 +587,13 @@ describe("[phase 4] assignThirdPlaceToSlots determinism", () => {
   });
 
   it("uses the FIFA lookup when an entry exists for the qualifying-groups key", () => {
-    // Pre-populate one entry with a known mapping. The lookup is keyed by
-    // the alphabetically-sorted concatenation of qualifying letters; for
-    // ["A", "B", "C", "D", "E", "F", "G", "H"] that's "ABCDEFGH".
+    // Temporarily override one real entry with a known mapping. The lookup is
+    // keyed by the alphabetically-sorted concatenation of qualifying letters;
+    // for ["A", "B", "C", "D", "E", "F", "G", "H"] that's "ABCDEFGH". We
+    // save/restore the original (now a real Annex C entry) so this test
+    // doesn't clobber it for other tests.
     const lookupKey = "ABCDEFGH";
+    const original = FIFA_2026_THIRD_PLACE_LOOKUP.get(lookupKey);
     const fakeMapping: Record<string, string> = {
       "3rd Group A/B/C/D/F": "B",
       "3rd Group C/D/F/G/H": "C",
@@ -607,7 +618,64 @@ describe("[phase 4] assignThirdPlaceToSlots determinism", () => {
       const reorderedResult = assignThirdPlaceToSlots(reordered, slots);
       expect([...reorderedResult.entries()]).toEqual([...result.entries()]);
     } finally {
-      FIFA_2026_THIRD_PLACE_LOOKUP.delete(lookupKey);
+      if (original) {
+        FIFA_2026_THIRD_PLACE_LOOKUP.set(lookupKey, original);
+      } else {
+        FIFA_2026_THIRD_PLACE_LOOKUP.delete(lookupKey);
+      }
     }
+  });
+});
+
+describe("[fifa annex c] FIFA_2026_THIRD_PLACE_LOOKUP integrity", () => {
+  // Accepted groups per R32 third-place placeholder (the 5 groups listed in
+  // each slot string).
+  const PLACEHOLDER_ACCEPTED_GROUPS: Record<string, string[]> = {
+    "3rd Group C/E/F/H/I": ["C", "E", "F", "H", "I"],
+    "3rd Group E/F/G/I/J": ["E", "F", "G", "I", "J"],
+    "3rd Group B/E/F/I/J": ["B", "E", "F", "I", "J"],
+    "3rd Group A/B/C/D/F": ["A", "B", "C", "D", "F"],
+    "3rd Group A/E/H/I/J": ["A", "E", "H", "I", "J"],
+    "3rd Group C/D/F/G/H": ["C", "D", "F", "G", "H"],
+    "3rd Group D/E/I/J/L": ["D", "E", "I", "J", "L"],
+    "3rd Group E/H/I/J/K": ["E", "H", "I", "J", "K"],
+  };
+
+  it("contains all 495 FIFA Annex C combinations", () => {
+    expect(FIFA_2026_THIRD_PLACE_LOOKUP.size).toBe(495);
+  });
+
+  it("every entry assigns 8 slots, each from its placeholder's accepted groups, and the assigned letters equal the key", () => {
+    for (const [key, mapping] of FIFA_2026_THIRD_PLACE_LOOKUP.entries()) {
+      const placeholders = Object.keys(mapping);
+      expect(placeholders).toHaveLength(8);
+
+      const assignedLetters: string[] = [];
+      for (const [placeholder, group] of Object.entries(mapping)) {
+        const accepted = PLACEHOLDER_ACCEPTED_GROUPS[placeholder];
+        expect(accepted, `unknown placeholder "${placeholder}" in key ${key}`).toBeDefined();
+        expect(accepted).toContain(group);
+        assignedLetters.push(group);
+      }
+
+      // The 8 assigned group letters are exactly the key's letters.
+      expect([...assignedLetters].sort().join("")).toBe(key);
+    }
+  });
+
+  it("decodes the BCDEFHIL combination to FIFA's published assignment (Annex C row 153)", () => {
+    // Regression for the reported disagreement. Groups {B,C,D,E,F,H,I,L}
+    // qualify their third-placed teams. The FIFA-correct routing is:
+    const expected: Record<string, string> = {
+      "3rd Group A/B/C/D/F": "D", // Winner E hosts 3rd D
+      "3rd Group C/D/F/G/H": "F", // Winner I hosts 3rd F
+      "3rd Group C/E/F/H/I": "C", // Winner A hosts 3rd C
+      "3rd Group E/H/I/J/K": "I", // Winner L hosts 3rd I
+      "3rd Group B/E/F/I/J": "B", // Winner D hosts 3rd B
+      "3rd Group A/E/H/I/J": "H", // Winner G hosts 3rd H
+      "3rd Group E/F/G/I/J": "E", // Winner B hosts 3rd E
+      "3rd Group D/E/I/J/L": "L", // Winner K hosts 3rd L
+    };
+    expect(FIFA_2026_THIRD_PLACE_LOOKUP.get("BCDEFHIL")).toEqual(expected);
   });
 });

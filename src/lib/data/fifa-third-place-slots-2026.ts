@@ -7,32 +7,615 @@
  *   string (e.g. `"3rd Group A/B/C/D/F"`) to the group letter assigned to that
  *   slot (e.g. `"B"`).
  *
- * Example shape:
+ * Source: FIFA Tournament Regulations, Annex C ("Identification of the eight
+ * best third-placed teams"), for the Canada-Mexico-USA 2026 World Cup. The
+ * published table has 8 columns, one per group WINNER that hosts a
+ * best-third-placed team in the Round of 32, and 495 rows — one per possible
+ * combination of which 8 of the 12 groups send their third-placed team
+ * through.
  *
- *   ```ts
- *   FIFA_2026_THIRD_PLACE_LOOKUP.set("ABCDEFGH", {
- *     "3rd Group A/B/C/D/F": "A",
- *     "3rd Group C/D/F/G/H": "C",
- *     "3rd Group C/E/F/H/I": "F",
- *     "3rd Group E/H/I/J/K": "H",
- *     "3rd Group A/E/H/I/J": "E",
- *     "3rd Group B/E/F/I/J": "B",
- *     "3rd Group E/F/G/I/J": "G",
- *     "3rd Group D/E/I/J/L": "D",
- *   });
- *   ```
+ * The columns, in the order FIFA prints them, are the winners of groups
+ * A, B, D, E, G, I, K, L (see `COLUMN_ORDER`). Each maps to exactly one R32
+ * third-place slot placeholder used by this app's bracket layout
+ * (`prisma/data/knockout-layout.ts`):
  *
- * As of the 2026 World Cup, FIFA has published the full table in Annex C of
- * the tournament regulations. This file scaffolds the lookup but the full
- * 495 entries have NOT been transcribed yet — they MUST be sourced verbatim
- * from the FIFA regulations PDF before populating this map. Until populated,
- * `assignThirdPlaceToSlots` in `src/lib/prediction-utils.ts` falls back to a
- * deterministic backtracking algorithm. The algorithm produces a valid
- * assignment but may not match FIFA's choice when multiple valid assignments
- * exist.
+ *   Winner A → match 79 → "3rd Group C/E/F/H/I"
+ *   Winner B → match 85 → "3rd Group E/F/G/I/J"
+ *   Winner D → match 81 → "3rd Group B/E/F/I/J"
+ *   Winner E → match 74 → "3rd Group A/B/C/D/F"
+ *   Winner G → match 82 → "3rd Group A/E/H/I/J"
+ *   Winner I → match 77 → "3rd Group C/D/F/G/H"
+ *   Winner K → match 87 → "3rd Group D/E/I/J/L"
+ *   Winner L → match 80 → "3rd Group E/H/I/J/K"
  *
- * TODO: populate from FIFA Annex C (see
- *   https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026
- *   for the latest tournament regulations).
+ * Each cell holds a `3X` token meaning "the third-placed team from group X is
+ * routed into this winner's slot". The 8 cell values in a row are exactly the
+ * 8 qualifying group letters, so their sorted concatenation is the lookup key.
+ *
+ * `FIFA_2026_THIRD_PLACE_LOOKUP` is built by parsing the verbatim
+ * `FIFA_ANNEX_C_RAW` table below at module load. When a key is present,
+ * `assignThirdPlaceToSlots` in `src/lib/prediction-utils.ts` uses it
+ * verbatim; the deterministic backtracking fallback only runs for keys not in
+ * the table (which, for the real 12-group / 8-slot bracket, should never
+ * happen).
  */
-export const FIFA_2026_THIRD_PLACE_LOOKUP: Map<string, Record<string, string>> = new Map();
+
+/**
+ * Winner columns in the exact order FIFA prints them in the Annex C table
+ * header (`1A 1B 1D 1E 1G 1I 1K 1L`).
+ */
+export const COLUMN_ORDER: readonly string[] = ["A", "B", "D", "E", "G", "I", "K", "L"];
+
+/**
+ * Maps each Annex C winner column to this app's R32 third-place slot
+ * placeholder string. See the file header for the winner → match → placeholder
+ * derivation.
+ */
+export const WINNER_COLUMN_TO_PLACEHOLDER: Readonly<Record<string, string>> = {
+  A: "3rd Group C/E/F/H/I",
+  B: "3rd Group E/F/G/I/J",
+  D: "3rd Group B/E/F/I/J",
+  E: "3rd Group A/B/C/D/F",
+  G: "3rd Group A/E/H/I/J",
+  I: "3rd Group C/D/F/G/H",
+  K: "3rd Group D/E/I/J/L",
+  L: "3rd Group E/H/I/J/K",
+};
+
+/**
+ * Verbatim FIFA Annex C table. Each line is `<rowNumber> <8 cells>` where the
+ * 8 cells correspond to `COLUMN_ORDER` and each cell is a `3X` token. Kept as
+ * a raw string for auditability against the published regulations PDF.
+ */
+const FIFA_ANNEX_C_RAW = `
+1 3E 3J 3I 3F 3H 3G 3L 3K
+2 3H 3G 3I 3D 3J 3F 3L 3K
+3 3E 3J 3I 3D 3H 3G 3L 3K
+4 3E 3J 3I 3D 3H 3F 3L 3K
+5 3E 3G 3I 3D 3J 3F 3L 3K
+6 3E 3G 3J 3D 3H 3F 3L 3K
+7 3E 3G 3I 3D 3H 3F 3L 3K
+8 3E 3G 3J 3D 3H 3F 3L 3I
+9 3E 3G 3J 3D 3H 3F 3I 3K
+10 3H 3G 3I 3C 3J 3F 3L 3K
+11 3E 3J 3I 3C 3H 3G 3L 3K
+12 3E 3J 3I 3C 3H 3F 3L 3K
+13 3E 3G 3I 3C 3J 3F 3L 3K
+14 3E 3G 3J 3C 3H 3F 3L 3K
+15 3E 3G 3I 3C 3H 3F 3L 3K
+16 3E 3G 3J 3C 3H 3F 3L 3I
+17 3E 3G 3J 3C 3H 3F 3I 3K
+18 3H 3G 3I 3C 3J 3D 3L 3K
+19 3C 3J 3I 3D 3H 3F 3L 3K
+20 3C 3G 3I 3D 3J 3F 3L 3K
+21 3C 3G 3J 3D 3H 3F 3L 3K
+22 3C 3G 3I 3D 3H 3F 3L 3K
+23 3C 3G 3J 3D 3H 3F 3L 3I
+24 3C 3G 3J 3D 3H 3F 3I 3K
+25 3E 3J 3I 3C 3H 3D 3L 3K
+26 3E 3G 3I 3C 3J 3D 3L 3K
+27 3E 3G 3J 3C 3H 3D 3L 3K
+28 3E 3G 3I 3C 3H 3D 3L 3K
+29 3E 3G 3J 3C 3H 3D 3L 3I
+30 3E 3G 3J 3C 3H 3D 3I 3K
+31 3C 3J 3E 3D 3I 3F 3L 3K
+32 3C 3J 3E 3D 3H 3F 3L 3K
+33 3C 3E 3I 3D 3H 3F 3L 3K
+34 3C 3J 3E 3D 3H 3F 3L 3I
+35 3C 3J 3E 3D 3H 3F 3I 3K
+36 3C 3G 3E 3D 3J 3F 3L 3K
+37 3C 3G 3E 3D 3I 3F 3L 3K
+38 3C 3G 3E 3D 3J 3F 3L 3I
+39 3C 3G 3E 3D 3J 3F 3I 3K
+40 3C 3G 3E 3D 3H 3F 3L 3K
+41 3C 3G 3J 3D 3H 3F 3L 3E
+42 3C 3G 3J 3D 3H 3F 3E 3K
+43 3C 3G 3E 3D 3H 3F 3L 3I
+44 3C 3G 3E 3D 3H 3F 3I 3K
+45 3C 3G 3J 3D 3H 3F 3E 3I
+46 3H 3J 3B 3F 3I 3G 3L 3K
+47 3E 3J 3I 3B 3H 3G 3L 3K
+48 3E 3J 3B 3F 3I 3H 3L 3K
+49 3E 3J 3B 3F 3I 3G 3L 3K
+50 3E 3J 3B 3F 3H 3G 3L 3K
+51 3E 3G 3B 3F 3I 3H 3L 3K
+52 3E 3J 3B 3F 3H 3G 3L 3I
+53 3E 3J 3B 3F 3H 3G 3I 3K
+54 3H 3J 3B 3D 3I 3G 3L 3K
+55 3H 3J 3B 3D 3I 3F 3L 3K
+56 3I 3G 3B 3D 3J 3F 3L 3K
+57 3H 3G 3B 3D 3J 3F 3L 3K
+58 3H 3G 3B 3D 3I 3F 3L 3K
+59 3H 3G 3B 3D 3J 3F 3L 3I
+60 3H 3G 3B 3D 3J 3F 3I 3K
+61 3E 3J 3B 3D 3I 3H 3L 3K
+62 3E 3J 3B 3D 3I 3G 3L 3K
+63 3E 3J 3B 3D 3H 3G 3L 3K
+64 3E 3G 3B 3D 3I 3H 3L 3K
+65 3E 3J 3B 3D 3H 3G 3L 3I
+66 3E 3J 3B 3D 3H 3G 3I 3K
+67 3E 3J 3B 3D 3I 3F 3L 3K
+68 3E 3J 3B 3D 3H 3F 3L 3K
+69 3E 3I 3B 3D 3H 3F 3L 3K
+70 3E 3J 3B 3D 3H 3F 3L 3I
+71 3E 3J 3B 3D 3H 3F 3I 3K
+72 3E 3G 3B 3D 3J 3F 3L 3K
+73 3E 3G 3B 3D 3I 3F 3L 3K
+74 3E 3G 3B 3D 3J 3F 3L 3I
+75 3E 3G 3B 3D 3J 3F 3I 3K
+76 3E 3G 3B 3D 3H 3F 3L 3K
+77 3H 3G 3B 3D 3J 3F 3L 3E
+78 3H 3G 3B 3D 3J 3F 3E 3K
+79 3E 3G 3B 3D 3H 3F 3L 3I
+80 3E 3G 3B 3D 3H 3F 3I 3K
+81 3H 3G 3B 3D 3J 3F 3E 3I
+82 3H 3J 3B 3C 3I 3G 3L 3K
+83 3H 3J 3B 3C 3I 3F 3L 3K
+84 3I 3G 3B 3C 3J 3F 3L 3K
+85 3H 3G 3B 3C 3J 3F 3L 3K
+86 3H 3G 3B 3C 3I 3F 3L 3K
+87 3H 3G 3B 3C 3J 3F 3L 3I
+88 3H 3G 3B 3C 3J 3F 3I 3K
+89 3E 3J 3B 3C 3I 3H 3L 3K
+90 3E 3J 3B 3C 3I 3G 3L 3K
+91 3E 3J 3B 3C 3H 3G 3L 3K
+92 3E 3G 3B 3C 3I 3H 3L 3K
+93 3E 3J 3B 3C 3H 3G 3L 3I
+94 3E 3J 3B 3C 3H 3G 3I 3K
+95 3E 3J 3B 3C 3I 3F 3L 3K
+96 3E 3J 3B 3C 3H 3F 3L 3K
+97 3E 3I 3B 3C 3H 3F 3L 3K
+98 3E 3J 3B 3C 3H 3F 3L 3I
+99 3E 3J 3B 3C 3H 3F 3I 3K
+100 3E 3G 3B 3C 3J 3F 3L 3K
+101 3E 3G 3B 3C 3I 3F 3L 3K
+102 3E 3G 3B 3C 3J 3F 3L 3I
+103 3E 3G 3B 3C 3J 3F 3I 3K
+104 3E 3G 3B 3C 3H 3F 3L 3K
+105 3H 3G 3B 3C 3J 3F 3L 3E
+106 3H 3G 3B 3C 3J 3F 3E 3K
+107 3E 3G 3B 3C 3H 3F 3L 3I
+108 3E 3G 3B 3C 3H 3F 3I 3K
+109 3H 3G 3B 3C 3J 3F 3E 3I
+110 3H 3J 3B 3C 3I 3D 3L 3K
+111 3I 3G 3B 3C 3J 3D 3L 3K
+112 3H 3G 3B 3C 3J 3D 3L 3K
+113 3H 3G 3B 3C 3I 3D 3L 3K
+114 3H 3G 3B 3C 3J 3D 3L 3I
+115 3H 3G 3B 3C 3J 3D 3I 3K
+116 3C 3J 3B 3D 3I 3F 3L 3K
+117 3C 3J 3B 3D 3H 3F 3L 3K
+118 3C 3I 3B 3D 3H 3F 3L 3K
+119 3C 3J 3B 3D 3H 3F 3L 3I
+120 3C 3J 3B 3D 3H 3F 3I 3K
+121 3C 3G 3B 3D 3J 3F 3L 3K
+122 3C 3G 3B 3D 3I 3F 3L 3K
+123 3C 3G 3B 3D 3J 3F 3L 3I
+124 3C 3G 3B 3D 3J 3F 3I 3K
+125 3C 3G 3B 3D 3H 3F 3L 3K
+126 3C 3G 3B 3D 3H 3F 3L 3J
+127 3H 3G 3B 3C 3J 3F 3D 3K
+128 3C 3G 3B 3D 3H 3F 3L 3I
+129 3C 3G 3B 3D 3H 3F 3I 3K
+130 3H 3G 3B 3C 3J 3F 3D 3I
+131 3E 3J 3B 3C 3I 3D 3L 3K
+132 3E 3J 3B 3C 3H 3D 3L 3K
+133 3E 3I 3B 3C 3H 3D 3L 3K
+134 3E 3J 3B 3C 3H 3D 3L 3I
+135 3E 3J 3B 3C 3H 3D 3I 3K
+136 3E 3G 3B 3C 3J 3D 3L 3K
+137 3E 3G 3B 3C 3I 3D 3L 3K
+138 3E 3G 3B 3C 3J 3D 3L 3I
+139 3E 3G 3B 3C 3J 3D 3I 3K
+140 3E 3G 3B 3C 3H 3D 3L 3K
+141 3H 3G 3B 3C 3J 3D 3L 3E
+142 3H 3G 3B 3C 3J 3D 3E 3K
+143 3E 3G 3B 3C 3H 3D 3L 3I
+144 3E 3G 3B 3C 3H 3D 3I 3K
+145 3H 3G 3B 3C 3J 3D 3E 3I
+146 3C 3J 3B 3D 3E 3F 3L 3K
+147 3C 3E 3B 3D 3I 3F 3L 3K
+148 3C 3J 3B 3D 3E 3F 3L 3I
+149 3C 3J 3B 3D 3E 3F 3I 3K
+150 3C 3E 3B 3D 3H 3F 3L 3K
+151 3C 3J 3B 3D 3H 3F 3L 3E
+152 3C 3J 3B 3D 3H 3F 3E 3K
+153 3C 3E 3B 3D 3H 3F 3L 3I
+154 3C 3E 3B 3D 3H 3F 3I 3K
+155 3C 3J 3B 3D 3H 3F 3E 3I
+156 3C 3G 3B 3D 3E 3F 3L 3K
+157 3C 3G 3B 3D 3J 3F 3L 3E
+158 3C 3G 3B 3D 3J 3F 3E 3K
+159 3C 3G 3B 3D 3E 3F 3L 3I
+160 3C 3G 3B 3D 3E 3F 3I 3K
+161 3C 3G 3B 3D 3J 3F 3E 3I
+162 3C 3G 3B 3D 3H 3F 3L 3E
+163 3C 3G 3B 3D 3H 3F 3E 3K
+164 3H 3G 3B 3C 3J 3F 3D 3E
+165 3C 3G 3B 3D 3H 3F 3E 3I
+166 3H 3J 3I 3F 3A 3G 3L 3K
+167 3E 3J 3I 3A 3H 3G 3L 3K
+168 3E 3J 3I 3F 3A 3H 3L 3K
+169 3E 3J 3I 3F 3A 3G 3L 3K
+170 3E 3G 3J 3F 3A 3H 3L 3K
+171 3E 3G 3I 3F 3A 3H 3L 3K
+172 3E 3G 3J 3F 3A 3H 3L 3I
+173 3E 3G 3J 3F 3A 3H 3I 3K
+174 3H 3J 3I 3D 3A 3G 3L 3K
+175 3H 3J 3I 3D 3A 3F 3L 3K
+176 3I 3G 3J 3D 3A 3F 3L 3K
+177 3H 3G 3J 3D 3A 3F 3L 3K
+178 3H 3G 3I 3D 3A 3F 3L 3K
+179 3H 3G 3J 3D 3A 3F 3L 3I
+180 3H 3G 3J 3D 3A 3F 3I 3K
+181 3E 3J 3I 3D 3A 3H 3L 3K
+182 3E 3J 3I 3D 3A 3G 3L 3K
+183 3E 3G 3J 3D 3A 3H 3L 3K
+184 3E 3G 3I 3D 3A 3H 3L 3K
+185 3E 3G 3J 3D 3A 3H 3L 3I
+186 3E 3G 3J 3D 3A 3H 3I 3K
+187 3E 3J 3I 3D 3A 3F 3L 3K
+188 3H 3J 3E 3D 3A 3F 3L 3K
+189 3H 3E 3I 3D 3A 3F 3L 3K
+190 3H 3J 3E 3D 3A 3F 3L 3I
+191 3H 3J 3E 3D 3A 3F 3I 3K
+192 3E 3G 3J 3D 3A 3F 3L 3K
+193 3E 3G 3I 3D 3A 3F 3L 3K
+194 3E 3G 3J 3D 3A 3F 3L 3I
+195 3E 3G 3J 3D 3A 3F 3I 3K
+196 3H 3G 3E 3D 3A 3F 3L 3K
+197 3H 3G 3J 3D 3A 3F 3L 3E
+198 3H 3G 3J 3D 3A 3F 3E 3K
+199 3H 3G 3E 3D 3A 3F 3L 3I
+200 3H 3G 3E 3D 3A 3F 3I 3K
+201 3H 3G 3J 3D 3A 3F 3E 3I
+202 3H 3J 3I 3C 3A 3G 3L 3K
+203 3H 3J 3I 3C 3A 3F 3L 3K
+204 3I 3G 3J 3C 3A 3F 3L 3K
+205 3H 3G 3J 3C 3A 3F 3L 3K
+206 3H 3G 3I 3C 3A 3F 3L 3K
+207 3H 3G 3J 3C 3A 3F 3L 3I
+208 3H 3G 3J 3C 3A 3F 3I 3K
+209 3E 3J 3I 3C 3A 3H 3L 3K
+210 3E 3J 3I 3C 3A 3G 3L 3K
+211 3E 3G 3J 3C 3A 3H 3L 3K
+212 3E 3G 3I 3C 3A 3H 3L 3K
+213 3E 3G 3J 3C 3A 3H 3L 3I
+214 3E 3G 3J 3C 3A 3H 3I 3K
+215 3E 3J 3I 3C 3A 3F 3L 3K
+216 3H 3J 3E 3C 3A 3F 3L 3K
+217 3H 3E 3I 3C 3A 3F 3L 3K
+218 3H 3J 3E 3C 3A 3F 3L 3I
+219 3H 3J 3E 3C 3A 3F 3I 3K
+220 3E 3G 3J 3C 3A 3F 3L 3K
+221 3E 3G 3I 3C 3A 3F 3L 3K
+222 3E 3G 3J 3C 3A 3F 3L 3I
+223 3E 3G 3J 3C 3A 3F 3I 3K
+224 3H 3G 3E 3C 3A 3F 3L 3K
+225 3H 3G 3J 3C 3A 3F 3L 3E
+226 3H 3G 3J 3C 3A 3F 3E 3K
+227 3H 3G 3E 3C 3A 3F 3L 3I
+228 3H 3G 3E 3C 3A 3F 3I 3K
+229 3H 3G 3J 3C 3A 3F 3E 3I
+230 3H 3J 3I 3C 3A 3D 3L 3K
+231 3I 3G 3J 3C 3A 3D 3L 3K
+232 3H 3G 3J 3C 3A 3D 3L 3K
+233 3H 3G 3I 3C 3A 3D 3L 3K
+234 3H 3G 3J 3C 3A 3D 3L 3I
+235 3H 3G 3J 3C 3A 3D 3I 3K
+236 3C 3J 3I 3D 3A 3F 3L 3K
+237 3H 3J 3F 3C 3A 3D 3L 3K
+238 3H 3F 3I 3C 3A 3D 3L 3K
+239 3H 3J 3F 3C 3A 3D 3L 3I
+240 3H 3J 3F 3C 3A 3D 3I 3K
+241 3C 3G 3J 3D 3A 3F 3L 3K
+242 3C 3G 3I 3D 3A 3F 3L 3K
+243 3C 3G 3J 3D 3A 3F 3L 3I
+244 3C 3G 3J 3D 3A 3F 3I 3K
+245 3H 3G 3F 3C 3A 3D 3L 3K
+246 3C 3G 3J 3D 3A 3F 3L 3H
+247 3H 3G 3J 3C 3A 3F 3D 3K
+248 3H 3G 3F 3C 3A 3D 3L 3I
+249 3H 3G 3F 3C 3A 3D 3I 3K
+250 3H 3G 3J 3C 3A 3F 3D 3I
+251 3E 3J 3I 3C 3A 3D 3L 3K
+252 3H 3J 3E 3C 3A 3D 3L 3K
+253 3H 3E 3I 3C 3A 3D 3L 3K
+254 3H 3J 3E 3C 3A 3D 3L 3I
+255 3H 3J 3E 3C 3A 3D 3I 3K
+256 3E 3G 3J 3C 3A 3D 3L 3K
+257 3E 3G 3I 3C 3A 3D 3L 3K
+258 3E 3G 3J 3C 3A 3D 3L 3I
+259 3E 3G 3J 3C 3A 3D 3I 3K
+260 3H 3G 3E 3C 3A 3D 3L 3K
+261 3H 3G 3J 3C 3A 3D 3L 3E
+262 3H 3G 3J 3C 3A 3D 3E 3K
+263 3H 3G 3E 3C 3A 3D 3L 3I
+264 3H 3G 3E 3C 3A 3D 3I 3K
+265 3H 3G 3J 3C 3A 3D 3E 3I
+266 3C 3J 3E 3D 3A 3F 3L 3K
+267 3C 3E 3I 3D 3A 3F 3L 3K
+268 3C 3J 3E 3D 3A 3F 3L 3I
+269 3C 3J 3E 3D 3A 3F 3I 3K
+270 3H 3E 3F 3C 3A 3D 3L 3K
+271 3H 3J 3F 3C 3A 3D 3L 3E
+272 3H 3J 3E 3C 3A 3F 3D 3K
+273 3H 3E 3F 3C 3A 3D 3L 3I
+274 3H 3E 3F 3C 3A 3D 3I 3K
+275 3H 3J 3E 3C 3A 3F 3D 3I
+276 3C 3G 3E 3D 3A 3F 3L 3K
+277 3C 3G 3J 3D 3A 3F 3L 3E
+278 3C 3G 3J 3D 3A 3F 3E 3K
+279 3C 3G 3E 3D 3A 3F 3L 3I
+280 3C 3G 3E 3D 3A 3F 3I 3K
+281 3C 3G 3J 3D 3A 3F 3E 3I
+282 3H 3G 3F 3C 3A 3D 3L 3E
+283 3H 3G 3E 3C 3A 3F 3D 3K
+284 3H 3G 3J 3C 3A 3F 3D 3E
+285 3H 3G 3E 3C 3A 3F 3D 3I
+286 3H 3J 3B 3A 3I 3G 3L 3K
+287 3H 3J 3B 3A 3I 3F 3L 3K
+288 3I 3J 3B 3F 3A 3G 3L 3K
+289 3H 3J 3B 3F 3A 3G 3L 3K
+290 3H 3G 3B 3A 3I 3F 3L 3K
+291 3H 3J 3B 3F 3A 3G 3L 3I
+292 3H 3J 3B 3F 3A 3G 3I 3K
+293 3E 3J 3B 3A 3I 3H 3L 3K
+294 3E 3J 3B 3A 3I 3G 3L 3K
+295 3E 3J 3B 3A 3H 3G 3L 3K
+296 3E 3G 3B 3A 3I 3H 3L 3K
+297 3E 3J 3B 3A 3H 3G 3L 3I
+298 3E 3J 3B 3A 3H 3G 3I 3K
+299 3E 3J 3B 3A 3I 3F 3L 3K
+300 3E 3J 3B 3F 3A 3H 3L 3K
+301 3E 3I 3B 3F 3A 3H 3L 3K
+302 3E 3J 3B 3F 3A 3H 3L 3I
+303 3E 3J 3B 3F 3A 3H 3I 3K
+304 3E 3J 3B 3F 3A 3G 3L 3K
+305 3E 3G 3B 3A 3I 3F 3L 3K
+306 3E 3J 3B 3F 3A 3G 3L 3I
+307 3E 3J 3B 3F 3A 3G 3I 3K
+308 3E 3G 3B 3F 3A 3H 3L 3K
+309 3H 3J 3B 3F 3A 3G 3L 3E
+310 3H 3J 3B 3F 3A 3G 3E 3K
+311 3E 3G 3B 3F 3A 3H 3L 3I
+312 3E 3G 3B 3F 3A 3H 3I 3K
+313 3H 3J 3B 3F 3A 3G 3E 3I
+314 3I 3J 3B 3D 3A 3H 3L 3K
+315 3I 3J 3B 3D 3A 3G 3L 3K
+316 3H 3J 3B 3D 3A 3G 3L 3K
+317 3I 3G 3B 3D 3A 3H 3L 3K
+318 3H 3J 3B 3D 3A 3G 3L 3I
+319 3H 3J 3B 3D 3A 3G 3I 3K
+320 3I 3J 3B 3D 3A 3F 3L 3K
+321 3H 3J 3B 3D 3A 3F 3L 3K
+322 3H 3I 3B 3D 3A 3F 3L 3K
+323 3H 3J 3B 3D 3A 3F 3L 3I
+324 3H 3J 3B 3D 3A 3F 3I 3K
+325 3F 3J 3B 3D 3A 3G 3L 3K
+326 3I 3G 3B 3D 3A 3F 3L 3K
+327 3F 3J 3B 3D 3A 3G 3L 3I
+328 3F 3J 3B 3D 3A 3G 3I 3K
+329 3H 3G 3B 3D 3A 3F 3L 3K
+330 3H 3G 3B 3D 3A 3F 3L 3J
+331 3H 3G 3B 3D 3A 3F 3J 3K
+332 3H 3G 3B 3D 3A 3F 3L 3I
+333 3H 3G 3B 3D 3A 3F 3I 3K
+334 3H 3G 3B 3D 3A 3F 3I 3J
+335 3E 3J 3B 3A 3I 3D 3L 3K
+336 3E 3J 3B 3D 3A 3H 3L 3K
+337 3E 3I 3B 3D 3A 3H 3L 3K
+338 3E 3J 3B 3D 3A 3H 3L 3I
+339 3E 3J 3B 3D 3A 3H 3I 3K
+340 3E 3J 3B 3D 3A 3G 3L 3K
+341 3E 3G 3B 3A 3I 3D 3L 3K
+342 3E 3J 3B 3D 3A 3G 3L 3I
+343 3E 3J 3B 3D 3A 3G 3I 3K
+344 3E 3G 3B 3D 3A 3H 3L 3K
+345 3H 3J 3B 3D 3A 3G 3L 3E
+346 3H 3J 3B 3D 3A 3G 3E 3K
+347 3E 3G 3B 3D 3A 3H 3L 3I
+348 3E 3G 3B 3D 3A 3H 3I 3K
+349 3H 3J 3B 3D 3A 3G 3E 3I
+350 3E 3J 3B 3D 3A 3F 3L 3K
+351 3E 3I 3B 3D 3A 3F 3L 3K
+352 3E 3J 3B 3D 3A 3F 3L 3I
+353 3E 3J 3B 3D 3A 3F 3I 3K
+354 3H 3E 3B 3D 3A 3F 3L 3K
+355 3H 3J 3B 3D 3A 3F 3L 3E
+356 3H 3J 3B 3D 3A 3F 3E 3K
+357 3H 3E 3B 3D 3A 3F 3L 3I
+358 3H 3E 3B 3D 3A 3F 3I 3K
+359 3H 3J 3B 3D 3A 3F 3E 3I
+360 3E 3G 3B 3D 3A 3F 3L 3K
+361 3E 3G 3B 3D 3A 3F 3L 3J
+362 3E 3G 3B 3D 3A 3F 3J 3K
+363 3E 3G 3B 3D 3A 3F 3L 3I
+364 3E 3G 3B 3D 3A 3F 3I 3K
+365 3E 3G 3B 3D 3A 3F 3I 3J
+366 3H 3G 3B 3D 3A 3F 3L 3E
+367 3H 3G 3B 3D 3A 3F 3E 3K
+368 3H 3G 3B 3D 3A 3F 3E 3J
+369 3H 3G 3B 3D 3A 3F 3E 3I
+370 3I 3J 3B 3C 3A 3H 3L 3K
+371 3I 3J 3B 3C 3A 3G 3L 3K
+372 3H 3J 3B 3C 3A 3G 3L 3K
+373 3I 3G 3B 3C 3A 3H 3L 3K
+374 3H 3J 3B 3C 3A 3G 3L 3I
+375 3H 3J 3B 3C 3A 3G 3I 3K
+376 3I 3J 3B 3C 3A 3F 3L 3K
+377 3H 3J 3B 3C 3A 3F 3L 3K
+378 3H 3I 3B 3C 3A 3F 3L 3K
+379 3H 3J 3B 3C 3A 3F 3L 3I
+380 3H 3J 3B 3C 3A 3F 3I 3K
+381 3C 3J 3B 3F 3A 3G 3L 3K
+382 3I 3G 3B 3C 3A 3F 3L 3K
+383 3C 3J 3B 3F 3A 3G 3L 3I
+384 3C 3J 3B 3F 3A 3G 3I 3K
+385 3H 3G 3B 3C 3A 3F 3L 3K
+386 3H 3G 3B 3C 3A 3F 3L 3J
+387 3H 3G 3B 3C 3A 3F 3J 3K
+388 3H 3G 3B 3C 3A 3F 3L 3I
+389 3H 3G 3B 3C 3A 3F 3I 3K
+390 3H 3G 3B 3C 3A 3F 3I 3J
+391 3E 3J 3B 3A 3I 3C 3L 3K
+392 3E 3J 3B 3C 3A 3H 3L 3K
+393 3E 3I 3B 3C 3A 3H 3L 3K
+394 3E 3J 3B 3C 3A 3H 3L 3I
+395 3E 3J 3B 3C 3A 3H 3I 3K
+396 3E 3J 3B 3C 3A 3G 3L 3K
+397 3E 3G 3B 3A 3I 3C 3L 3K
+398 3E 3J 3B 3C 3A 3G 3L 3I
+399 3E 3J 3B 3C 3A 3G 3I 3K
+400 3E 3G 3B 3C 3A 3H 3L 3K
+401 3H 3J 3B 3C 3A 3G 3L 3E
+402 3H 3J 3B 3C 3A 3G 3E 3K
+403 3E 3G 3B 3C 3A 3H 3L 3I
+404 3E 3G 3B 3C 3A 3H 3I 3K
+405 3H 3J 3B 3C 3A 3G 3E 3I
+406 3E 3J 3B 3C 3A 3F 3L 3K
+407 3E 3I 3B 3C 3A 3F 3L 3K
+408 3E 3J 3B 3C 3A 3F 3L 3I
+409 3E 3J 3B 3C 3A 3F 3I 3K
+410 3H 3E 3B 3C 3A 3F 3L 3K
+411 3H 3J 3B 3C 3A 3F 3L 3E
+412 3H 3J 3B 3C 3A 3F 3E 3K
+413 3H 3E 3B 3C 3A 3F 3L 3I
+414 3H 3E 3B 3C 3A 3F 3I 3K
+415 3H 3J 3B 3C 3A 3F 3E 3I
+416 3E 3G 3B 3C 3A 3F 3L 3K
+417 3E 3G 3B 3C 3A 3F 3L 3J
+418 3E 3G 3B 3C 3A 3F 3J 3K
+419 3E 3G 3B 3C 3A 3F 3L 3I
+420 3E 3G 3B 3C 3A 3F 3I 3K
+421 3E 3G 3B 3C 3A 3F 3I 3J
+422 3H 3G 3B 3C 3A 3F 3L 3E
+423 3H 3G 3B 3C 3A 3F 3E 3K
+424 3H 3G 3B 3C 3A 3F 3E 3J
+425 3H 3G 3B 3C 3A 3F 3E 3I
+426 3I 3J 3B 3C 3A 3D 3L 3K
+427 3H 3J 3B 3C 3A 3D 3L 3K
+428 3H 3I 3B 3C 3A 3D 3L 3K
+429 3H 3J 3B 3C 3A 3D 3L 3I
+430 3H 3J 3B 3C 3A 3D 3I 3K
+431 3C 3J 3B 3D 3A 3G 3L 3K
+432 3I 3G 3B 3C 3A 3D 3L 3K
+433 3C 3J 3B 3D 3A 3G 3L 3I
+434 3C 3J 3B 3D 3A 3G 3I 3K
+435 3H 3G 3B 3C 3A 3D 3L 3K
+436 3H 3G 3B 3C 3A 3D 3L 3J
+437 3H 3G 3B 3C 3A 3D 3J 3K
+438 3H 3G 3B 3C 3A 3D 3L 3I
+439 3H 3G 3B 3C 3A 3D 3I 3K
+440 3H 3G 3B 3C 3A 3D 3I 3J
+441 3C 3J 3B 3D 3A 3F 3L 3K
+442 3C 3I 3B 3D 3A 3F 3L 3K
+443 3C 3J 3B 3D 3A 3F 3L 3I
+444 3C 3J 3B 3D 3A 3F 3I 3K
+445 3H 3F 3B 3C 3A 3D 3L 3K
+446 3C 3J 3B 3D 3A 3F 3L 3H
+447 3H 3J 3B 3C 3A 3F 3D 3K
+448 3H 3F 3B 3C 3A 3D 3L 3I
+449 3H 3F 3B 3C 3A 3D 3I 3K
+450 3H 3J 3B 3C 3A 3F 3D 3I
+451 3C 3G 3B 3D 3A 3F 3L 3K
+452 3C 3G 3B 3D 3A 3F 3L 3J
+453 3C 3G 3B 3D 3A 3F 3J 3K
+454 3C 3G 3B 3D 3A 3F 3L 3I
+455 3C 3G 3B 3D 3A 3F 3I 3K
+456 3C 3G 3B 3D 3A 3F 3I 3J
+457 3C 3G 3B 3D 3A 3F 3L 3H
+458 3H 3G 3B 3C 3A 3F 3D 3K
+459 3H 3G 3B 3C 3A 3F 3D 3J
+460 3H 3G 3B 3C 3A 3F 3D 3I
+461 3E 3J 3B 3C 3A 3D 3L 3K
+462 3E 3I 3B 3C 3A 3D 3L 3K
+463 3E 3J 3B 3C 3A 3D 3L 3I
+464 3E 3J 3B 3C 3A 3D 3I 3K
+465 3H 3E 3B 3C 3A 3D 3L 3K
+466 3H 3J 3B 3C 3A 3D 3L 3E
+467 3H 3J 3B 3C 3A 3D 3E 3K
+468 3H 3E 3B 3C 3A 3D 3L 3I
+469 3H 3E 3B 3C 3A 3D 3I 3K
+470 3H 3J 3B 3C 3A 3D 3E 3I
+471 3E 3G 3B 3C 3A 3D 3L 3K
+472 3E 3G 3B 3C 3A 3D 3L 3J
+473 3E 3G 3B 3C 3A 3D 3J 3K
+474 3E 3G 3B 3C 3A 3D 3L 3I
+475 3E 3G 3B 3C 3A 3D 3I 3K
+476 3E 3G 3B 3C 3A 3D 3I 3J
+477 3H 3G 3B 3C 3A 3D 3L 3E
+478 3H 3G 3B 3C 3A 3D 3E 3K
+479 3H 3G 3B 3C 3A 3D 3E 3J
+480 3H 3G 3B 3C 3A 3D 3E 3I
+481 3C 3E 3B 3D 3A 3F 3L 3K
+482 3C 3J 3B 3D 3A 3F 3L 3E
+483 3C 3J 3B 3D 3A 3F 3E 3K
+484 3C 3E 3B 3D 3A 3F 3L 3I
+485 3C 3E 3B 3D 3A 3F 3I 3K
+486 3C 3J 3B 3D 3A 3F 3E 3I
+487 3H 3F 3B 3C 3A 3D 3L 3E
+488 3H 3E 3B 3C 3A 3F 3D 3K
+489 3H 3J 3B 3C 3A 3F 3D 3E
+490 3H 3E 3B 3C 3A 3F 3D 3I
+491 3C 3G 3B 3D 3A 3F 3L 3E
+492 3C 3G 3B 3D 3A 3F 3E 3K
+493 3C 3G 3B 3D 3A 3F 3E 3J
+494 3C 3G 3B 3D 3A 3F 3E 3I
+495 3H 3G 3B 3C 3A 3F 3D 3E
+`;
+
+/**
+ * Parse `FIFA_ANNEX_C_RAW` into the lookup map. Exported for testing.
+ *
+ * Each non-empty line is `<rowNumber> <cell> x8`. The leading row number is
+ * dropped; the remaining 8 cells map positionally to `COLUMN_ORDER`. A cell
+ * `3X` contributes group `X` to the winner column's placeholder. The key is
+ * the alphabetically-sorted concatenation of the 8 group letters.
+ *
+ * Throws if any line is malformed (wrong cell count or bad token), so a
+ * transcription error surfaces at load/test time rather than silently
+ * producing a wrong bracket.
+ */
+export function parseFifaAnnexC(raw: string): Map<string, Record<string, string>> {
+  const lookup = new Map<string, Record<string, string>>();
+
+  const lines = raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  for (const line of lines) {
+    const tokens = line.split(/\s+/);
+    // First token is the row number; the next 8 are the cells.
+    const cells = tokens.slice(1);
+    if (cells.length !== COLUMN_ORDER.length) {
+      throw new Error(
+        `FIFA Annex C parse error: expected ${COLUMN_ORDER.length} cells but got ${cells.length} in line "${line}"`
+      );
+    }
+
+    const mapping: Record<string, string> = {};
+    const groupLetters: string[] = [];
+
+    for (let i = 0; i < COLUMN_ORDER.length; i++) {
+      const cell = cells[i];
+      const cellMatch = /^3([A-L])$/.exec(cell);
+      if (!cellMatch) {
+        throw new Error(`FIFA Annex C parse error: bad cell "${cell}" in line "${line}"`);
+      }
+      const groupLetter = cellMatch[1];
+      const placeholder = WINNER_COLUMN_TO_PLACEHOLDER[COLUMN_ORDER[i]];
+      mapping[placeholder] = groupLetter;
+      groupLetters.push(groupLetter);
+    }
+
+    const key = [...groupLetters].sort().join("");
+    lookup.set(key, mapping);
+  }
+
+  return lookup;
+}
+
+export const FIFA_2026_THIRD_PLACE_LOOKUP: Map<string, Record<string, string>> =
+  parseFifaAnnexC(FIFA_ANNEX_C_RAW);
