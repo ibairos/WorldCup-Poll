@@ -61,11 +61,20 @@ export async function scoreAdvancementPredictions(
     advancedTeams.get(stage)!.add(m.awayTeamId);
   }
 
-  const groupMatches = await prisma.match.findMany({
-    where: { competitionId, stage: "GROUP", homeScore: { not: null } },
+  const allGroupMatches = await prisma.match.findMany({
+    where: { competitionId, stage: "GROUP" },
     select: { group: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true },
     orderBy: { matchNumber: "asc" },
   });
+
+  // R32 advancement can only be settled once the ENTIRE group stage is
+  // complete: the 8 best third-placed teams are ranked cross-group, so no
+  // group's qualifiers are final until every group match has a result.
+  const groupStageComplete =
+    allGroupMatches.length > 0 &&
+    allGroupMatches.every((m) => m.homeScore !== null && m.awayScore !== null);
+
+  const groupMatches = allGroupMatches.filter((m) => m.homeScore !== null);
 
   const teams = await prisma.team.findMany({
     select: { id: true, code: true },
@@ -79,12 +88,18 @@ export async function scoreAdvancementPredictions(
   });
   const slotCount = countThirdPlaceSlotsFromMatches(r32Matches);
 
-  const groupStandings = adaptAndComputeStandings(groupMatches, teamCodeById);
-  const r32TeamIds = deriveR32Teams(groupStandings, slotCount);
-  const r32Teams = new Set(r32TeamIds);
+  // Only credit R32 advancement once the group stage is fully complete. The
+  // group standings include every team that has played any match, so deriving
+  // R32 teams mid-group-stage would prematurely award points based on
+  // provisional standings. The `=== 32` check is kept as a secondary guard.
+  if (groupStageComplete) {
+    const groupStandings = adaptAndComputeStandings(groupMatches, teamCodeById);
+    const r32TeamIds = deriveR32Teams(groupStandings, slotCount);
+    const r32Teams = new Set(r32TeamIds);
 
-  if (r32Teams.size === 32) {
-    advancedTeams.set("ROUND_OF_32", r32Teams);
+    if (r32Teams.size === 32) {
+      advancedTeams.set("ROUND_OF_32", r32Teams);
+    }
   }
 
   const predictions = await prisma.advancementPrediction.findMany({
