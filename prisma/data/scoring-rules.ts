@@ -41,7 +41,7 @@ export const SCORING_RULES: ScoringRuleDefinition[] = [
   { name: "ADVANCEMENT_SEMI_FINAL", points: 4 },
   { name: "ADVANCEMENT_FINAL", points: 5 },
   // Group position predictions (per correct team-position pick)
-  { name: "GROUP_POSITION_CORRECT", points: 2 },
+  { name: "GROUP_POSITION_CORRECT", points: 1 },
   // Tournament predictions
   { name: "CHAMPION", points: 15 },
   { name: "RUNNER_UP", points: 7 },

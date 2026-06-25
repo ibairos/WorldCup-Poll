@@ -130,6 +130,33 @@ export default function RulesPage() {
           </div>
 
           <div>
+            <h3 className="mb-2 text-sm font-semibold">{t("groupPositionTitle")}</h3>
+            <p className="mb-3 text-xs text-muted-foreground">{t("groupPositionDesc")}</p>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("prediction")}</TableHead>
+                    <TableHead className="text-center">{t("pointsPerTeam")}</TableHead>
+                    <TableHead className="text-center">{t("teamsCount")}</TableHead>
+                    <TableHead className="text-center">{t("maxPoints")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="font-medium">{t("groupPositionRow")}</TableCell>
+                    <TableCell className="text-center">1</TableCell>
+                    <TableCell className="text-center">48</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant="secondary">48</Badge>
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+
+          <div>
             <h3 className="mb-2 text-sm font-semibold">{t("tournamentAwardsTitle")}</h3>
             <div className="overflow-x-auto">
               <Table>
