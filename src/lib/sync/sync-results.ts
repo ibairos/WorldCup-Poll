@@ -20,6 +20,7 @@ import type { NormalizedMatchResult } from "../football-data/normalizer";
 import { fdTeamToCode } from "../football-data/team-mapping";
 import { findBestPlayerMatch } from "../football-data/player-matcher";
 import { scoreAllForCompetition } from "../scoring";
+import { applyKnockoutHydration } from "../knockout-hydration";
 
 interface MappedMatch {
   matchId: string;
@@ -175,6 +176,10 @@ export async function syncResults(
   for (const competitionId of competitionsToRescore) {
     console.log(`\n🏆 Rescoring competition ${competitionId}...`);
     try {
+      const hydrated = await applyKnockoutHydration(competitionId);
+      if (hydrated > 0) {
+        console.log(`   🧩 Hydrated ${hydrated} knockout slot${hydrated === 1 ? "" : "s"}`);
+      }
       const result = await scoreAllForCompetition(competitionId);
       console.log(`   ✅ Rescored: ${JSON.stringify(result)}`);
     } catch (e) {

@@ -20,6 +20,7 @@ import { loadScoringRules, recalculateCupPredictionTotals, scoreAllForCompetitio
 import { loadFootballDataConfig } from "@/lib/football-data/config";
 import { FootballDataClient } from "@/lib/football-data/client";
 import { syncSquads, type SquadSyncResult } from "@/lib/sync/sync-squads";
+import { applyKnockoutHydration } from "@/lib/knockout-hydration";
 
 export async function enterMatchResultAction(data: {
   matchId: string;
@@ -67,6 +68,8 @@ export async function enterMatchResultAction(data: {
         advancingTeamId: resolvedAdvancingTeamId,
       },
     });
+
+    await applyKnockoutHydration(updatedMatch.competitionId);
 
     await scoreAllForCompetition(updatedMatch.competitionId);
 
@@ -310,6 +313,8 @@ export async function rescoreCompetitionAction(data: {
     if (!competition) {
       return { error: "COMPETITION_NOT_FOUND", result: null };
     }
+
+    await applyKnockoutHydration(data.competitionId);
 
     const result = await scoreAllForCompetition(data.competitionId);
 
