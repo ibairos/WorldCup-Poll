@@ -20,6 +20,7 @@ interface BracketMatchCardProps {
   advancerLabel?: string | null;
   homeAdvancerSelected?: boolean;
   awayAdvancerSelected?: boolean;
+  pointsEarned?: number;
   onScoreChange?: (homeScore: number, awayScore: number) => void;
   onAdvancerSelect?: (side: "home" | "away") => void;
   compact?: boolean;
@@ -40,6 +41,7 @@ export function BracketMatchCard({
   isDraw = false,
   homeAdvancerSelected = false,
   awayAdvancerSelected = false,
+  pointsEarned,
   onScoreChange,
   onAdvancerSelect,
   compact = false,
@@ -185,6 +187,11 @@ export function BracketMatchCard({
       {isDraw && hasScore && homeScore === awayScore && !homeAdvancerSelected && !awayAdvancerSelected && !interactive && (
         <div className="border-t px-1.5 py-0.5 text-center text-[9px] text-amber-600 dark:text-amber-400">
           Draw — TBD
+        </div>
+      )}
+      {pointsEarned !== undefined && pointsEarned > 0 && (
+        <div className="border-t px-1.5 py-0.5 text-center text-[9px] font-semibold text-emerald-700 dark:text-emerald-400">
+          +{pointsEarned} pts
         </div>
       )}
     </div>

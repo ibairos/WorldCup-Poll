@@ -105,17 +105,34 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                 const stagePredictions = prediction.advancementPredictions.filter((ap) => ap.stage === stage);
                 if (stagePredictions.length === 0) return null;
                 const stagePoints = stagePredictions.reduce((sum, ap) => sum + ap.pointsEarned, 0);
+                const hitCount = stagePredictions.filter((ap) => ap.pointsEarned > 0).length;
                 return (
                   <div key={stage}>
                     <div className="mb-1 flex items-center justify-between">
                       <p className="text-xs font-semibold text-muted-foreground">
                         {ts(stage)} ({t("teams", { count: stagePredictions.length })})
                       </p>
-                      {stagePoints > 0 && <Badge className="text-xs">{stagePoints}pts</Badge>}
+                      <div className="flex items-center gap-1">
+                        <span className="text-[10px] text-muted-foreground">
+                          {hitCount}/{stagePredictions.length}
+                        </span>
+                        {stagePoints > 0 && <Badge className="text-xs">{stagePoints}pts</Badge>}
+                      </div>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {stagePredictions.map((ap) => (
-                        <Badge key={ap.team.id} variant="secondary" className="text-xs">{teamDisplayName(tTeams(ap.team.code), ap.team.code)}</Badge>
+                        <Badge
+                          key={ap.team.id}
+                          variant={ap.pointsEarned > 0 ? "default" : "secondary"}
+                          className={cn(
+                            "text-xs",
+                            ap.pointsEarned > 0
+                              ? "bg-emerald-600 text-white hover:bg-emerald-600 dark:bg-emerald-700"
+                              : "opacity-70",
+                          )}
+                        >
+                          {teamDisplayName(tTeams(ap.team.code), ap.team.code)}
+                        </Badge>
                       ))}
                     </div>
                   </div>
@@ -204,6 +221,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
         const bracketScores: Record<string, { homeScore: number; awayScore: number }> = {};
         const bracketAdvancers: Record<string, string> = {};
         const bracketTeamLabels: Record<string, string> = {};
+        const bracketPoints: Record<string, number> = {};
 
         for (const mp of knockoutMatchPredictions) {
           bracketScores[mp.match.id] = { homeScore: mp.predictedHomeScore, awayScore: mp.predictedAwayScore };
@@ -217,6 +235,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
           if (predAway) bracketTeamLabels[predAway.id] = teamDisplayName(tTeams(predAway.code), predAway.code);
           if (mp.match.homeTeam) bracketTeamLabels[mp.match.homeTeam.id] = teamDisplayName(tTeams(mp.match.homeTeam.code), mp.match.homeTeam.code);
           if (mp.match.awayTeam) bracketTeamLabels[mp.match.awayTeam.id] = teamDisplayName(tTeams(mp.match.awayTeam.code), mp.match.awayTeam.code);
+          if (mp.pointsEarned > 0) bracketPoints[mp.match.id] = mp.pointsEarned;
         }
 
         return (
@@ -231,6 +250,7 @@ export default async function ViewPredictionPage({ params }: ViewPredictionPageP
                 teamLabels={bracketTeamLabels}
                 matchScores={bracketScores}
                 knockoutAdvancers={bracketAdvancers}
+                pointsByMatchId={bracketPoints}
               />
             </CardContent>
           </Card>

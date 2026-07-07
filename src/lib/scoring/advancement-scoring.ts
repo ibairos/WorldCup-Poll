@@ -44,15 +44,22 @@ export async function scoreAdvancementPredictions(
   competitionId: string,
   rules: ScoringRuleMap
 ): Promise<number> {
-  const completedMatches = await prisma.match.findMany({
-    where: { competitionId, homeScore: { not: null }, stage: { not: "GROUP" } },
+  // For R16 onward, a team "reached" a stage as soon as its match at that stage
+  // has both participants known — we don't wait for kickoff. The pairing at
+  // R16+ is fully determined by the previous match's actual result, so once
+  // Match.homeTeamId / Match.awayTeamId are hydrated the advancement is
+  // settled. R32 is different: its participants depend on cross-group
+  // third-place ranking, so it stays gated on `groupStageComplete` below.
+  const knockoutMatches = await prisma.match.findMany({
+    where: { competitionId, stage: { not: "GROUP" } },
     select: { stage: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true, homePenaltyScore: true, awayPenaltyScore: true },
     orderBy: { matchNumber: "asc" },
   });
 
   const advancedTeams = new Map<string, Set<string>>();
 
-  for (const m of completedMatches) {
+  for (const m of knockoutMatches) {
+    if (m.stage === "ROUND_OF_32") continue;
     if (!m.homeTeamId || !m.awayTeamId) continue;
 
     const stage = m.stage as string;

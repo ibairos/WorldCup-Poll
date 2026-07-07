@@ -10,6 +10,7 @@ export interface BracketMatch {
   awayScore?: number | null;
   homePenaltyScore?: number | null;
   awayPenaltyScore?: number | null;
+  advancingTeamId?: string | null;
 }
 
 export interface BracketNode {

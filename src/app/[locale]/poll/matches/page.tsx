@@ -40,7 +40,6 @@ export default async function MatchesPage() {
   }
 
   const knockoutData = knockoutMatches.map((m) => ({
-
     id: m.id,
     matchNumber: m.matchNumber,
     stage: m.stage,
@@ -52,6 +51,7 @@ export default async function MatchesPage() {
     awayScore: m.awayScore ?? undefined,
     homePenaltyScore: m.homePenaltyScore,
     awayPenaltyScore: m.awayPenaltyScore,
+    advancingTeamId: m.advancingTeamId,
   }));
 
   const teamLabels: Record<string, string> = {};

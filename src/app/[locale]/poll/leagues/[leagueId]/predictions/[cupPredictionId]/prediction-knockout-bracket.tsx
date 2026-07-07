@@ -11,6 +11,7 @@ interface PredictionKnockoutBracketProps {
   teamLabels: Record<string, string>;
   matchScores: Record<string, { homeScore: number; awayScore: number }>;
   knockoutAdvancers: Record<string, string>;
+  pointsByMatchId?: Record<string, number>;
 }
 
 export function PredictionKnockoutBracket({
@@ -18,6 +19,7 @@ export function PredictionKnockoutBracket({
   teamLabels,
   matchScores,
   knockoutAdvancers,
+  pointsByMatchId,
 }: PredictionKnockoutBracketProps) {
   const tc = useTranslations("common");
   const tPh = useTranslations("placeholders");
@@ -37,6 +39,7 @@ export function PredictionKnockoutBracket({
       teamLabel={teamLabel}
       matchScores={matchScores}
       knockoutAdvancers={knockoutAdvancers}
+      pointsByMatchId={pointsByMatchId}
     />
   );
 }

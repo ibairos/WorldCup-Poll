@@ -16,6 +16,7 @@ interface KnockoutBracketProps<T extends BracketMatch = BracketMatch> {
   interactive?: boolean;
   matchScores?: Record<string, MatchScoreData>;
   knockoutAdvancers?: Record<string, string>;
+  pointsByMatchId?: Record<string, number>;
   getKnockoutTeamForMatch?: (match: T, side: "home" | "away") => string | null;
   updateMatchScore?: (matchId: string, homeScore: number, awayScore: number) => void;
   setKnockoutAdvancer?: (matchId: string, teamId: string) => void;
@@ -76,6 +77,7 @@ function MatchCardWrapper({
   interactive,
   matchScores,
   knockoutAdvancers,
+  pointsByMatchId,
   getKnockoutTeamForMatch,
   updateMatchScore,
   setKnockoutAdvancer,
@@ -86,6 +88,7 @@ function MatchCardWrapper({
   interactive?: boolean;
   matchScores?: Record<string, MatchScoreData>;
   knockoutAdvancers?: Record<string, string>;
+  pointsByMatchId?: Record<string, number>;
   getKnockoutTeamForMatch?: KnockoutBracketProps["getKnockoutTeamForMatch"];
   updateMatchScore?: KnockoutBracketProps["updateMatchScore"];
   setKnockoutAdvancer?: KnockoutBracketProps["setKnockoutAdvancer"];
@@ -112,14 +115,28 @@ function MatchCardWrapper({
   const isDraw = hasScore && homeScore === awayScore;
 
   const advancer = knockoutAdvancers?.[match.id];
-  const homeAdvancerSelected = !!advancer && advancer === homeTeamId;
-  const awayAdvancerSelected = !!advancer && advancer === awayTeamId;
-
   let advancerSide: "home" | "away" | null = null;
-  if (homeAdvancerSelected) advancerSide = "home";
-  if (awayAdvancerSelected) advancerSide = "away";
+  if (advancer && advancer === homeTeamId) advancerSide = "home";
+  else if (advancer && advancer === awayTeamId) advancerSide = "away";
+
+  // When the parent didn't provide an explicit advancer, fall back to the
+  // stored actual result on the match itself: first the admin-set
+  // `advancingTeamId`, then a decisive penalty shootout.
+  if (advancerSide === null && homeScore === awayScore && homeScore != null) {
+    if (match.advancingTeamId && match.advancingTeamId === homeTeamId) advancerSide = "home";
+    else if (match.advancingTeamId && match.advancingTeamId === awayTeamId) advancerSide = "away";
+    else if (match.homePenaltyScore != null && match.awayPenaltyScore != null) {
+      if (match.homePenaltyScore > match.awayPenaltyScore) advancerSide = "home";
+      else if (match.awayPenaltyScore > match.homePenaltyScore) advancerSide = "away";
+    }
+  }
+
+  const homeAdvancerSelected = advancerSide === "home";
+  const awayAdvancerSelected = advancerSide === "away";
 
   const winningSide = getWinningSide(homeScore, awayScore, advancerSide);
+
+  const pointsEarned = pointsByMatchId?.[match.id];
 
   return (
     <BracketMatchCard
@@ -137,6 +154,7 @@ function MatchCardWrapper({
       isDraw={isDraw}
       homeAdvancerSelected={homeAdvancerSelected}
       awayAdvancerSelected={awayAdvancerSelected}
+      pointsEarned={pointsEarned}
       onScoreChange={updateMatchScore ? (h, a) => updateMatchScore(match.id, h, a) : undefined}
       onAdvancerSelect={setKnockoutAdvancer && homeTeamId && awayTeamId ? (side) => {
         setKnockoutAdvancer(match.id, side === "home" ? homeTeamId! : awayTeamId!);
@@ -157,6 +175,7 @@ function BracketNode({
     interactive?: boolean;
     matchScores?: Record<string, MatchScoreData>;
     knockoutAdvancers?: Record<string, string>;
+    pointsByMatchId?: Record<string, number>;
     getKnockoutTeamForMatch?: KnockoutBracketProps["getKnockoutTeamForMatch"];
     updateMatchScore?: KnockoutBracketProps["updateMatchScore"];
     setKnockoutAdvancer?: KnockoutBracketProps["setKnockoutAdvancer"];
@@ -212,6 +231,7 @@ export function KnockoutBracket({
   interactive = false,
   matchScores,
   knockoutAdvancers,
+  pointsByMatchId,
   getKnockoutTeamForMatch,
   updateMatchScore,
   setKnockoutAdvancer,
@@ -242,6 +262,7 @@ export function KnockoutBracket({
     interactive,
     matchScores,
     knockoutAdvancers,
+    pointsByMatchId,
     getKnockoutTeamForMatch,
     updateMatchScore,
     setKnockoutAdvancer,
