@@ -1,126 +1,145 @@
 # ⚽ Porra Mundial 2026
 
-A full-stack prediction game for the 2026 World Cup. Users predict match scores, group standings, knockout advancement, and tournament awards (Champion, Golden Boot, Golden Ball) across all 104 matches.
+A prediction game for the 2026 FIFA World Cup. Before kick-off, each player
+fills in the whole tournament: every group-stage and knockout score, the
+final group tables, which teams advance each round, and the award winners
+(champion, runner-up, third place, Golden Boot, Golden Ball). Points come in
+as results land, and players compete on a global leaderboard and in private
+leagues.
+
+- **Live:** <https://porramundial.duckdns.org> (the tournament finished in
+  July 2026; the site stays up with the final standings).
+- **Who uses it:** 150+ players, mostly friends and friends of friends. It
+  was never advertised.
+- **Languages:** Spanish (default), English, Basque and Catalan.
+- **Sister project:** [Porra Zirauki](https://github.com/ibairos/porrazirauki-react),
+  a fantasy-cycling league running since 2019.
+
+<!-- Screenshots: add images under .github/screenshots/ and uncomment.
+![Prediction wizard, knockout step](.github/screenshots/wizard-knockout.png)
+![League leaderboard](.github/screenshots/leaderboard.png)
+-->
 
 ## Features
 
-- **Prediction Wizard** — 18-step guided wizard covering group stage scores, knockout scores, and tournament awards (Champion, Golden Boot, Golden Ball)
-- **Leagues** — Create or join private leagues with passwords; compete against friends on a league leaderboard
-- **Live Scoring** — Automated scoring engine evaluates match predictions (exact score, correct result, correct goal difference), group position predictions, advancement predictions, and tournament awards
-- **Admin Panel** — Enter match results, lock/unlock predictions, assign knockout teams, set tournament award winners, trigger full rescore
-- **Squad Sync** — Pull latest player rosters from football-data.org with admin-triggered preview/apply (no automatic writes)
-- **Auth** — Email/password and Google OAuth via NextAuth.js v5
-- **Dark Mode** — Full dark mode support via shadcn/ui theme tokens
+- **Prediction wizard:** a 20-step guided flow over all 104 matches. Knockout
+  slots fill in from the player's own group picks, including FIFA's
+  third-place slot table. Progress is saved in the browser as you go.
+- **Leagues:** create or join private leagues with a password or an invite
+  link (expiry and max uses), each with its own leaderboard.
+- **Scoring engine:** match, group-position, advancement and tournament
+  scoring, recomputed when results come in. Rules live in data
+  (`prisma/data/scoring-rules.ts`), not code.
+- **Results and squads from football-data.org:** a CLI and an admin panel
+  sync fixtures, results, goalscorers and squads. Squad changes are
+  previewed before they're applied.
+- **Admin panel:** enter or correct results, lock predictions, set award
+  winners, manage leagues, trigger a full rescore.
+- **Auth:** email and password (with reset by email) and Google sign-in via
+  Auth.js v5.
 
-## Tech Stack
+## Architecture
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router, Server Actions, React Server Components)
-- **Language**: TypeScript
-- **Database**: PostgreSQL via [Prisma ORM](https://www.prisma.io/)
-- **Auth**: [NextAuth.js v5](https://authjs.dev/)
-- **UI**: [shadcn/ui](https://ui.shadcn.com/) + [Tailwind CSS v4](https://tailwindcss.com/)
-- **Validation**: [Zod](https://zod.dev/)
-- **Toasts**: [Sonner](https://sonner.emilkowal.dev/)
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- PostgreSQL database (local or hosted, e.g. Supabase)
-
-### Setup
-
-1. **Clone and install dependencies**
-   ```bash
-   git clone <repo-url>
-   cd WorldCup-Poll
-   npm install
-   ```
-
-2. **Configure environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` with your database URL, NextAuth secret, and optionally Google OAuth credentials.
-
-3. **Set up the database**
-   ```bash
-   npx prisma migrate dev
-   npx prisma db seed
-   ```
-   The seed script creates the 2026 World Cup competition with 48 teams, 104 matches, ~1,200 players, and scoring rules.
-
-4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
-
-## Project Structure
-
-```
-src/
-├── app/                     # Next.js App Router pages & server actions
-│   ├── login/               # Login page + action
-│   ├── signup/              # Signup page + action
-│   └── poll/                # Authenticated app shell
-│       ├── actions.ts       # Shared data-fetching actions
-│       ├── admin/           # Admin pages (results, leagues, competition)
-│       ├── leaderboard/     # Global leaderboard
-│       ├── leagues/         # League list, detail, predict, view predictions
-│       ├── matches/         # Match schedule & results
-│       └── predictions/     # Prediction CRUD actions
-├── components/
-│   ├── admin/               # Admin-specific components
-│   ├── auth/                # Login & signup forms
-│   ├── prediction-wizard/   # 7-file wizard sub-component architecture
-│   └── ui/                  # shadcn/ui primitives
-├── lib/
-│   ├── auth-utils.ts        # requireAuth(), requireAdmin() helpers
-│   ├── constants.ts         # Groups, knockout stages, stage labels
-│   ├── prediction-utils.ts  # Group standings computation, R32 derivation
-│   ├── scoring-engine.ts    # Full scoring engine (match, group, advancement, tournament)
-│   └── validation/          # Zod schemas for all domains
-prisma/
-├── schema.prisma            # Full database schema
-├── seed.ts                  # Seed script (teams, matches, players, rules)
-└── data/
-    └── players.ts           # ~1,200 player records
+```mermaid
+flowchart LR
+    B[Browser] --> N[Next.js 16 app<br/>Server Components + Server Actions]
+    N -->|Prisma| D[(PostgreSQL 16)]
+    N -->|Auth.js| G[Google OAuth]
+    N -->|SMTP| E[Password-reset email]
+    S[Sync CLI / admin panel] -->|football-data.org API| N
+    subgraph Raspberry Pi, Docker Compose
+        N
+        D
+    end
 ```
 
-## Scoring Rules
+- **Next.js 16 App Router, React 19, TypeScript.** Pages are Server
+  Components and mutations are Server Actions, validated with Zod
+  (`src/lib/validation/`). There is no separate API server.
+- **Prisma + PostgreSQL.** The schema in `prisma/schema.prisma` covers users,
+  leagues, invite links, a `CupPrediction` per player and league, and its
+  match, group-position, advancement and tournament predictions.
+- **Scoring** in `src/lib/scoring/`, one module per prediction type.
+- **Bracket logic** in `src/lib/bracket-*.ts` and
+  `src/lib/knockout-hydration.ts`. This resolves the Round of 32 from group
+  results and FIFA's third-place table, then fills in later rounds.
+- **i18n** with next-intl and locale-prefixed routes (`/en/poll`, `/eu/poll`, …).
+- **UI:** shadcn/ui + Tailwind CSS v4, with dark mode.
+- **Tests:** Vitest suites for scoring, bracket resolution, knockout
+  hydration and wizard storage (`npm test`).
+- **Deploy:** `deploy.sh` builds the Docker image and starts it with
+  `docker-compose.prod.yml` on a Raspberry Pi. The `scripts/backup*.sh`
+  scripts keep hourly, daily and weekly Postgres dumps and sync them to
+  another machine.
 
-| Prediction Type | Points |
-|----------------|--------|
-| Exact score | 5 |
-| Correct goal difference | 3 |
-| Correct result (win/draw/loss) | 1 |
-| Correct group position (1st–4th) | 2 each |
-| Correct R32 advancement | 1 each |
-| Correct R16 advancement | 2 each |
-| Correct QF advancement | 3 each |
-| Correct SF advancement | 5 each |
-| Correct finalist | 7 each |
-| Champion | 10 |
+## Scoring rules
+
+Match predictions earn the outcome points (win, draw or loss), plus the
+exact-score points on top if the score is exact.
+
+| Stage | Correct outcome | Exact score (extra) | Max per match |
+|-------|-----------------|---------------------|---------------|
+| Group stage | 1 | 2 | 3 |
+| Round of 32 | 1 | 2 | 3 |
+| Round of 16 | 2 | 3 | 5 |
+| Quarter-finals | 2 | 4 | 6 |
+| Semi-finals | 3 | 4 | 7 |
+| Third-place match | 2 | 3 | 5 |
+| Final | 3 | 5 | 8 |
+
+| Other predictions | Points |
+|-------------------|--------|
+| Each team in its correct group position | 1 |
+| Each team correctly picked to reach the Round of 32 / 16 / QF / SF / Final | 1 / 2 / 3 / 4 / 5 |
+| Champion | 15 |
+| Runner-up | 7 |
+| Third place | 3 |
 | Golden Boot | 5 |
 | Golden Ball | 5 |
 
-## Environment Variables
+The source of truth is `prisma/data/scoring-rules.ts`;
+`npm run fix:scoring-rules` applies changes to an existing database.
 
-See [`.env.example`](.env.example) for the full list:
+## Getting started
+
+Prerequisites: Node.js 20+ and Docker (for the local Postgres), or any
+PostgreSQL 16 database.
+
+```bash
+npm install
+cp .env.example .env          # local defaults work as-is for the DB
+docker compose up -d db       # Postgres on localhost:5432
+npx prisma db push            # create the schema
+npx prisma db seed            # 48 teams, 104 matches, ~1,200 players, scoring rules
+npm run dev                   # http://localhost:3000
+```
+
+`docker compose up -d` also starts pgAdmin on <http://localhost:5051>.
+
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Dev server |
+| `npm test` | Vitest suites |
+| `npm run validate` | ESLint + `tsc --noEmit` |
+| `npm run build` | Production build |
+| `npm run db:studio` | Prisma Studio |
+
+## Environment variables
+
+See [`.env.example`](.env.example). The main ones:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string (pooled) |
-| `DIRECT_URL` | Yes | PostgreSQL direct connection string |
-| `AUTH_SECRET` | Yes | Secret for Auth.js session signing |
+| `DATABASE_URL`, `DIRECT_URL` | Yes | PostgreSQL connection strings |
+| `AUTH_SECRET` | Yes | Auth.js session signing secret (`openssl rand -base64 32`) |
 | `AUTH_URL` | Yes | Base URL of the app |
-| `AUTH_TRUST_HOST` | Yes | Set to `true` behind a reverse proxy |
-| `AUTH_GOOGLE_ID` | No | Google OAuth client ID |
-| `AUTH_GOOGLE_SECRET` | No | Google OAuth client secret |
-| `FOOTBALL_DATA_API_KEY` | No | football-data.org API key (required for fixtures/results/squad sync) |
-| `FOOTBALL_DATA_BASE_URL` | No | Override football-data.org base URL (defaults to `https://api.football-data.org`) |
+| `AUTH_TRUST_HOST` | Yes | `true` behind a reverse proxy |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | No | Google sign-in |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | No | Password-reset emails |
+| `FOOTBALL_DATA_API_KEY` | No | football-data.org key (fixtures, results, squads) |
+| `FOOTBALL_DATA_BASE_URL` | No | Override the football-data.org base URL |
+| `NEXT_PUBLIC_SITE_URL` | No | Public URL for canonical links, sitemap and robots.txt |
+| `POSTGRES_*`, `PGADMIN_*` | Local only | Credentials for the docker-compose database and pgAdmin |
 
 ## Football Data Sync
 
