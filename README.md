@@ -15,11 +15,6 @@ leagues.
 - **Sister project:** [Porra Zirauki](https://github.com/ibairos/porrazirauki-react),
   a fantasy-cycling league running since 2019.
 
-<!-- Screenshots: add images under .github/screenshots/ and uncomment.
-![Prediction wizard, knockout step](.github/screenshots/wizard-knockout.png)
-![League leaderboard](.github/screenshots/leaderboard.png)
--->
-
 ## Features
 
 - **Prediction wizard:** a 20-step guided flow over all 104 matches. Knockout
